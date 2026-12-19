@@ -208,4 +208,390 @@
                     </thead>
                     <tbody id="result-body"></tbody>
                 </table>
-            </div>
+            </div>WhatsApp मा पठाउनुहोस् (Share)
+नतिजा Copy गर्नुहोस्
+
+विगत ४५ दिनको इतिहास (History)
+देखाउनुहोस् / लुकाउनुहोस्
+
+
+
+
+const firebaseConfig = {
+apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
+authDomain: "firebaseapp.com",
+databaseURL: "firebaseio.com",
+projectId: "hotel-room-fb040",
+storageBucket: "hotel-room-fb040.firebasestorage.app",
+messagingSenderId: "957872299706",
+appId: "1:957872299706:web:eabab1ee471708cd01ac83"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const BRANCH_PASSWORDS = {
+branch1: "1111",
+branch2: "2222",
+branch3: "3333",
+branch4: "4444",
+branch5: "5555"
+};
+let currentBranch = null;
+let currentBranchName = "";
+let isUnlocked = false;
+let isRemoteUpdate = false;
+let latestShareText = "";
+let currentMonthlyDailyLogs = {};
+function getCurrentMonthKey() {
+const d = new Date();
+return ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')};
+}
+function getTodayDateKey() {
+const d = new Date();
+return ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')};
+}
+function selectBranch(btnElement, branchId, branchName) {
+currentBranch = branchId;
+currentBranchName = branchName;
+isUnlocked = false;
+document.querySelectorAll('.branch-btn').forEach(b => b.classList.remove('active'));
+btnElement.classList.add('active');
+document.getElementById('main-workspace').style.display = 'none';
+document.getElementById('password-screen').style.display = 'block';
+document.getElementById('selected-branch-title').innerText = branchName;
+document.getElementById('branch-password-input').value = '';
+document.getElementById('password-error').innerText = '';
+}
+function verifyPassword() {
+const entered = document.getElementById('branch-password-input').value;
+if (entered === BRANCH_PASSWORDS[currentBranch]) {
+isUnlocked = true;
+document.getElementById('password-screen').style.display = 'none';
+document.getElementById('main-workspace').style.display = 'block';
+document.getElementById('active-branch-label').innerText = "सक्रिय शाखा: " + currentBranchName;
+listenToBranchData(currentBranch);
+} else {
+document.getElementById('password-error').innerText = "पासवर्ड मिलेन! कृपया फेरि प्रयास गर्नुहोस्।";
+}
+}
+function lockBranch() {
+isUnlocked = false;
+if (currentBranch) db.ref('branches/' + currentBranch).off();
+document.getElementById('main-workspace').style.display = 'none';
+document.getElementById('password-screen').style.display = 'block';
+document.getElementById('branch-password-input').value = '';
+}
+function listenToBranchData(branchId) {
+db.ref('branches/' + branchId).off();
+db.ref('branches/' + branchId).on('value', (snapshot) => {
+if (!isUnlocked) return;
+const data = snapshot.val();
+isRemoteUpdate = true;
+const monthKey = getCurrentMonthKey();
+currentMonthlyDailyLogs = (data && data.monthlyDaily && data.monthlyDaily[monthKey]) ? data.monthlyDaily[monthKey] : {};
+if (data && data.liveState) {
+renderFloors(data.liveState.floors || []);
+document.getElementById('total-staff').value = data.liveState.totalStaff || 3;
+renderStaff(data.liveState.staff || [], data.liveState.floors || []);
+} else {
+const defaultFloors = [
+{ name: "2F", out: 5, stay: 5 },
+{ name: "3F", out: 6, stay: 6 },
+{ name: "4F", out: 4, stay: 4 }
+];
+renderFloors(defaultFloors);
+generateStaffInputs(false);
+syncToFirebase();
+}
+if (data && data.history) {
+cleanOldHistory(branchId, data.history);
+renderHistory(data.history);
+} else {
+document.getElementById('history-list').innerHTML = 'अहिलेसम्म कुनै रेकर्ड सेभ भएको छैन।';
+}
+document.getElementById('sync-status').innerText = "Live Updated ✓";
+setTimeout(() => { isRemoteUpdate = false; }, 200);
+});
+}
+function syncToFirebase() {
+if (!isUnlocked || !currentBranch || isRemoteUpdate) return;
+const floors = [];
+document.querySelectorAll('.floor-row').forEach(row => {
+floors.push({
+name: row.querySelector('.floor-name').value,
+out: parseInt(row.querySelector('.out-count').value) || 0,
+stay: parseInt(row.querySelector('.stay-count').value) || 0
+});
+});
+const staff = [];
+document.querySelectorAll('.staff-row').forEach(row => {
+staff.push({
+name: row.querySelector('.staff-name').value,
+floorIdx: parseInt(row.querySelector('.staff-floor').value),
+canStay: row.querySelector('.staff-can-stay').checked
+});
+});
+const totalStaff = parseInt(document.getElementById('total-staff').value) || 1;
+db.ref('branches/' + currentBranch + '/liveState').set({
+floors: floors,
+staff: staff,
+totalStaff: totalStaff,
+updatedAt: Date.now()
+});
+}
+function renderFloors(floors) {
+const floorList = document.getElementById('floor-list');
+floorList.innerHTML = '';
+floors.forEach((f) => {
+const div = document.createElement('div');
+div.className = 'row floor-row';
+div.innerHTML = <input type="text" class="floor-name" value="${f.name}" placeholder="Floor नाम" oninput="updateDropdownsAndSync()"> <input type="number" class="out-count" value="${f.out}" min="0" placeholder="Out कोठा" oninput="syncToFirebase()"> <input type="number" class="stay-count" value="${f.stay}" min="0" placeholder="Stay कोठा" oninput="syncToFirebase()"> <button type="button" class="btn-remove" onclick="removeFloor(this)">हटाउनुहोस्</button>;
+floorList.appendChild(div);
+});
+}
+function addFloor() {
+const floorList = document.getElementById('floor-list');
+const count = floorList.querySelectorAll('.floor-row').length + 1;
+const div = document.createElement('div');
+div.className = 'row floor-row';
+div.innerHTML = <input type="text" class="floor-name" value="Floor ${count}" placeholder="Floor नाम" oninput="updateDropdownsAndSync()"> <input type="number" class="out-count" value="0" min="0" placeholder="Out कोठा" oninput="syncToFirebase()"> <input type="number" class="stay-count" value="0" min="0" placeholder="Stay कोठा" oninput="syncToFirebase()"> <button type="button" class="btn-remove" onclick="removeFloor(this)">हटाउनुहोस्</button>;
+floorList.appendChild(div);
+updateDropdownsAndSync();
+}
+function removeFloor(btn) {
+const floorList = document.getElementById('floor-list');
+if (floorList.querySelectorAll('.floor-row').length > 1) {
+btn.parentElement.remove();
+updateDropdownsAndSync();
+} else {
+alert("कम्तिमा एउटा Floor हुनुपर्छ।");
+}
+}
+function updateDropdownsAndSync() {
+const floorNames = Array.from(document.querySelectorAll('.floor-name')).map(i => i.value);
+document.querySelectorAll('.staff-floor').forEach(select => {
+const val = select.value;
+let opts = <option value="-1">कुनै Floor तोकिएको छैन</option>;
+floorNames.forEach((name, idx) => {
+opts += <option value="${idx}" ${val == idx ? 'selected' : ''}>${name}</option>;
+});
+select.innerHTML = opts;
+});
+syncToFirebase();
+}
+function generateStaffInputs(shouldSync) {
+const count = parseInt(document.getElementById('total-staff').value) || 1;
+const floorNames = Array.from(document.querySelectorAll('.floor-name')).map(i => i.value);
+const staffArr = [];
+for (let i = 0; i < count; i++) {
+staffArr.push({
+name: Staff ${i + 1},
+floorIdx: i < floorNames.length ? i : -1,
+canStay: true
+});
+}
+renderStaff(staffArr, floorNames.map(n => ({ name: n })));
+if (shouldSync) syncToFirebase();
+}
+function renderStaff(staffArr, floors) {
+const staffList = document.getElementById('staff-list');
+staffList.innerHTML = '';
+staffArr.forEach((s) => {
+const div = document.createElement('div');
+div.className = 'row staff-row';
+let opts = <option value="-1">कुनै Floor तोकिएको छैन</option>;
+floors.forEach((f, idx) => {
+opts += <option value="${idx}" ${s.floorIdx == idx ? 'selected' : ''}>${f.name}</option>;
+});
+const isChecked = (s.canStay !== false) ? 'checked' : '';
+div.innerHTML = `
+
+${opts}
+`;
+staffList.appendChild(div);
+});
+}
+function getPreviousDaysMonthlyTotal(staffName) {
+const todayKey = getTodayDateKey();
+let sum = 0;
+Object.entries(currentMonthlyDailyLogs).forEach(([dateKey, dayMap]) => {
+if (dateKey !== todayKey && dayMap && dayMap[staffName]) {
+sum += dayMap[staffName];
+}
+});
+return sum;
+}
+function calculateAndSaveHistory() {
+const floors = [];
+let totalOut = 0, totalStay = 0;
+document.querySelectorAll('.floor-row').forEach((row, idx) => {
+const name = row.querySelector('.floor-name').value.trim() || Floor ${idx + 1};
+const out = parseInt(row.querySelector('.out-count').value) || 0;
+const stay = parseInt(row.querySelector('.stay-count').value) || 0;
+totalOut += out;
+totalStay += stay;
+floors.push({ id: idx, name, remOut: out, remStay: stay });
+});
+const staffList = [];
+document.querySelectorAll('.staff-row').forEach((row, idx) => {
+const name = row.querySelector('.staff-name').value.trim() || Staff ${idx + 1};
+const floorIdx = parseInt(row.querySelector('.staff-floor').value);
+const canStay = row.querySelector('.staff-can-stay').checked;
+const prevMonthRooms = getPreviousDaysMonthlyTotal(name);
+staffList.push({
+name,
+floorIdx,
+canStay,
+prevMonthRooms,
+assignedFloorName: floorIdx >= 0 && floors[floorIdx] ? floors[floorIdx].name : "General",
+outItems: [],
+stayItems: [],
+totalAssigned: 0
+});
+});
+if (staffList.length === 0) return;
+const stayCapableStaff = staffList.filter(s => s.canStay);
+if (totalStay > 0 && stayCapableStaff.length === 0) {
+alert("Stay कोठा भएकोले कम्तिमा १ जना Staff मा 'Stay गर्ने' टिक लगाउनुहोस्!");
+return;
+}
+if (totalStay > 0 && stayCapableStaff.length > 0) {
+const baseStay = Math.floor(totalStay / stayCapableStaff.length);
+stayCapableStaff.forEach(s => {
+if (s.floorIdx >= 0 && floors[s.floorIdx]) {
+const f = floors[s.floorIdx];
+const takeStay = Math.min(f.remStay, baseStay);
+if (takeStay > 0) {
+f.remStay -= takeStay;
+s.stayItems.push(${f.name}: ${takeStay});
+s.totalAssigned += takeStay;
+}
+}
+});
+floors.forEach(f => {
+while (f.remStay > 0) {
+stayCapableStaff.sort((a, b) => {
+if (a.totalAssigned !== b.totalAssigned) return a.totalAssigned - b.totalAssigned;
+return a.prevMonthRooms - b.prevMonthRooms;
+});
+const targetStaff = stayCapableStaff[0];
+targetStaff.stayItems.push(${f.name}: 1);
+targetStaff.totalAssigned += 1;
+f.remStay--;
+}
+});
+}
+const baseTotalPerStaff = Math.floor((totalOut + totalStay) / staffList.length);
+staffList.forEach(s => {
+if (s.floorIdx >= 0 && floors[s.floorIdx]) {
+const f = floors[s.floorIdx];
+const roomNeeded = Math.max(0, baseTotalPerStaff - s.totalAssigned);
+const takeOut = Math.min(f.remOut, roomNeeded);
+if (takeOut > 0) {
+f.remOut -= takeOut;
+s.outItems.push(${f.name}: ${takeOut});
+s.totalAssigned += takeOut;
+}
+}
+});
+floors.forEach(f => {
+while (f.remOut > 0) {
+staffList.sort((a, b) => {
+if (a.totalAssigned !== b.totalAssigned) return a.totalAssigned - b.totalAssigned;
+return a.prevMonthRooms - b.prevMonthRooms;
+});
+const targetStaff = staffList[0];
+targetStaff.outItems.push(${f.name}: 1);
+targetStaff.totalAssigned += 1;
+f.remOut--;
+}
+});
+const originalNames = Array.from(document.querySelectorAll('.staff-name')).map((el, i) => el.value.trim() || Staff ${i + 1});
+staffList.sort((a, b) => originalNames.indexOf(a.name) - originalNames.indexOf(b.name));
+staffList.forEach(s => {
+s.outItems = mergeFloorCounts(s.outItems);
+s.stayItems = mergeFloorCounts(s.stayItems);
+s.newMonthTotal = s.prevMonthRooms + s.totalAssigned;
+});
+displayResult(staffList, totalOut, totalStay);
+saveHistoryAndMonthlyStats(staffList, totalOut, totalStay);
+}
+function mergeFloorCounts(arr) {
+const map = {};
+arr.forEach(item => {
+const [fName, num] = item.split(': ');
+map[fName] = (map[fName] || 0) + parseInt(num);
+});
+return Object.entries(map).map(([k, v]) => ${k}: ${v});
+}
+function displayResult(staffList, totalOut, totalStay) {
+const tbody = document.getElementById('result-body');
+tbody.innerHTML = '';
+const todayStr = new Date().toLocaleString();
+let shareLines = [
+*${currentBranchName} - Room Distribution*,
+मिति: ${todayStr},
+जम्मा Out: ${totalOut} | Stay: ${totalStay},
+-------------------
+];
+staffList.forEach(s => {
+const outHtml = s.outItems.length ? s.outItems.map(i => <span class="badge-out">${i}</span>).join(' ') : '-';
+const stayHtml = s.stayItems.length ? s.stayItems.map(i => <span class="badge-stay">${i}</span>).join(' ') : (s.canStay ? '-' : 'Out मात्र');
+tbody.innerHTML += `
+(${s.assignedFloorName})
+${outHtml}${stayHtml}${s.totalAssigned}; const stayText = s.canStay ? (s.stayItems.join(', ') || '0') : 'Out मात्र'; shareLines.push(${s.name} (${s.assignedFloorName}): Out [${s.outItems.join(', ') || '0'}], Stay [${stayText}] = आज ${s.totalAssigned} (महिनाको जम्मा: ${s.newMonthTotal})`);
+});
+document.getElementById('summary-text').innerText = जम्मा Out कोठा: ${totalOut} | जम्मा Stay कोठा: ${totalStay} | आजको जम्मा कोठा: ${totalOut + totalStay};
+document.getElementById('result-section').style.display = 'block';
+latestShareText = shareLines.join('\n');
+}
+function saveHistoryAndMonthlyStats(staffList, totalOut, totalStay) {
+if (!currentBranch) return;
+const monthKey = getCurrentMonthKey();
+const todayKey = getTodayDateKey();
+const todayMap = {};
+staffList.forEach(s => {
+todayMap[s.name] = s.totalAssigned;
+});
+db.ref(branches/${currentBranch}/monthlyDaily/${monthKey}/${todayKey}).set(todayMap);
+const record = {
+timestamp: Date.now(),
+dateText: new Date().toLocaleString(),
+totalOut,
+totalStay,
+summaryText: latestShareText
+};
+db.ref('branches/' + currentBranch + '/history').push(record);
+}
+function cleanOldHistory(branchId, historyObj) {
+const FORTY_FIVE_DAYS_MS = 45 * 24 * 60 * 60 * 1000;
+const now = Date.now();
+Object.entries(historyObj).forEach(([key, val]) => {
+if (val.timestamp && (now - val.timestamp > FORTY_FIVE_DAYS_MS)) {
+db.ref(branches/${branchId}/history/${key}).remove();
+}
+});
+}
+function renderHistory(historyObj) {
+const listDiv = document.getElementById('history-list');
+const entries = Object.values(historyObj).sort((a, b) => b.timestamp - a.timestamp);
+listDiv.innerHTML = '';
+entries.forEach(item => {
+const card = document.createElement('div');
+card.className = 'history-card';
+card.innerHTML = <div class="history-header"> <span>📅 ${item.dateText}</span> <span>Out: ${item.totalOut} | Stay: ${item.totalStay}</span> </div> <pre style="white-space: pre-wrap; font-family: inherit; font-size: 13px; margin: 0; color: #334155;">${item.summaryText}</pre>;
+listDiv.appendChild(card);
+});
+}
+function toggleHistory() {
+const div = document.getElementById('history-list');
+div.style.display = div.style.display === 'none' ? 'block' : 'none';
+}
+function shareWhatsApp() {
+const url = https://wa.me{encodeURIComponent(latestShareText)};
+window.open(url, '_blank');
+}
+function copyResult() {
+navigator.clipboard.writeText(latestShareText).then(() => {
+alert("नतिजा Copy भयो!");
+});
+}
