@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="ne">
 <head>
@@ -43,7 +44,6 @@ th { background: #0040dd; color: #fff; }
 .tag-out { background: #ffe5e5; color: #c91c1c; }
 .tag-stay { background: #e5f9ed; color: #167a3e; }
 .tag-eco { background: #fff4e5; color: #b25e00; }
-.tag-pts { background: #f0e6ff; color: #5e17eb; font-weight: 700; }
 .err { color: #ff3b30; font-size: 13px; font-weight: 600; margin-top: 8px; display: none; }
 .hint { font-size: 12px; color: #007aff; margin-top: 6px; }
 .s-grid { display: grid; grid-template-columns: 1.2fr 1fr 1.1fr; gap: 5px; margin-bottom: 7px; }
@@ -213,13 +213,20 @@ var currentBranch = null;
 var latestReport = "";
 var latestCalcData = null;
 
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
 window.onload = function() {
   checkBranchStatus();
 };
 
 function getSelectedBranchObj() {
   var sel = document.getElementById('branchSelect');
-  var opt = sel.options[sel.selectedIndex];
+var opt = sel.options[sel.selectedIndex];
 return { id: sel.value, name: opt ? opt.text : sel.value };
 }
 function getPassKey(bid) { return "room_pass_" + bid; }
@@ -235,11 +242,11 @@ var err = document.getElementById('loginErr');
 err.style.display = 'none';
 document.getElementById('branchPass').value = '';
 if (!savedPass) {
-hint.innerText = "✨ यो Branch मा पहिलो पटक खोल्दै हुनुहुन्छ। कृपया नयाँ पासवर्ड सेट गर्नुहोस्।";
-btn.innerText = "नयाँ Password सेट गरी खोल्नुहोस्";
+hint.textContent = "✨ यो Branch मा पहिलो पटक खोल्दै हुनुहुन्छ। कृपया नयाँ पासवर्ड सेट गर्नुहोस्।";
+btn.textContent = "नयाँ Password सेट गरी खोल्नुहोस्";
 } else {
-hint.innerText = "🔒 यो Branch सुरक्षित छ। भित्र जान पासवर्ड हाल्नुहोस्।";
-btn.innerText = "Login गर्नुहोस्";
+hint.textContent = "🔒 यो Branch सुरक्षित छ। भित्र जान पासवर्ड हाल्नुहोस्।";
+btn.textContent = "Login गर्नुहोस्";
 }
 }
 function handleLogin() {
@@ -247,7 +254,7 @@ var bObj = getSelectedBranchObj();
 var inp = document.getElementById('branchPass').value.trim();
 var err = document.getElementById('loginErr');
 if (inp.length < 4) {
-err.innerText = "⚠️ पासवर्ड कम्तीमा ४ अक्षर वा अंकको हुनुपर्छ।";
+err.textContent = "⚠️ पासवर्ड कम्तीमा ४ अक्षर वा अंकको हुनुपर्छ।";
 err.style.display = 'block';
 return;
 }
@@ -260,7 +267,7 @@ openBranch(bObj);
 if (btoa(encodeURIComponent(inp)) === savedPass) {
 openBranch(bObj);
 } else {
-err.innerText = "❌ गलत पासवर्ड! कृपया सही पासवर्ड हाल्नुहोस्।";
+err.textContent = "❌ गलत पासवर्ड! कृपया सही पासवर्ड हाल्नुहोस्।";
 err.style.display = 'block';
 }
 }
@@ -270,11 +277,11 @@ currentBranch = bObj;
 document.getElementById('loginScreen').style.display = 'none';
 document.getElementById('historyScreen').style.display = 'none';
 document.getElementById('appScreen').style.display = 'block';
-document.getElementById('activeBranchBadge').innerText = "🏢 " + bObj.name;
+document.getElementById('activeBranchBadge').textContent = "🏢 " + bObj.name;
 document.getElementById('res').style.display = 'none';
 loadData();
 }
-function logout() {
+  function logout() {
 currentBranch = null;
 latestReport = "";
 latestCalcData = null;
@@ -302,30 +309,43 @@ return;
 localStorage.setItem(getPassKey(currentBranch.id), btoa(encodeURIComponent(newP.trim())));
 alert("✅ पासवर्ड सफलतापूर्वक परिवर्तन भयो!");
 }
-  function esc(str) {
-var d = document.createElement('div');
-d.textContent = str;
-return d.innerHTML;
+function makeTypeBox(labelTxt, colorHex, clsName, val) {
+var box = el('div', 't-box');
+var lbl = el('label', '', labelTxt);
+lbl.style.color = colorHex;
+var inp = el('input', clsName);
+inp.type = 'number';
+inp.value = val;
+inp.min = '0';
+inp.oninput = saveData;
+box.appendChild(lbl);
+box.appendChild(inp);
+return box;
 }
 function addFloor(fObj, skipSave) {
 var d = document.getElementById('floors');
 var n = d.children.length + 1;
-var r = document.createElement('div');
-r.className = 'f-card f-row';
+var r = el('div', 'f-card f-row');
 var nm = (fObj && fObj.name !== undefined) ? fObj.name : ('Floor ' + n);
 var cOut = (fObj && fObj.out !== undefined) ? fObj.out : 5;
 var cStay = (fObj && fObj.stay !== undefined) ? fObj.stay : 4;
 var cEco = (fObj && fObj.eco !== undefined) ? fObj.eco : 3;
-r.innerHTML =
-'' +
-'' +
-'X' +
-'' +
-'' +
-'Out' +
-'Stay' +
-'Eco' +
-'';
+var topDiv = el('div', 'f-top');
+var nameInp = el('input', 'fname');
+nameInp.type = 'text';
+nameInp.value = nm;
+nameInp.placeholder = 'Floor नाम';
+nameInp.oninput = function() { syncFloors(); saveData(); };
+var delBtn = el('button', 'del', 'X');
+delBtn.onclick = function() { delFloor(delBtn); };
+topDiv.appendChild(nameInp);
+topDiv.appendChild(delBtn);
+var typesDiv = el('div', 'f-types');
+typesDiv.appendChild(makeTypeBox('Out', '#c91c1c', 'fout', cOut));
+typesDiv.appendChild(makeTypeBox('Stay', '#167a3e', 'fstay', cStay));
+typesDiv.appendChild(makeTypeBox('Eco', '#b25e00', 'feco', cEco));
+r.appendChild(topDiv);
+r.appendChild(typesDiv);
 d.appendChild(r);
 syncFloors();
 if (!skipSave) saveData();
@@ -340,7 +360,7 @@ saveData();
 }
 function getFloors() {
 var rows = document.querySelectorAll('.f-row');
-var out = [];
+var out = new Array();
 for (var i = 0; i < rows.length; i++) {
 var nm = rows[i].querySelector('.fname').value.trim() || ('Floor ' + (i + 1));
 var vOut = Math.max(0, parseInt(rows[i].querySelector('.fout').value, 10) || 0);
@@ -355,29 +375,55 @@ eco: vEco, remEco: vEco
 }
 return out;
 }
+function buildFloorSelect(fl, selectedVal) {
+var sel = el('select', 'sfloor');
+sel.onchange = saveData;
+var optNone = el('option', '', 'कुनै Floor छैन');
+optNone.value = '-1';
+if (selectedVal == -1) optNone.selected = true;
+sel.appendChild(optNone);
+for (var j = 0; j < fl.length; j++) {
+var opt = el('option', '', fl[j].name);
+opt.value = String(j);
+if (selectedVal == j) opt.selected = true;
+sel.appendChild(opt);
+}
+return sel;
+}
+function buildRoleSelect(selectedRole) {
+var sel = el('select', 'srole');
+sel.onchange = saveData;
+var roles = new Array(
+{ v: 'all', t: 'सबै (Out/Stay/Eco)' },
+{ v: 'out_only', t: 'Out मात्र' },
+{ v: 'no_out', t: 'Stay/Eco मात्र' }
+);
+for (var i = 0; i < roles.length; i++) {
+var opt = el('option', '', roles[i].t);
+opt.value = roles[i].v;
+if (selectedRole === roles[i].v) opt.selected = true;
+sel.appendChild(opt);
+}
+return sel;
+}
 function makeStaff(savedStaffList) {
 var c = Math.max(1, parseInt(document.getElementById('stotal').value, 10) || 1);
 var d = document.getElementById('staffs');
 var fl = getFloors();
 d.innerHTML = '';
 for (var i = 0; i < c; i++) {
-var r = document.createElement('div');
-r.className = 's-grid s-row';
+var r = el('div', 's-grid s-row');
 var sName = (savedStaffList && savedStaffList[i]) ? savedStaffList[i].name : ('Staff ' + (i + 1));
 var sFloor = (savedStaffList && savedStaffList[i]) ? savedStaffList[i].fi : (i < fl.length ? i : -1);
 var sRole = (savedStaffList && savedStaffList[i] && savedStaffList[i].role) ? savedStaffList[i].role : 'all';
-var opt = 'कुनै Floor छैन';
-for (var j = 0; j < fl.length; j++) {
-opt += '<option value="' + j + '" ' + (sFloor == j ? 'selected' : '') + '>' + esc(fl[j].name) + '';
-}
-var roleOpt =
-'<option value="all" ' + (sRole === 'all' ? 'selected' : '') + '>सबै (Out/Stay/Eco)' +
-'<option value="out_only" ' + (sRole === 'out_only' ? 'selected' : '') + '>Out मात्र' +
-'<option value="no_out" ' + (sRole === 'no_out' ? 'selected' : '') + '>Stay/Eco मात्र';
-r.innerHTML =
-'' +
-'' + opt + '' +
-'' + roleOpt + '';
+var nameInp = el('input', 'sname');
+nameInp.type = 'text';
+nameInp.value = sName;
+nameInp.placeholder = 'Staff नाम';
+nameInp.oninput = saveData;
+r.appendChild(nameInp);
+r.appendChild(buildFloorSelect(fl, sFloor));
+r.appendChild(buildRoleSelect(sRole));
 d.appendChild(r);
 }
 saveData();
@@ -387,17 +433,23 @@ var fl = getFloors();
 var sels = document.querySelectorAll('.sfloor');
 for (var i = 0; i < sels.length; i++) {
 var v = sels[i].value;
-var opt = 'कुनै Floor छैन';
+sels[i].innerHTML = '';
+var optNone = el('option', '', 'कुनै Floor छैन');
+optNone.value = '-1';
+if (v == -1) optNone.selected = true;
+sels[i].appendChild(optNone);
 for (var j = 0; j < fl.length; j++) {
-opt += '<option value="' + j + '" ' + (v == j ? 'selected' : '') + '>' + esc(fl[j].name) + '';
+var opt = el('option', '', fl[j].name);
+opt.value = String(j);
+if (v == j) opt.selected = true;
+sels[i].appendChild(opt);
 }
-sels[i].innerHTML = opt;
 }
 }
-function saveData() {
+  function saveData() {
 if (!currentBranch) return;
 var flRows = document.querySelectorAll('.f-row');
-var floorsData = [];
+var floorsData = new Array();
 for (var i = 0; i < flRows.length; i++) {
 floorsData.push({
 name: flRows[i].querySelector('.fname').value,
@@ -407,7 +459,7 @@ eco: flRows[i].querySelector('.feco').value
 });
 }
 var stRows = document.querySelectorAll('.s-row');
-var staffsData = [];
+var staffsData = new Array();
 for (var i = 0; i < stRows.length; i++) {
 staffsData.push({
 name: stRows[i].querySelector('.sname').value,
@@ -473,7 +525,7 @@ var mm = String(d.getMonth() + 1).padStart(2, '0');
 var dd = String(d.getDate()).padStart(2, '0');
 return yyyy + "-" + mm + "-" + dd;
 }
-  function getCurrentTime() {
+function getCurrentTime() {
 var d = new Date();
 return String(d.getHours()).padStart(2, '0') + ":" + String(d.getMinutes()).padStart(2, '0');
 }
@@ -555,7 +607,7 @@ totStay += fl[i].stay;
 totEco += fl[i].eco;
 }
 var grandTot = totOut + totStay + totEco;
-var st = [];
+var st = new Array();
 for (var i = 0; i < sr.length; i++) {
 var nm = sr[i].querySelector('.sname').value.trim() || ('Staff ' + (i + 1));
 var fi = parseInt(sr[i].querySelector('.sfloor').value, 10);
@@ -578,49 +630,59 @@ var today = getTodayDate();
 var bName = currentBranch ? currentBranch.name : "";
 var tb = document.getElementById('tbody');
 tb.innerHTML = '';
-document.getElementById('sum').innerHTML =
-'🏢 ' + esc(bName) + ' | 📅 मिति: ' + today + '
-' +
-'जम्मा कोठा: ' + grandTot + ' (Out: ' + totOut + ', Stay: ' + totStay + ', Eco: ' + totEco + ') | ' +
-'पोइन्ट नियम: Out=' + wOut + ', Stay=' + wStay + ', Eco=' + wEco;
+var sumDiv = document.getElementById('sum');
+sumDiv.textContent = "🏢 " + bName + " | 📅 मिति: " + today + " | जम्मा कोठा: " + grandTot + " (Out: " + totOut + ", Stay: " + totStay + ", Eco: " + totEco + ") | Points: Out=" + wOut + ", Stay=" + wStay + ", Eco=" + wEco;
 latestReport = "📋 Room Distribution (" + bName + ")\n" +
 "📅 मिति: " + today + "\n" +
 "🏢 जम्मा: " + grandTot + " (Out:" + totOut + ", Stay:" + totStay + ", Eco:" + totEco + ")\n" +
 "⚖️ Points: Out=" + wOut + ", Stay=" + wStay + ", Eco=" + wEco + "\n" +
 "------------------------\n";
 var roleLabels = { all: "सबै", out_only: "Out मात्र", no_out: "Stay/Eco मात्र" };
-var histStaffRecords = [];
+var histStaffRecords = new Array();
 for (var i = 0; i < st.length; i++) {
 var totalS = st[i].out + st[i].stay + st[i].eco;
 var ptsRounded = Math.round(st[i].pts * 10) / 10;
-var typeBadges =
-'Out: ' + st[i].out + '' +
-'Stay: ' + st[i].stay + '' +
-'Eco: ' + st[i].eco + '';
-var flBadges = '';
-var textFloors = [];
+var tr = el('tr');
+var tdName = el('td');
+var bNameEl = el('b', '', st[i].name);
+var roleSmall = el('div', '', '(' + roleLabels[st[i].role] + ')');
+roleSmall.style.fontSize = '11px';
+roleSmall.style.color = '#666';
+tdName.appendChild(bNameEl);
+tdName.appendChild(roleSmall);
+var tdFloor = el('td', '', st[i].fn);
+var tdTypes = el('td');
+tdTypes.appendChild(el('span', 'tag tag-out', 'Out: ' + st[i].out));
+tdTypes.appendChild(el('span', 'tag tag-stay', 'Stay: ' + st[i].stay));
+tdTypes.appendChild(el('span', 'tag tag-eco', 'Eco: ' + st[i].eco));
+var tdFlDet = el('td');
+var textFloors = new Array();
 for (var fName in st[i].map) {
 var m = st[i].map[fName];
-var sub = [];
+var sub = new Array();
 if (m.out > 0) sub.push("O:" + m.out);
 if (m.stay > 0) sub.push("S:" + m.stay);
 if (m.eco > 0) sub.push("E:" + m.eco);
 if (sub.length > 0) {
-flBadges += '' + esc(fName) + ' (' + sub.join(', ') + ')';
+tdFlDet.appendChild(el('span', 'tag', fName + ' (' + sub.join(', ') + ')'));
 textFloors.push(fName + " [" + sub.join(", ") + "]");
 }
 }
-tb.innerHTML +=
-'' +
-'' + esc(st[i].name) + '
-(' + roleLabels[st[i].role] + ')' +
-'' + esc(st[i].fn) + '' +
-'' + typeBadges + '' +
-'' + (flBadges || '०') + '' +
-'' + totalS + ' कोठा
-' + ptsRounded + ' pts' +
-'';
-latestReport += "• " + st[i].name + " [" + roleLabels[st[i].role] + "] → " + totalS + " कोठा (" + ptsRounded + " pts)\n" +
+if (!textFloors.length) tdFlDet.textContent = '०';
+var tdTot = el('td');
+tdTot.appendChild(el('b', '', totalS + ' कोठा'));
+var ptsDiv = el('div', '', ptsRounded + ' pts');
+ptsDiv.style.fontSize = '11px';
+ptsDiv.style.color = '#5e17eb';
+ptsDiv.style.fontWeight = '700';
+tdTot.appendChild(ptsDiv);
+tr.appendChild(tdName);
+tr.appendChild(tdFloor);
+tr.appendChild(tdTypes);
+tr.appendChild(tdFlDet);
+tr.appendChild(tdTot);
+tb.appendChild(tr);
+  latestReport += "• " + st[i].name + " [" + roleLabels[st[i].role] + "] → " + totalS + " कोठा (" + ptsRounded + " pts)\n" +
 "  ↳ Out: " + st[i].out + " | Stay: " + st[i].stay + " | Eco: " + st[i].eco + "\n" +
 "  ↳ " + (textFloors.length ? textFloors.join(", ") : "कोठा छैन") + "\n";
 histStaffRecords.push({
@@ -646,7 +708,7 @@ reportText: latestReport,
 staffs: histStaffRecords
 };
 var saveBtn = document.getElementById('saveHistBtn');
-saveBtn.innerText = "💾 आजको रेकर्ड History मा Save गर्नुहोस्";
+saveBtn.textContent = "💾 आजको रेकर्ड History मा Save गर्नुहोस्";
 saveBtn.style.background = "#34c759";
 saveBtn.disabled = false;
 var unOut = 0, unStay = 0, unEco = 0;
@@ -661,11 +723,11 @@ alert("⚠️ ध्यान दिनुहोस्: काम गर्न�
 document.getElementById('res').style.display = 'block';
 }
 function getHistoryList() {
-if (!currentBranch) return [];
+if (!currentBranch) return new Array();
 try {
 var raw = localStorage.getItem(getHistKey(currentBranch.id));
-return raw ? JSON.parse(raw) : [];
-} catch (e) { return []; }
+return raw ? JSON.parse(raw) : new Array();
+} catch (e) { return new Array(); }
 }
 function saveToHistory() {
 if (!currentBranch || !latestCalcData) return;
@@ -680,7 +742,7 @@ list.unshift(latestCalcData);
 try {
 localStorage.setItem(getHistKey(currentBranch.id), JSON.stringify(list));
 var btn = document.getElementById('saveHistBtn');
-btn.innerText = "✅ History मा सेभ भयो!";
+btn.textContent = "✅ History मा सेभ भयो!";
 btn.style.background = "#167a3e";
 btn.disabled = true;
 } catch (e) {
@@ -691,7 +753,7 @@ function openHistory() {
 if (!currentBranch) return;
 document.getElementById('appScreen').style.display = 'none';
 document.getElementById('historyScreen').style.display = 'block';
-document.getElementById('histBranchBadge').innerText = "🏢 " + currentBranch.name;
+document.getElementById('histBranchBadge').textContent = "🏢 " + currentBranch.name;
 populateMonthFilter();
 renderHistory();
 }
@@ -709,12 +771,17 @@ months[list[i].date.substring(0, 7)] = true;
 }
 }
 var sortedMonths = Object.keys(months).sort().reverse();
-sel.innerHTML = 'सबै महिना (All History)';
+sel.innerHTML = '';
+var optAll = el('option', '', 'सबै महिना (All History)');
+optAll.value = 'ALL';
+sel.appendChild(optAll);
 for (var i = 0; i < sortedMonths.length; i++) {
-sel.innerHTML += '' + sortedMonths[i] + '';
+var opt = el('option', '', sortedMonths[i]);
+opt.value = sortedMonths[i];
+sel.appendChild(opt);
 }
 }
-  function getFilteredHistory() {
+function getFilteredHistory() {
 var list = getHistoryList();
 var selMonth = document.getElementById('monthFilter').value;
 if (!selMonth || selMonth === "ALL") return list;
@@ -727,8 +794,14 @@ var listDiv = document.getElementById('histList');
 sumBody.innerHTML = '';
 listDiv.innerHTML = '';
 if (!list.length) {
-sumBody.innerHTML = 'कुनै History भेटिएन।';
-listDiv.innerHTML = 'Result निकालेपछि "History मा Save गर्नुहोस्" थिच्नुहोला।';
+var emptyTr = el('tr');
+var emptyTd = el('td', '', 'कुनै History भेटिएन।');
+emptyTd.colSpan = 7;
+emptyTd.style.textAlign = 'center';
+emptyTd.style.color = '#666';
+emptyTr.appendChild(emptyTd);
+sumBody.appendChild(emptyTr);
+listDiv.appendChild(el('p', '', 'Result निकालेपछि "History मा Save गर्नुहोस्" थिच्नुहोला।'));
 return;
 }
 var staffMap = {};
@@ -753,43 +826,65 @@ staffArr.sort(function(a, b) { return b.pts - a.pts; });
 for (var i = 0; i < staffArr.length; i++) {
 var st = staffArr[i];
 var pRound = Math.round(st.pts * 10) / 10;
-sumBody.innerHTML +=
-'' +
-'' + esc(st.name) + '' +
-'' + st.days + ' दिन' +
-'' + st.out + '' +
-'' + st.stay + '' +
-'' + st.eco + '' +
-'' + st.total + '' +
-'' + pRound + ' pts' +
-'';
+var tr = el('tr');
+var tdN = el('td');
+tdN.appendChild(el('b', '', st.name));
+tr.appendChild(tdN);
+tr.appendChild(el('td', '', st.days + ' दिन'));
+tr.appendChild(el('td', '', String(st.out)));
+tr.appendChild(el('td', '', String(st.stay)));
+tr.appendChild(el('td', '', String(st.eco)));
+var tdT = el('td');
+tdT.appendChild(el('b', '', String(st.total)));
+tr.appendChild(tdT);
+var tdP = el('td', '', pRound + ' pts');
+tdP.style.color = '#5e17eb';
+tdP.style.fontWeight = '700';
+tr.appendChild(tdP);
+sumBody.appendChild(tr);
 }
 for (var i = 0; i < list.length; i++) {
-var r = list[i];
-var rowsHtml = '';
+(function(r) {
+var itemCard = el('div', 'hist-item');
+var head = el('div', 'hist-head');
+var dateSpan = el('span');
+dateSpan.appendChild(el('b', '', '📅 ' + r.date + ' '));
+var timeSmall = el('small', '', '(' + (r.time || '') + ')');
+timeSmall.style.color = '#666';
+dateSpan.appendChild(timeSmall);
+var btnWrap = el('div');
+var cpBtn = el('button', 'sm-btn', '📋 Copy');
+cpBtn.style.background = '#5856d6';
+cpBtn.style.color = '#fff';
+cpBtn.style.marginRight = '4px';
+cpBtn.onclick = function() { copyHistItem(r.id); };
+var dlBtn = el('button', 'sm-btn del', 'X');
+dlBtn.onclick = function() { deleteHistItem(r.id); };
+btnWrap.appendChild(cpBtn);
+btnWrap.appendChild(dlBtn);
+head.appendChild(dateSpan);
+head.appendChild(btnWrap);
+itemCard.appendChild(head);
+var subInfo = el('div', '', 'जम्मा कोठा: ' + r.grandTot + ' (Out: ' + r.totOut + ', Stay: ' + r.totStay + ', Eco: ' + r.totEco + ')');
+subInfo.style.fontSize = '12px';
+subInfo.style.color = '#555';
+subInfo.style.marginBottom = '6px';
+itemCard.appendChild(subInfo);
 for (var j = 0; j < r.staffs.length; j++) {
 var st = r.staffs[j];
-rowsHtml +=
-'' +
-'• ' + esc(st.name) + ' (' + esc(st.role) + '): ' +
-'O:' + st.out + '' +
-'S:' + st.stay + '' +
-'E:' + st.eco + ' → ' +
-'' + st.total + ' कोठा (' + st.pts + ' pts)' +
-'';
+var line = el('div', 'hist-line');
+line.appendChild(el('b', '', '• ' + st.name));
+line.appendChild(document.createTextNode(' (' + st.role + '): '));
+line.appendChild(el('span', 'tag tag-out', 'O:' + st.out));
+line.appendChild(el('span', 'tag tag-stay', 'S:' + st.stay));
+line.appendChild(el('span', 'tag tag-eco', 'E:' + st.eco));
+line.appendChild(document.createTextNode(' → '));
+line.appendChild(el('b', '', st.total + ' कोठा'));
+line.appendChild(document.createTextNode(' (' + st.pts + ' pts)'));
+itemCard.appendChild(line);
 }
-listDiv.innerHTML +=
-'' +
-'' +
-'📅 ' + esc(r.date) + ' (' + esc(r.time || '') + ')' +
-'' +
-'📋 Copy' +
-'X' +
-'' +
-'' +
-'जम्मा कोठा: ' + r.grandTot + ' (Out: ' + r.totOut + ', Stay: ' + r.totStay + ', Eco: ' + r.totEco + ')' +
-rowsHtml +
-'';
+listDiv.appendChild(itemCard);
+})(list[i]);
 }
 }
 function copyHistItem(recId) {
@@ -836,7 +931,7 @@ for (var i = 0; i < list.length; i++) {
 var r = list[i];
 for (var j = 0; j < r.staffs.length; j++) {
 var s = r.staffs[j];
-var row = [
+var row = new Array(
 '"' + bName.replace(/"/g, '""') + '"',
 r.date,
 '"' + s.name.replace(/"/g, '""') + '"',
@@ -847,7 +942,7 @@ s.eco,
 s.total,
 s.pts,
 '"' + (s.floors || '').replace(/"/g, '""') + '"'
-];
+);
 csv += row.join(",") + "\n";
 }
 }
@@ -877,9 +972,9 @@ showCopied();
 }
 function showCopied() {
 var btn = document.getElementById('copyBtn');
-var orig = btn.innerText;
-btn.innerText = '✅ Copied!';
-setTimeout(function() { btn.innerText = orig; }, 2000);
+var orig = btn.textContent;
+btn.textContent = '✅ Copied!';
+setTimeout(function() { btn.textContent = orig; }, 2000);
 }
 function shareResult() {
 if (!latestReport) return;
