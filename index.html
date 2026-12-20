@@ -14,7 +14,7 @@ h2{color:#0040dd;margin:0;font-size:19px}
 input,select{padding:8px 6px;border:1px solid #ccc;border-radius:6px;font-size:14px;flex:1;min-width:45px;background:#fff;color:#111}
 button{padding:9px 10px;border:none;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;color:#fff;flex:0 0 auto}
 .add,.shr,.st-btn{background:#34c759}.del,.st-btn.no{background:#ff3b30}
-.pri{background:#0040dd;flex:2;padding:12px;font-size:15px}.rst{background:#ff9500;flex:1;padding:12px}.clr{background:#8e8e93;flex:1;padding:12px}
+.pri{background:#0040dd;flex:2;padding:12px;font-size:15px}.rst{background:#ff9500;flex:1;padding:12px;font-size:14px}
 .st-btn{min-width:66px;font-size:11px;padding:9px 5px}.mx{max-width:52px;text-align:center}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
 th,td{border:1px solid #ddd;padding:7px;text-align:left}th{background:#0040dd;color:#fff}
@@ -40,7 +40,6 @@ th,td{border:1px solid #ddd;padding:7px;text-align:left}th{background:#0040dd;co
 <div class="row">
   <button type="button" class="pri" onclick="calc()">Calculate</button>
   <button type="button" class="rst" onclick="rstRooms()">Reset Rooms</button>
-  <button type="button" class="clr" onclick="rstAll()">Full Reset</button>
 </div>
 <div class="card" style="margin-top:10px">
   <div class="row" style="justify-content:space-between"><div id="sum" style="font-weight:600;font-size:13px"></div><button type="button" class="shr" id="btnShare" onclick="shareRes()">Share</button></div>
@@ -137,12 +136,12 @@ function calc() {
 
 const shareRes = () => shareText && (navigator.share ? navigator.share({title: 'Room Distribution', text: shareText}).catch(() => {}) : (navigator.clipboard?.writeText(shareText), $('btnShare').innerText = 'Copied', setTimeout(() => $('btnShare').innerText = 'Share', 1500)));
 const rstRooms = () => { document.querySelectorAll('.fo,.fs').forEach(i => i.value = 0); calc(); };
-const rstAll = () => { try { localStorage.removeItem(KEY); history.replaceState(null, '', ' '); } catch (e) {} $('floors').innerHTML = ''; $('stotal').value = 3; addF('Floor 1', 6, 4); addF('Floor 2', 7, 5); updS(); };
 
 (() => {
   $('dt').value = new Date().toLocaleDateString('en-CA');
   let d = null; try { d = JSON.parse(decodeURIComponent(location.hash.slice(1) || localStorage.getItem(KEY) || '')); } catch (e) {}
-  if (d?.f?.length) { d.f.forEach(x => addF(x.n, x.o, x.s)); $('stotal').value = d.t || 3; updS(d.s); } else rstAll();
+  if (d?.f?.length) { d.f.forEach(x => addF(x.n, x.o, x.s)); $('stotal').value = d.t || 3; updS(d.s); }
+  else { addF('Floor 1', 6, 4); addF('Floor 2', 7, 5); updS(); }
 })();
 </script>
 </body>
