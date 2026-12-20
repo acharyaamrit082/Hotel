@@ -79,7 +79,7 @@
 
         .toast {
             position: fixed; bottom: 20px; right: 20px; background: #1f2937; color: white;
-            padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; display: none;
+            padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; display: none; z-index: 999;
         }
 
         @media print {
@@ -98,7 +98,6 @@
         <p>कम Room भएको Floor का Staff लाई १ कम • STAY Room छानिएका Staff लाई मात्र</p>
     </header>
 
-    <!-- १. Floor Management -->
     <div class="card no-print">
         <div class="card-header">
             <h2>१. Floor Management (OUT / STAY)</h2>
@@ -110,7 +109,6 @@
         <div id="floorList"></div>
     </div>
 
-    <!-- २. Staff Management -->
     <div class="card no-print">
         <div class="card-header">
             <h2>२. Staff Management</h2>
@@ -122,7 +120,6 @@
         </button>
     </div>
 
-    <!-- ३. Distribution Result -->
     <div class="card">
         <div class="card-header">
             <h2>३. Room Distribution Result</h2>
@@ -173,21 +170,23 @@
 
     let shareText = "";
 
-    window.onload = () => {
+    window.onload = function() {
         document.getElementById('dateDisplay').innerText = new Date().toLocaleDateString('en-GB');
         renderAll();
     };
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.display = 'block';
+        setTimeout(function() { t.style.display = 'none'; }, 2000);
+    }
 
     function saveAndRender(msg) {
         localStorage.setItem('hk_floors', JSON.stringify(floors));
         localStorage.setItem('hk_staffs', JSON.stringify(staffs));
         renderAll();
-        if (msg) {
-            const t = document.getElementById('toast');
-            t.innerText = msg;
-            t.style.display = 'block';
-            setTimeout(() => t.style.display = 'none', 2000);
-        }
+        if (msg) showToast(msg);
     }
 
     function renderAll() {
@@ -196,10 +195,9 @@
         calculate(false);
     }
 
-    // --- Floor Functions ---
     function addFloor() {
         const id = floors.length ? Math.max(...floors.map(f => f.id)) + 1 : 1;
-        floors.push({ id, name: `Floor ${id}`, out: 0, stay: 0 });
+        floors.push({ id: id, name: 'Floor ' + id, out: 0, stay: 0 });
         saveAndRender('Floor Added');
     }
 
@@ -225,22 +223,21 @@
     }
 
     function renderFloors() {
-        document.getElementById('floorList').innerHTML = floors.map(f => `
-            <div class="row-item">
-                <input type="text" class="grow" value="${f.name}" onchange="updateFloor(${f.id}, 'name', this.value)">
-                <b style="color:#991b1b;">OUT:</b>
-                <input type="number" min="0" class="num-input" value="${f.out}" onchange="updateFloor(${f.id}, 'out', this.value)">
-                <b style="color:#065f46;">STAY:</b>
-                <input type="number" min="0" class="num-input" value="${f.stay}" onchange="updateFloor(${f.id}, 'stay', this.value)">
-                <button class="btn btn-danger" onclick="removeFloor(${f.id})">✕</button>
-            </div>
-        `).join('');
+        document.getElementById('floorList').innerHTML = floors.map(f => 
+            '<div class="row-item">' +
+                '<input type="text" class="grow" value="' + f.name + '" onchange="updateFloor(' + f.id + ', \'name\', this.value)">' +
+                '<b style="color:#991b1b;">OUT:</b>' +
+                '<input type="number" min="0" class="num-input" value="' + f.out + '" onchange="updateFloor(' + f.id + ', \'out\', this.value)">' +
+                '<b style="color:#065f46;">STAY:</b>' +
+                '<input type="number" min="0" class="num-input" value="' + f.stay + '" onchange="updateFloor(' + f.id + ', \'stay\', this.value)">' +
+                '<button class="btn btn-danger" onclick="removeFloor(' + f.id + ')">✕</button>' +
+            '</div>'
+        ).join('');
     }
 
-    // --- Staff Functions ---
     function addStaff() {
         const id = staffs.length ? Math.max(...staffs.map(s => s.id)) + 1 : 1;
-        staffs.push({ id, name: `Staff ${id}`, floorId: floors[0].id, doStay: true, reduce: 0 });
+        staffs.push({ id: id, name: 'Staff ' + id, floorId: floors[0].id, doStay: true, reduce: 0 });
         saveAndRender('Staff Added');
     }
 
@@ -251,113 +248,5 @@
     }
 
     function updateStaff(id, key, val) {
-const s = staffs.find(x => x.id === id);
-if (s) {
-s[key] = (key === 'floorId' || key === 'reduce') ? parseInt(val) || 0 : val;
-saveAndRender();
-}
-}
-function renderStaffs() {
-document.getElementById('staffList').innerHTML = staffs.map(s => <div class="row-item"> <input type="text" class="grow" value="${s.name}" onchange="updateStaff(${s.id}, 'name', this.value)"> <select onchange="updateStaff(${s.id}, 'floorId', this.value)"> ${floors.map(f =><option value="${f.id}" ${s.floorId === f.id ? 'selected' : ''}>${f.name}`).join('')}
-✕
-
-`).join('');
-}
-// --- Core Distribution Logic ---
-function allocateRooms(staffList, floorPool, targetKey, resultKey) {
-let pool = floorPool.map(f => ({ ...f }));
-// १. पहिले आफ्नै Floor को कोठा दिने
-staffList.forEach(st => {
-let own = pool.find(f => f.id === st.floorId);
-let take = own ? Math.min(st[targetKey], own.count) : 0;
-if (take > 0) {
-st[resultKey][own.name] = take;
-own.count -= take;
-}
-st.need = st[targetKey] - take;
-});
-// २. बाँकी कोठा धेरै कोठा भएको अर्को Floor बाट दिने
-staffList.forEach(st => {
-while (st.need > 0) {
-pool.sort((a, b) => b.count - a.count);
-if (!pool[0] || pool[0].count <= 0) break;
-let take = Math.min(st.need, pool[0].count);
-st[resultKey][pool[0].name] = (st[resultKey][pool[0].name] || 0) + take;
-pool[0].count -= take;
-st.need -= take;
-}
-});
-}
-function calculate(resetReduce) {
-if (resetReduce) staffs.forEach(s => s.reduce = 0);
-const totalOut = floors.reduce((sum, f) => sum + f.out, 0);
-const totalStay = floors.reduce((sum, f) => sum + f.stay, 0);
-document.getElementById('summaryBar').innerHTML =
-<span>Total OUT: ${totalOut}</span> <span>Total STAY: ${totalStay}</span> <span>Staff: ${staffs.length}</span>;
-if (!staffs.length) return;
-let list = staffs.map((s, idx) => ({
-...s, idx,
-floorOut: floors.find(f => f.id === s.floorId)?.out || 0,
-floorStay: floors.find(f => f.id === s.floorId)?.stay || 0,
-tOut: 0, tStay: 0, outMap: {}, stayMap: {}, actualReduced: 0
-}));
-// १. OUT Room भाग लगाउने (धेरै OUT भएको Floor लाई +1)
-let sortedOut = [...list].sort((a, b) => b.floorOut - a.floorOut || a.idx - b.idx);
-sortedOut.forEach((st, i) => {
-st.tOut = Math.floor(totalOut / list.length) + (i < totalOut % list.length ? 1 : 0);
-});
-// २. Reduce OUT हिसाब गर्ने र अरूलाई बाँड्ने
-let activeStaff = sortedOut.filter(st => st.reduce === 0);
-if (!activeStaff.length) {
-staffs.forEach(s => s.reduce = 0);
-sortedOut.forEach(st => st.reduce = 0);
-activeStaff = sortedOut;
-}
-let poolReduced = 0;
-sortedOut.forEach(st => {
-if (st.reduce > 0) {
-st.actualReduced = Math.min(st.reduce, st.tOut);
-st.tOut -= st.actualReduced;
-poolReduced += st.actualReduced;
-}
-});
-activeStaff.forEach((st, i) => {
-st.tOut += Math.floor(poolReduced / activeStaff.length) + (i < poolReduced % activeStaff.length ? 1 : 0);
-});
-// ३. STAY Room भाग लगाउने (STAY छानिएका लाई मात्र)
-let stayStaff = list.filter(st => st.doStay).sort((a, b) => b.floorStay - a.floorStay || a.idx - b.idx);
-stayStaff.forEach((st, i) => {
-st.tStay = Math.floor(totalStay / stayStaff.length) + (i < totalStay % stayStaff.length ? 1 : 0);
-});
-// ४. Floor अनुसार कोठा बाँडफाँड गर्ने
-allocateRooms(list, floors.map(f => ({ id: f.id, name: f.name, count: f.out })), 'tOut', 'outMap');
-allocateRooms(list, floors.map(f => ({ id: f.id, name: f.name, count: f.stay })), 'tStay', 'stayMap');
-// ५. Table र Share Text तयार पार्ने
-const dateStr = new Date().toLocaleDateString('en-GB');
-let lines = [🏨 *Housekeeping Room Distribution* (${dateStr}), Total OUT: ${totalOut} | Total STAY: ${totalStay}, ------------------------];
-document.getElementById('resultBody').innerHTML = list.map(st => {
-const fName = floors.find(f => f.id === st.floorId)?.name || '';
-const outArr = Object.entries(st.outMap).map(([k, v]) => ${k}: ${v});
-const stayArr = Object.entries(st.stayMap).map(([k, v]) => ${k}: ${v});
-const outHtml = outArr.length ? outArr.map(d => <span class="badge badge-out">${d}</span>).join('') +  <b>(${st.tOut})</b> : '0';
-const stayHtml = stayArr.length ? stayArr.map(d => <span class="badge badge-stay">${d}</span>).join('') +  <b>(${st.tStay})</b> : (st.doStay ? '0' : 'No Stay');
-const redBadge = st.actualReduced ? <br><span class="badge badge-reduced">-${st.actualReduced} OUT</span> : '';
-lines.push(👤 *${st.name}* (${fName})\n   • OUT (${st.tOut}): ${outArr.join(', ') || '0'}\n   • STAY (${st.tStay}): ${stayArr.join(', ') || (st.doStay ? '0' : 'No Stay')}\n   • Total: *${st.tOut + st.tStay}*);
-return `
-\({st.name}</b> <small>(\){fName})${redBadge}
-${outHtml}${stayHtml}${st.tOut + st.tStay}`;
-}).join('');
-shareText = lines.join('\n');
-if (resetReduce) saveAndRender('✅ Rooms Distributed!');
-}
-// --- Share & Copy ---
-function copyResult() {
-navigator.clipboard.writeText(shareText).then(() => saveAndRender('📋 Result Copied!'));
-}
-function share(platform) {
-const text = encodeURIComponent(shareText);
-const url = platform === 'whatsapp'
-? https://whatsapp.com{text}
-: https://line.me{text};
-window.open(url, '_blank');
-}
+        const s = staffs.find(x => x.id === id);
+        if (s) {
