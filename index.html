@@ -13,14 +13,11 @@ h2{color:#0040dd;margin:0 0 10px;font-size:19px}
 .row{display:flex;gap:6px;margin-bottom:7px;align-items:center}
 input,select{padding:9px;border:1px solid #ccc;border-radius:6px;font-size:14px;flex:1;min-width:50px;background:#fff;color:#111}
 button{padding:9px 11px;border:none;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;color:#fff}
-.add{background:#34c759}.del{background:#ff3b30;flex:0 0 auto;min-width:34px}.pri{background:#0040dd;flex:2;padding:12px;font-size:15px}
+.add,.shr,.st-btn{background:#34c759}.del,.st-btn.no{background:#ff3b30}.pri{background:#0040dd;flex:2;padding:12px;font-size:15px}
 .rst{background:#ff9500;flex:1;padding:12px}.clr{background:#8e8e93;flex:1;padding:12px}
-.shr{background:#34c759;padding:7px 12px;font-size:13px}
-.st-btn{background:#34c759;flex:0 0 auto;min-width:74px;font-size:12px;padding:9px 6px}
-.st-btn.no{background:#ff3b30}
+.del,.st-btn{flex:0 0 auto}.st-btn{min-width:72px;font-size:12px}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
-th,td{border:1px solid #ddd;padding:7px;text-align:left}
-th{background:#0040dd;color:#fff}
+th,td{border:1px solid #ddd;padding:7px;text-align:left}th{background:#0040dd;color:#fff}
 .tag{display:inline-block;background:#e5f1ff;color:#0040dd;padding:2px 5px;border-radius:4px;margin:2px;font-size:12px;font-weight:600}
 .stay{background:#e8f8ed;color:#1e8e3e}
 </style>
@@ -29,15 +26,12 @@ th{background:#0040dd;color:#fff}
 <div class="box">
 <h2>Room Distribution (Auto Save)</h2>
 <div class="card">
-  <div class="row" style="font-size:12px;font-weight:600;color:#555"><span style="flex:1.4">Floor नाम</span><span style="flex:1">Out</span><span style="flex:1">Stay</span><span style="width:34px"></span></div>
+  <div class="row" style="font-size:12px;font-weight:600;color:#555"><span style="flex:1.4">Floor</span><span style="flex:1">Out</span><span style="flex:1">Stay</span><span style="width:32px"></span></div>
   <div id="floors"></div>
   <button type="button" class="add" onclick="addF()">+ Floor</button>
 </div>
 <div class="card">
-  <div class="row" style="justify-content:space-between">
-    <div style="display:flex;align-items:center;gap:6px"><b style="font-size:13px">Staff संख्या:</b><input type="number" id="stotal" value="3" min="1" max="50" oninput="updS()" style="max-width:75px"></div>
-    <span style="font-size:11px;color:#555">Floor र Stay/No Stay छान्नुहोस्</span>
-  </div>
+  <div class="row"><b style="font-size:13px">Staff संख्या:</b><input type="number" id="stotal" value="3" min="1" max="50" oninput="updS()" style="max-width:75px"></div>
   <div id="staffs"></div>
 </div>
 <div class="row">
@@ -46,43 +40,23 @@ th{background:#0040dd;color:#fff}
   <button type="button" class="clr" onclick="rstAll()">Full Reset</button>
 </div>
 <div class="card" style="margin-top:12px">
-  <div class="row" style="justify-content:space-between;margin-bottom:4px">
-    <div id="sum" style="font-weight:600;font-size:13px"></div>
-    <button type="button" class="shr" id="btnShare" onclick="shareRes()">Share 📤</button>
-  </div>
-  <table><thead><tr><th>Staff</th><th>आफ्नो Floor</th><th>कोठा (Out/Stay)</th><th>जम्मा</th></tr></thead><tbody id="tb"></tbody></table>
+  <div class="row" style="justify-content:space-between"><div id="sum" style="font-weight:600;font-size:13px"></div><button type="button" class="shr" id="btnShare" onclick="shareRes()">Share</button></div>
+  <table><thead><tr><th>Staff</th><th>Floor</th><th>कोठा (Out/Stay)</th><th>जम्मा</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
 </div>
-
 <script>
-const $ = id => document.getElementById(id), KEY = 'rm_nostay_v12';
+const $ = id => document.getElementById(id), KEY = 'rm_v14';
+const mk = (t, p={}) => Object.assign(document.createElement(t), p);
 let shareText = '';
 
-function makeOpt(txt, val, isSel) {
-  const o = new Option(txt, val);
-  o.selected = !!isSel;
-  return o;
-}
-
 function addF(n='', o=5, s=5) {
-  const f = $('floors'), idx = f.children.length + 1;
-  const r = document.createElement('div');
-  r.className = 'row f-row';
-
-  const i1 = document.createElement('input');
-  i1.className = 'fn'; i1.value = n || 'Floor ' + idx; i1.style.flex = '1.4'; i1.oninput = syncF;
-
-  const i2 = document.createElement('input');
-  i2.className = 'fo'; i2.type = 'number'; i2.value = o; i2.min = 0; i2.oninput = calc;
-
-  const i3 = document.createElement('input');
-  i3.className = 'fs'; i3.type = 'number'; i3.value = s; i3.min = 0; i3.oninput = calc;
-
-  const btn = document.createElement('button');
-  btn.className = 'del'; btn.type = 'button'; btn.innerText = 'X';
-  btn.onclick = () => { if (f.children.length > 1) { r.remove(); syncF(); } };
-
-  r.append(i1, i2, i3, btn);
+  const f = $('floors'), r = mk('div', {className: 'row f-row'});
+  r.append(
+    mk('input', {className: 'fn', value: n || 'Floor ' + (f.children.length + 1), style: 'flex:1.4', oninput: syncF}),
+    mk('input', {className: 'fo', type: 'number', value: o, min: 0, oninput: calc}),
+    mk('input', {className: 'fs', type: 'number', value: s, min: 0, oninput: calc}),
+    mk('button', {className: 'del', type: 'button', innerText: 'X', onclick: () => f.children.length > 1 && (r.remove(), syncF())})
+  );
   f.append(r);
 }
 
@@ -92,176 +66,91 @@ const getF = () => [...document.querySelectorAll('.f-row')].map((r, i) => ({
   s: Math.max(0, +r.querySelector('.fs').value || 0)
 }));
 
-function fillSelect(sel, fl, selectedVal) {
+function fillSel(sel, fl, v) {
   sel.innerHTML = '';
-  sel.add(makeOpt('कुनै Floor छैन', '-1', selectedVal == '-1'));
-  fl.forEach((x, j) => sel.add(makeOpt(x.name, String(j), selectedVal == String(j))));
+  sel.add(new Option('कुनै Floor छैन', '-1', v == '-1', v == '-1'));
+  fl.forEach((x, j) => sel.add(new Option(x.name, String(j), v == String(j), v == String(j))));
 }
 
 function updS(saved) {
-  let c = Math.min(50, Math.max(1, +$('stotal').value || 0));
-  if (!$('stotal').value) return;
-  const d = $('staffs'), fl = getF();
-  const old = saved || [...d.querySelectorAll('.s-row')].map(r => ({
-    n: r.querySelector('.sn').value,
-    f: r.querySelector('.sf').value,
-    ns: r.dataset.nostay === '1'
-  }));
+  const val = $('stotal').value; if (!val) return;
+  const c = Math.min(50, Math.max(1, +val || 1)), d = $('staffs'), fl = getF();
+  const old = saved || [...d.querySelectorAll('.s-row')].map(r => ({n: r.querySelector('.sn').value, f: r.querySelector('.sf').value, ns: r.dataset.ns === '1'}));
   d.innerHTML = '';
   for (let i = 0; i < c; i++) {
-    const isNoStay = old[i]?.ns || false;
-    const r = document.createElement('div');
-    r.className = 'row s-row';
-    r.dataset.nostay = isNoStay ? '1' : '0';
-
-    const inp = document.createElement('input');
-    inp.className = 'sn'; inp.value = old[i]?.n || 'Staff ' + (i + 1); inp.oninput = calc;
-
-    const sel = document.createElement('select');
-    sel.className = 'sf'; sel.onchange = calc;
-    const sv = old[i] ? old[i].f : (i < fl.length ? String(i) : '-1');
-    fillSelect(sel, fl, sv);
-
-    const stBtn = document.createElement('button');
-    stBtn.type = 'button';
-    stBtn.className = 'st-btn' + (isNoStay ? ' no' : '');
-    stBtn.innerText = isNoStay ? 'No Stay' : 'Stay ✓';
-    stBtn.onclick = () => {
-      const next = r.dataset.nostay !== '1';
-      r.dataset.nostay = next ? '1' : '0';
-      stBtn.classList.toggle('no', next);
-      stBtn.innerText = next ? 'No Stay' : 'Stay ✓';
-      calc();
-    };
-
-    r.append(inp, sel, stBtn);
+    const ns = old[i]?.ns || false, r = mk('div', {className: 'row s-row'});
+    r.dataset.ns = ns ? '1' : '0';
+    const sel = mk('select', {className: 'sf', onchange: calc});
+    fillSel(sel, fl, old[i] ? old[i].f : (i < fl.length ? String(i) : '-1'));
+    const btn = mk('button', {type: 'button', className: 'st-btn' + (ns ? ' no' : ''), innerText: ns ? 'No Stay' : 'Stay OK'});
+    btn.onclick = () => { const x = r.dataset.ns !== '1'; r.dataset.ns = x ? '1' : '0'; btn.classList.toggle('no', x); btn.innerText = x ? 'No Stay' : 'Stay OK'; calc(); };
+    r.append(mk('input', {className: 'sn', value: old[i]?.n || 'Staff ' + (i + 1), oninput: calc}), sel, btn);
     d.append(r);
   }
   calc();
 }
 
-function syncF() {
-  const fl = getF();
-  document.querySelectorAll('.sf').forEach(sel => fillSelect(sel, fl, sel.value));
-  calc();
-}
+const syncF = () => { const fl = getF(); document.querySelectorAll('.sf').forEach(s => fillSel(s, fl, s.value)); calc(); };
 
 function dist(fl, st, k, ck, tk) {
   fl.forEach((f, fi) => {
     const fs = st.filter(x => x.fi === fi && x[tk] > 0);
-    for (let act = true; f[k] > 0 && fs.length && act;) {
-      act = false;
-      fs.forEach(s => { if (f[k] > 0 && s[ck] < s[tk]) { s.map[fi][k]++; s[ck]++; f[k]--; act = true; } });
-    }
-  });
-  fl.forEach((f, fi) => {
-    while (f[k] > 0) {
-      const nd = st.find(s => s[ck] < s[tk]);
-      if (!nd) break;
-      const g = Math.min(f[k], nd[tk] - nd[ck]);
-      nd.map[fi][k] += g; nd[ck] += g; f[k] -= g;
-    }
+    for (let act = true; f[k] > 0 && fs.length && act;) { act = false; fs.forEach(s => { if (f[k] > 0 && s[ck] < s[tk]) { s.map[fi][k]++; s[ck]++; f[k]--; act = true; } }); }
+    while (f[k] > 0) { const nd = st.find(s => s[ck] < s[tk]); if (!nd) break; const g = Math.min(f[k], nd[tk] - nd[ck]); nd.map[fi][k] += g; nd[ck] += g; f[k] -= g; }
   });
 }
 
 function calc() {
   const fl = getF(), sr = [...document.querySelectorAll('.s-row')];
   if (!fl.length || !sr.length) return;
-  const code = encodeURIComponent(JSON.stringify({
-    t: $('stotal').value,
-    f: [...document.querySelectorAll('.f-row')].map(r => ({n: r.querySelector('.fn').value, o: r.querySelector('.fo').value, s: r.querySelector('.fs').value})),
-    s: sr.map(r => ({n: r.querySelector('.sn').value, f: r.querySelector('.sf').value, ns: r.dataset.nostay === '1'}))
-  }));
+  const code = encodeURIComponent(JSON.stringify({t: $('stotal').value, f: [...document.querySelectorAll('.f-row')].map(r => ({n: r.querySelector('.fn').value, o: r.querySelector('.fo').value, s: r.querySelector('.fs').value})), s: sr.map(r => ({n: r.querySelector('.sn').value, f: r.querySelector('.sf').value, ns: r.dataset.ns === '1'}))}));
   try { history.replaceState(null, '', '#' + code); localStorage.setItem(KEY, code); } catch (e) {}
 
-  const tO = fl.reduce((a, b) => a + b.o, 0), tS = fl.reduce((a, b) => a + b.s, 0), ns = sr.length;
-  const stayStaffCount = sr.filter(r => r.dataset.nostay !== '1').length;
-  let stayIdx = 0;
-
+  const tO = fl.reduce((a, b) => a + b.o, 0), tS = fl.reduce((a, b) => a + b.s, 0), ns = sr.length, sc = sr.filter(r => r.dataset.ns !== '1').length;
+  let si = 0;
   const st = sr.map((r, i) => {
-    const fi = +r.querySelector('.sf').value;
-    const noStay = r.dataset.nostay === '1';
-    let targetStay = 0;
-    if (!noStay && stayStaffCount > 0) {
-      targetStay = Math.floor(tS / stayStaffCount) + (stayIdx < tS % stayStaffCount ? 1 : 0);
-      stayIdx++;
-    }
-    return {
-      name: r.querySelector('.sn').value.trim() || 'Staff ' + (i + 1),
-      fi, noStay,
-      fn: fl[fi]?.name || 'छैन',
-      tO: Math.floor(tO / ns) + (i < tO % ns ? 1 : 0),
-      tS: targetStay,
-      cO: 0, cS: 0, map: fl.map(() => ({o: 0, s: 0}))
-    };
+    const fi = +r.querySelector('.sf').value, noS = r.dataset.ns === '1';
+    const tStay = (!noS && sc > 0) ? Math.floor(tS / sc) + (si++ < tS % sc ? 1 : 0) : 0;
+    return {name: r.querySelector('.sn').value.trim() || 'Staff ' + (i + 1), fi, noS, fn: fl[fi]?.name || 'छैन', tO: Math.floor(tO / ns) + (i < tO % ns ? 1 : 0), tS: tStay, cO: 0, cS: 0, map: fl.map(() => ({o: 0, s: 0}))};
   });
 
-  dist(fl, st, 'o', 'cO', 'tO');
-  dist(fl, st, 's', 'cS', 'tS');
-
+  dist(fl, st, 'o', 'cO', 'tO'); dist(fl, st, 's', 'cS', 'tS');
   const sumLine = `Out: ${tO} | Stay: ${tS} | कुल: ${tO + tS} | Staff: ${ns}`;
-  $('sum').innerText = sumLine;
-  $('tb').innerHTML = '';
-
+  $('sum').innerText = sumLine; $('tb').innerHTML = '';
   let lines = ['*Room Distribution*', sumLine, '-------------------'];
 
   st.forEach(s => {
-    const tr = document.createElement('tr');
-    const td1 = document.createElement('td');
-    td1.innerHTML = `<b>${s.name}</b>` + (s.noStay ? ' <span style="font-size:11px;color:#ff3b30">(No Stay)</span>' : '');
-    const td2 = document.createElement('td'); td2.innerText = s.fn;
-    const td3 = document.createElement('td');
-    let txtParts = [];
-
+    const tr = mk('tr'), td3 = mk('td'), parts = [];
     s.map.forEach((m, j) => {
       if (m.o || m.s) {
-        const d = document.createElement('div');
-        d.innerHTML = `<b>${fl[j].name}:</b> `;
-        let p = [];
-        if (m.o) { const sp = document.createElement('span'); sp.className = 'tag'; sp.innerText = 'Out:' + m.o; d.append(sp); p.push('Out ' + m.o); }
-        if (m.s) { const sp = document.createElement('span'); sp.className = 'tag stay'; sp.innerText = 'Stay:' + m.s; d.append(sp); p.push('Stay ' + m.s); }
-        td3.append(d);
-        txtParts.push(`${fl[j].name} (${p.join(', ')})`);
+        const d = mk('div', {innerHTML: `<b>${fl[j].name}:</b> `}), p = [];
+        if (m.o) { d.append(mk('span', {className: 'tag', innerText: 'Out:' + m.o})); p.push('Out ' + m.o); }
+        if (m.s) { d.append(mk('span', {className: 'tag stay', innerText: 'Stay:' + m.s})); p.push('Stay ' + m.s); }
+        td3.append(d); parts.push(`${fl[j].name} (${p.join(', ')})`);
       }
     });
     if (!td3.children.length) td3.innerText = '०';
-
     const tot = s.cO + s.cS;
-    const td4 = document.createElement('td');
-    td4.innerHTML = `<b>${tot}</b> (O:${s.cO}, S:${s.cS})`;
-
-    tr.append(td1, td2, td3, td4);
+    tr.append(mk('td', {innerHTML: `<b>${s.name}</b>` + (s.noS ? ' <small style="color:#ff3b30">(No Stay)</small>' : '')}), mk('td', {innerText: s.fn}), td3, mk('td', {innerHTML: `<b>${tot}</b> (O:${s.cO}, S:${s.cS})`}));
     $('tb').append(tr);
-
-    lines.push(`• ${s.name}${s.noStay ? ' [No Stay]' : ''}: ${txtParts.length ? txtParts.join(' + ') : '०'} = जम्मा ${tot}`);
+    lines.push(`- ${s.name}${s.noS ? ' [No Stay]' : ''}: ${parts.length ? parts.join(' + ') : '०'} = जम्मा ${tot}`);
   });
-
   shareText = lines.join('\n');
 }
 
 function shareRes() {
   if (!shareText) return;
-  if (navigator.share) {
-    navigator.share({ title: 'Room Distribution', text: shareText }).catch(() => {});
-  } else {
-    navigator.clipboard?.writeText(shareText);
-    const b = $('btnShare');
-    b.innerText = 'Copied ✓';
-    setTimeout(() => b.innerText = 'Share 📤', 1500);
+  if (navigator.share) navigator.share({title: 'Room Distribution', text: shareText}).catch(() => {});
+  else { navigator.clipboard?.writeText(shareText); $('btnShare').innerText = 'Copied'; setTimeout(() => $('btnShare').innerText = 'Share', 1500); }
 }
-}
-function rstRooms() {
-document.querySelectorAll('.fo, .fs').forEach(inp => inp.value = 0);
-calc();
-}
-function rstAll() {
-try { localStorage.removeItem(KEY); history.replaceState(null, '', ' '); } catch (e) {}
-$('floors').innerHTML = ''; $('stotal').value = 3;
-addF('Floor 1', 6, 4); addF('Floor 2', 7, 5); updS();
-}
+
+const rstRooms = () => { document.querySelectorAll('.fo,.fs').forEach(i => i.value = 0); calc(); };
+const rstAll = () => { try { localStorage.removeItem(KEY); history.replaceState(null, '', ' '); } catch (e) {} $('floors').innerHTML = ''; $('stotal').value = 3; addF('Floor 1', 6, 4); addF('Floor 2', 7, 5); updS(); };
+
 (() => {
-let d = null;
-try { d = JSON.parse(decodeURIComponent(location.hash.slice(1) || localStorage.getItem(KEY) || '')); } catch (e) {}
-if (d?.f?.length) { d.f.forEach(x => addF(x.n, x.o, x.s)); $('stotal').value = d.t || 3; updS(d.s); }
-else rstAll();
+  let d = null; try { d = JSON.parse(decodeURIComponent(location.hash.slice(1) || localStorage.getItem(KEY) || '')); } catch (e) {}
+  if (d?.f?.length) { d.f.forEach(x => addF(x.n, x.o, x.s)); $('stotal').value = d.t || 3; updS(d.s); } else rstAll();
 })();
+</script>
+</body>
+</html>
