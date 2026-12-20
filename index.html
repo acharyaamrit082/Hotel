@@ -3,170 +3,473 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Room Distribution</title>
+<title>Room Distribution - Full System</title>
 <style>
-* { box-sizing: border-box; font-family: -apple-system, sans-serif; }
-body { background: #f2f2f7; padding: 12px; margin: 0; color: #1c1c1e; }
-.box { max-width: 600px; margin: auto; background: #fff; padding: 16px; border-radius: 12px; }
-h2 { color: #0040dd; margin: 0 0 6px; font-size: 20px; }
-p { font-size: 13px; color: #555; margin: 0 0 15px; }
-.card { background: #f9f9fb; border: 1px solid #e5e5ea; padding: 12px; border-radius: 10px; margin-bottom: 15px; }
-.card h3 { margin: 0 0 10px; font-size: 15px; }
-.row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-input, select { padding: 9px; border: 1px solid #ccc; border-radius: 7px; font-size: 14px; flex: 1; min-width: 90px; }
-button { padding: 9px 12px; border: none; border-radius: 7px; font-weight: 600; font-size: 14px; cursor: pointer; }
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: #f2f2f7; padding: 10px; margin: 0; color: #1c1c1e; }
+.box { max-width: 740px; margin: auto; background: #fff; padding: 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+.header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
+h2 { color: #0040dd; margin: 0; font-size: 19px; }
+.badge { background: #e5f1ff; color: #0040dd; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; display: inline-block; margin-top: 3px; }
+.top-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+.sm-btn { background: #e5e5ea; color: #1c1c1e; padding: 6px 9px; font-size: 12px; border-radius: 6px; }
+.hist-btn { background: #ff9500; color: #fff; }
+.csv-btn { background: #167a3e; color: #fff; }
+.logout-btn { background: #ff3b30; color: #fff; }
+p { font-size: 13px; color: #555; margin: 0 0 12px; line-height: 1.4; }
+.card { background: #f9f9fb; border: 1px solid #e5e5ea; padding: 12px; border-radius: 10px; margin-bottom: 14px; }
+.card h3 { margin: 0 0 10px; font-size: 15px; color: #1c1c1e; }
+.row { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
+.f-card { background: #fff; border: 1px solid #dcdce0; padding: 8px; border-radius: 8px; margin-bottom: 8px; }
+.f-top { display: flex; gap: 6px; margin-bottom: 6px; }
+.f-types, .w-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.t-box { display: flex; flex-direction: column; }
+.t-box label { font-size: 11px; font-weight: 700; color: #555; margin-bottom: 2px; }
+input, select { padding: 8px; border: 1px solid #ccc; border-radius: 7px; font-size: 13px; width: 100%; background: #fff; }
+button { padding: 9px 12px; border: none; border-radius: 7px; font-weight: 600; font-size: 13px; cursor: pointer; }
 .add { background: #34c759; color: #fff; }
-.del { background: #ff3b30; color: #fff; }
-.sec { background: #007aff; color: #fff; }
-.pri { background: #0040dd; color: #fff; width: 100%; padding: 13px; font-size: 16px; }
-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
-th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+.del { background: #ff3b30; color: #fff; padding: 8px 11px; flex-shrink: 0; }
+.sec { background: #007aff; color: #fff; white-space: nowrap; }
+.pri { background: #0040dd; color: #fff; width: 100%; padding: 13px; font-size: 15px; }
+.save-hist-btn { background: #34c759; color: #fff; width: 100%; padding: 11px; margin-top: 10px; font-size: 14px; }
+.act-btns { display: flex; gap: 8px; margin-top: 8px; }
+.copy-btn { background: #5856d6; color: #fff; flex: 1; padding: 11px; }
+.share-btn { background: #25D366; color: #fff; flex: 1; padding: 11px; }
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 500px; }
+th, td { border: 1px solid #ddd; padding: 7px; text-align: left; vertical-align: top; }
 th { background: #0040dd; color: #fff; }
-.tag { display: inline-block; background: #e5f1ff; color: #0040dd; padding: 2px 6px; border-radius: 5px; margin: 2px; font-size: 12px; font-weight: 600; }
+.tag { display: inline-block; background: #e5f1ff; color: #0040dd; padding: 2px 6px; border-radius: 4px; margin: 2px 2px 2px 0; font-size: 11px; font-weight: 600; }
+.tag-out { background: #ffe5e5; color: #c91c1c; }
+.tag-stay { background: #e5f9ed; color: #167a3e; }
+.tag-eco { background: #fff4e5; color: #b25e00; }
+.tag-pts { background: #f0e6ff; color: #5e17eb; font-weight: 700; }
+.err { color: #ff3b30; font-size: 13px; font-weight: 600; margin-top: 8px; display: none; }
+.hint { font-size: 12px; color: #007aff; margin-top: 6px; }
+.s-grid { display: grid; grid-template-columns: 1.2fr 1fr 1.1fr; gap: 5px; margin-bottom: 7px; }
+.hist-item { background: #fff; border: 1px solid #dcdce0; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+.hist-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 6px; margin-bottom: 6px; flex-wrap: wrap; gap: 5px; }
+.filter-bar { display: flex; gap: 8px; align-items: center; background: #eef4ff; padding: 10px; border-radius: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+@media (max-width: 450px) {
+  .s-grid { grid-template-columns: 1fr 1fr; }
+  .s-grid .sname { grid-column: span 2; }
+}
 </style>
 </head>
 <body>
-<div class="box">
-<h2>Automatic Room Distribution</h2>
-<p>Floor र room संख्या राख्नुहोस्। Staff ले पहिले आफ्नो Floor को room लिन्छ; त्यसपछि बाँकी room सबै Staff मा बराबर बाँडिन्छ।</p>
 
-<div class="card">
-<h3>१. Floor र Room संख्या</h3>
-<div id="floors">
-<div class="row f-row">
-<input type="text" class="fname" value="Floor 1" oninput="syncFloors()">
-<input type="number" class="fcount" value="10" min="1">
-<button class="del" onclick="delFloor(this)">X</button>
-</div>
-<div class="row f-row">
-<input type="text" class="fname" value="Floor 2" oninput="syncFloors()">
-<input type="number" class="fcount" value="12" min="1">
-<button class="del" onclick="delFloor(this)">X</button>
-</div>
-</div>
-<button class="add" onclick="addFloor()">+ Add Floor</button>
-</div>
+<!-- १. LOGIN / BRANCH SELECTION SCREEN -->
+<div class="box" id="loginScreen">
+  <h2 style="margin-bottom:6px;">🔐 Branch Login</h2>
+  <p>आफ्नो Branch छान्नुहोस् र पासवर्ड राख्नुहोस्। एउटा Branch को डेटा अर्को Branch ले हेर्न मिल्दैन।</p>
 
-<div class="card">
-<h3>२. Total Staff र नाम</h3>
-<div class="row">
-<input type="number" id="stotal" value="3" min="1">
-<button class="sec" onclick="makeStaff()">Staff नाम तयार गर्नुहोस्</button>
-</div>
-<p style="font-size:12px; margin:4px 0 10px;">* Staff संख्या परिवर्तन गरेपछि “Staff नाम तयार गर्नुहोस्” थिच्नुहोस्। Staff कम हुँदा सबै Floor मा छुट्टै आफ्नै Staff नहुन सक्छ।</p>
-<div id="staffs"></div>
+  <div class="card">
+    <label style="font-size:13px; font-weight:600; display:block; margin-bottom:5px;">Branch छान्नुहोस्:</label>
+    <div class="row">
+      <select id="branchSelect" onchange="checkBranchStatus()"></select>
+    </div>
+
+    <label style="font-size:13px; font-weight:600; display:block; margin:10px 0 5px;">Password:</label>
+    <div class="row">
+      <input type="password" id="branchPass" placeholder="पासवर्ड लेख्नुहोस्..." onkeyup="if(event.key==='Enter') handleLogin()">
+    </div>
+    <div id="passHint" class="hint"></div>
+    <div id="loginErr" class="err"></div>
+
+    <button class="pri" style="margin-top:12px;" id="loginBtn" onclick="handleLogin()">Login गर्नुहोस्</button>
+  </div>
 </div>
 
-<button class="pri" onclick="calc()">Calculate Room Distribution</button>
+<!-- २. MAIN APP SCREEN -->
+<div class="box" id="appScreen" style="display:none;">
+  <div class="header-row">
+    <div>
+      <h2>Room Distribution</h2>
+      <span class="badge" id="activeBranchBadge">Branch 1</span>
+    </div>
+    <div class="top-btns">
+      <button class="sm-btn hist-btn" onclick="openHistory()">📜 History</button>
+      <button class="sm-btn" onclick="changePassword()">🔑 Pass</button>
+      <button class="sm-btn" onclick="resetAll()">🔄 Reset</button>
+      <button class="sm-btn logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <p style="margin-top:6px;">कोठाको प्रकार अनुसार पोइन्ट सेट गर्नुहोस् र हिसाब निकालेपछि History मा सेभ गर्नुहोस्।</p>
 
-<div id="res" class="card" style="display:none; margin-top:15px;">
-<h3>नतिजा (Result)</h3>
-<div id="sum" style="font-weight:600; font-size:14px;"></div>
-<table>
-<thead><tr><th>Staff</th><th>आफ्नो Floor</th><th>कोठा विवरण</th><th>जम्मा</th></tr></thead>
-<tbody id="tbody"></tbody>
-</table>
+  <div class="card">
+    <h3>⚖️ कोठाको काम भार (Points per Room)</h3>
+    <div class="w-grid">
+      <div class="t-box">
+        <label style="color:#c91c1c;">Out Point</label>
+        <input type="number" id="wOut" value="1.5" step="0.1" min="0.1" oninput="saveData()">
+      </div>
+      <div class="t-box">
+        <label style="color:#167a3e;">Stay Point</label>
+        <input type="number" id="wStay" value="1.0" step="0.1" min="0.1" oninput="saveData()">
+      </div>
+      <div class="t-box">
+        <label style="color:#b25e00;">Eco Point</label>
+        <input type="number" id="wEco" value="0.5" step="0.1" min="0.1" oninput="saveData()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>१. Floor र कोठा प्रकार (Out / Stay / Eco)</h3>
+    <div id="floors"></div>
+    <button class="add" onclick="addFloor()">+ Add Floor</button>
+  </div>
+
+  <div class="card">
+    <h3>२. Staff र कामको प्रकार</h3>
+    <div class="row">
+      <input type="number" id="stotal" value="3" min="1" oninput="saveData()">
+      <button class="sec" onclick="makeStaff()">Staff नाम तयार गर्नुहोस्</button>
+    </div>
+    <p style="font-size:12px; margin:4px 0 10px;">* <b>"Out मात्र"</b> छान्ने स्टाफलाई Out को औसत (Average) कोठा मात्र पर्छ; बाँकी स्टाफको कुल पोइन्ट बराबर हुने गरी Stay र Eco बाँडिन्छ।</p>
+    <div id="staffs"></div>
+  </div>
+
+  <button class="pri" onclick="calc()">Calculate Room Distribution</button>
+
+  <div id="res" class="card" style="display:none; margin-top:15px;">
+    <h3>नतिजा (Result)</h3>
+    <div id="sum" style="font-weight:600; font-size:13px; line-height:1.5;"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Staff (काम)</th>
+            <th>Floor</th>
+            <th>प्रकार अनुसार</th>
+            <th>Floor विवरण</th>
+            <th>कोठा / पोइन्ट</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <button class="save-hist-btn" id="saveHistBtn" onclick="saveToHistory()">💾 आजको रेकर्ड History मा Save गर्नुहोस्</button>
+    <div class="act-btns">
+      <button class="copy-btn" id="copyBtn" onclick="copyResult()">📋 Copy Result</button>
+      <button class="share-btn" onclick="shareResult()">📤 Share Result</button>
+    </div>
+  </div>
 </div>
+
+<!-- ३. HISTORY SCREEN -->
+<div class="box" id="historyScreen" style="display:none;">
+  <div class="header-row">
+    <div>
+      <h2>📜 कामको इतिहास (History)</h2>
+      <span class="badge" id="histBranchBadge">Branch 1</span>
+    </div>
+    <div class="top-btns">
+      <button class="sm-btn csv-btn" onclick="exportCSV()">📥 Excel/CSV</button>
+      <button class="sm-btn del" onclick="clearHistory()">🗑️ Clear All</button>
+      <button class="sm-btn sec" onclick="closeHistory()">⬅️ पछाडि जानुहोस्</button>
+    </div>
+  </div>
+
+  <!-- महिना फिल्टर (Month Filter) -->
+  <div class="filter-bar">
+    <label style="font-size:13px; font-weight:700; white-space:nowrap;">📅 महिना छान्नुहोस्:</label>
+    <select id="monthFilter" style="flex:1; min-width:140px;" onchange="renderHistory()">
+      <option value="ALL">सबै महिना (All Time)</option>
+    </select>
+  </div>
+
+  <!-- कुल सारांश (Staff Total Summary) -->
+  <div class="card">
+    <h3 id="summaryTitle">📊 कसले कति काम गर्‍यो? (Total Summary)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Staff नाम</th>
+            <th>दिन</th>
+            <th>Out</th>
+            <th>Stay</th>
+            <th>Eco</th>
+            <th>जम्मा कोठा</th>
+            <th>जम्मा Points</th>
+          </tr>
+        </thead>
+        <tbody id="histSummaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- दैनिक रेकर्ड लिस्ट -->
+  <div class="card">
+    <h3>📅 मिति अनुसारको दैनिक विवरण (Daily Records)</h3>
+    <div id="histList"></div>
+  </div>
 </div>
 
 <script>
-window.onload = makeStaff;
-
-function addFloor() {
-  var d = document.getElementById('floors');
-  var n = d.children.length + 1;
-  var r = document.createElement('div');
-  r.className = 'row f-row';
-  r.innerHTML = '<input type="text" class="fname" value="Floor '+n+'" oninput="syncFloors()"><input type="number" class="fcount" value="10" min="1"><button class="del" onclick="delFloor(this)">X</button>';
-  d.appendChild(r);
-  syncFloors();
+var BRANCHES = [
+  { id: "b1", name: "Branch 1" },
+  { id: "b2", name: "Branch 2" },
+  { id: "b3", name: "Branch 3" },
+  { id: "b4", name: "Branch 4" },
+  { id: "b5", name: "Branch 5" },
+{ id: "b6", name: "Branch 6" }
+];
+var currentBranch = null;
+var latestReport = "";
+var latestCalcData = null;
+window.onload = function() {
+var sel = document.getElementById('branchSelect');
+for (var i = 0; i < BRANCHES.length; i++) {
+var opt = document.createElement('option');
+opt.value = BRANCHES[i].id;
+opt.textContent = BRANCHES[i].name;
+sel.appendChild(opt);
 }
-
+checkBranchStatus();
+};
+function getPassKey(bid) { return "room_pass_" + bid; }
+function getDataKey(bid) { return "room_data_v3_" + bid; }
+function getHistKey(bid) { return "room_hist_v1_" + bid; }
+function checkBranchStatus() {
+var bid = document.getElementById('branchSelect').value;
+var savedPass = localStorage.getItem(getPassKey(bid));
+var hint = document.getElementById('passHint');
+var btn = document.getElementById('loginBtn');
+var err = document.getElementById('loginErr');
+err.style.display = 'none';
+document.getElementById('branchPass').value = '';
+if (!savedPass) {
+hint.innerText = "✨ यो Branch मा पहिलो पटक खोल्दै हुनुहुन्छ। कृपया नयाँ पासवर्ड सेट गर्नुहोस्।";
+btn.innerText = "नयाँ Password सेट गरी खोल्नुहोस्";
+} else {
+hint.innerText = "🔒 यो Branch सुरक्षित छ। भित्र जान पासवर्ड हाल्नुहोस्।";
+btn.innerText = "Login गर्नुहोस्";
+}
+}
+function handleLogin() {
+var bid = document.getElementById('branchSelect').value;
+var bObj = BRANCHES.find(function(x) { return x.id === bid; });
+var inp = document.getElementById('branchPass').value.trim();
+var err = document.getElementById('loginErr');
+if (inp.length < 4) {
+err.innerText = "⚠️ पासवर्ड कम्तीमा ४ अक्षर वा अंकको हुनुपर्छ।";
+err.style.display = 'block';
+return;
+}
+var savedPass = localStorage.getItem(getPassKey(bid));
+if (!savedPass) {
+localStorage.setItem(getPassKey(bid), btoa(encodeURIComponent(inp)));
+openBranch(bObj);
+} else {
+if (btoa(encodeURIComponent(inp)) === savedPass) {
+openBranch(bObj);
+} else {
+err.innerText = "❌ गलत पासवर्ड! कृपया सही पासवर्ड हाल्नुहोस्।";
+err.style.display = 'block';
+}
+}
+}
+function openBranch(bObj) {
+currentBranch = bObj;
+document.getElementById('loginScreen').style.display = 'none';
+document.getElementById('historyScreen').style.display = 'none';
+document.getElementById('appScreen').style.display = 'block';
+document.getElementById('activeBranchBadge').innerText = "🏢 " + bObj.name;
+document.getElementById('res').style.display = 'none';
+loadData();
+}
+function logout() {
+currentBranch = null;
+latestReport = "";
+latestCalcData = null;
+document.getElementById('floors').innerHTML = '';
+document.getElementById('staffs').innerHTML = '';
+document.getElementById('appScreen').style.display = 'none';
+document.getElementById('historyScreen').style.display = 'none';
+document.getElementById('loginScreen').style.display = 'block';
+checkBranchStatus();
+}
+function changePassword() {
+if (!currentBranch) return;
+var oldP = prompt(currentBranch.name + " को पुरानो पासवर्ड हाल्नुहोस्:");
+if (oldP === null) return;
+var savedPass = localStorage.getItem(getPassKey(currentBranch.id));
+if (btoa(encodeURIComponent(oldP.trim())) !== savedPass) {
+alert("❌ पुरानो पासवर्ड मिलेन!");
+return;
+}
+var newP = prompt("नयाँ पासवर्ड हाल्नुहोस् (कम्तीमा ४ अंक/अक्षर):");
+if (!newP || newP.trim().length < 4) {
+alert("⚠️ पासवर्ड कम्तीमा ४ अक्षर वा अंकको हुनुपर्छ।");
+return;
+}
+localStorage.setItem(getPassKey(currentBranch.id), btoa(encodeURIComponent(newP.trim())));
+alert("✅ पासवर्ड सफलतापूर्वक परिवर्तन भयो!");
+}
+function esc(str) {
+var d = document.createElement('div');
+d.textContent = str;
+return d.innerHTML;
+}
+function addFloor(fObj, skipSave) {
+var d = document.getElementById('floors');
+var n = d.children.length + 1;
+var r = document.createElement('div');
+r.className = 'f-card f-row';
+var nm = (fObj && fObj.name !== undefined) ? fObj.name : ('Floor ' + n);
+var cOut = (fObj && fObj.out !== undefined) ? fObj.out : 5;
+var cStay = (fObj && fObj.stay !== undefined) ? fObj.stay : 4;
+var cEco = (fObj && fObj.eco !== undefined) ? fObj.eco : 3;
+r.innerHTML =
+'' +
+'' +
+'X' +
+'' +
+'' +
+'Out' +
+'Stay' +
+'Eco' +
+'';
+d.appendChild(r);
+syncFloors();
+if (!skipSave) saveData();
+}
 function delFloor(b) {
-  var d = document.getElementById('floors');
-  if (d.children.length > 1) { b.parentElement.remove(); syncFloors(); }
+var d = document.getElementById('floors');
+if (d.children.length > 1) {
+b.closest('.f-row').remove();
+syncFloors();
+saveData();
 }
-
+}
 function getFloors() {
-  var rows = document.querySelectorAll('.f-row'), out = [];
-  for (var i = 0; i < rows.length; i++) {
-    var nm = rows[i].querySelector('.fname').value.trim() || ('Floor '+(i+1));
-    var ct = parseInt(rows[i].querySelector('.fcount').value, 10) || 0;
-    if (ct > 0) out.push({ name: nm, rem: ct, total: ct });
-  }
-  return out;
+var rows = document.querySelectorAll('.f-row'), out = [];
+for (var i = 0; i < rows.length; i++) {
+var nm = rows[i].querySelector('.fname').value.trim() || ('Floor ' + (i + 1));
+var vOut = Math.max(0, parseInt(rows[i].querySelector('.fout').value, 10) || 0);
+var vStay = Math.max(0, parseInt(rows[i].querySelector('.fstay').value, 10) || 0);
+var vEco = Math.max(0, parseInt(rows[i].querySelector('.feco').value, 10) || 0);
+out.push({
+name: nm,
+out: vOut, remOut: vOut,
+stay: vStay, remStay: vStay,
+eco: vEco, remEco: vEco
+});
 }
-
-function makeStaff() {
-  var c = parseInt(document.getElementById('stotal').value, 10) || 1;
-  var d = document.getElementById('staffs'), fl = getFloors();
-  d.innerHTML = '';
-  for (var i = 0; i < c; i++) {
-    var r = document.createElement('div');
-    r.className = 'row s-row';
-    var opt = '<option value="-1">कुनै Floor छैन</option>';
-    for (var j = 0; j < fl.length; j++) {
-      opt += '<option value="'+j+'" '+(i===j?'selected':'')+'>'+fl[j].name+'</option>';
-    }
-    r.innerHTML = '<input type="text" class="sname" value="Staff '+(i+1)+'"><select class="sfloor">'+opt+'</select>';
-    d.appendChild(r);
-  }
+return out;
 }
-
+function makeStaff(savedStaffList) {
+var c = Math.max(1, parseInt(document.getElementById('stotal').value, 10) || 1);
+var d = document.getElementById('staffs'), fl = getFloors();
+d.innerHTML = '';
+for (var i = 0; i < c; i++) {
+var r = document.createElement('div');
+r.className = 's-grid s-row';
+var sName = (savedStaffList && savedStaffList[i]) ? savedStaffList[i].name : ('Staff ' + (i + 1));
+var sFloor = (savedStaffList && savedStaffList[i]) ? savedStaffList[i].fi : (i < fl.length ? i : -1);
+var sRole = (savedStaffList && savedStaffList[i] && savedStaffList[i].role) ? savedStaffList[i].role : 'all';
+var opt = 'कुनै Floor छैन';
+for (var j = 0; j < fl.length; j++) {
+opt += '<option value="' + j + '" ' + (sFloor == j ? 'selected' : '') + '>' + esc(fl[j].name) + '';
+}
+var roleOpt =
+'<option value="all" ' + (sRole === 'all' ? 'selected' : '') + '>सबै (Out/Stay/Eco)' +
+'<option value="out_only" ' + (sRole === 'out_only' ? 'selected' : '') + '>Out मात्र' +
+'<option value="no_out" ' + (sRole === 'no_out' ? 'selected' : '') + '>Stay/Eco मात्र';
+r.innerHTML =
+'' +
+'' + opt + '' +
+'' + roleOpt + '';
+d.appendChild(r);
+}
+saveData();
+}
 function syncFloors() {
-  var fl = getFloors(), sels = document.querySelectorAll('.sfloor');
-  for (var i = 0; i < sels.length; i++) {
-    var v = sels[i].value, opt = '<option value="-1">कुनै Floor छैन</option>';
-    for (var j = 0; j < fl.length; j++) {
-      opt += '<option value="'+j+'" '+(v==j?'selected':'')+'>'+fl[j].name+'</option>';
-    }
-    sels[i].innerHTML = opt;
-  }
+var fl = getFloors(), sels = document.querySelectorAll('.sfloor');
+for (var i = 0; i < sels.length; i++) {
+var v = sels[i].value, opt = 'कुनै Floor छैन';
+for (var j = 0; j < fl.length; j++) {
+opt += '<option value="' + j + '" ' + (v == j ? 'selected' : '') + '>' + esc(fl[j].name) + '';
 }
-
-function calc() {
-  var fl = getFloors(), sr = document.querySelectorAll('.s-row');
-  if (!fl.length || !sr.length) return;
-  var tot = 0;
-  for (var i = 0; i < fl.length; i++) tot += fl[i].total;
-  var ns = sr.length, base = Math.floor(tot / ns), ext = tot % ns, st = [];
-  for (var i = 0; i < ns; i++) {
-    var nm = sr[i].querySelector('.sname').value.trim() || ('Staff '+(i+1));
-    var fi = parseInt(sr[i].querySelector('.sfloor').value, 10);
-    st.push({ name: nm, fi: fi, fn: (fi>=0 && fl[fi])?fl[fi].name:'छैन', tgt: base+(i<ext?1:0), map: {}, cur: 0 });
-  }
-  for (var f = 0; f < fl.length; f++) {
-    var fs = st.filter(function(x){ return x.fi === f; });
-    var act = true;
-    while (fl[f].rem > 0 && fs.length && act) {
-      act = false;
-      for (var k = 0; k < fs.length; k++) {
-        if (fl[f].rem > 0 && fs[k].cur < fs[k].tgt) {
-          fs[k].map[fl[f].name] = (fs[k].map[fl[f].name]||0) + 1;
-          fs[k].cur++; fl[f].rem--; act = true;
-        }
-      }
-    }
-  }
-  for (var f = 0; f < fl.length; f++) {
-    while (fl[f].rem > 0) {
-      var nd = null;
-      for (var s = 0; s < st.length; s++) if (st[s].cur < st[s].tgt) { nd = st[s]; break; }
-      if (!nd) break;
-      var g = Math.min(fl[f].rem, nd.tgt - nd.cur);
-      nd.map[fl[f].name] = (nd.map[fl[f].name]||0) + g;
-      nd.cur += g; fl[f].rem -= g;
-    }
-  }
-  var tb = document.getElementById('tbody'); tb.innerHTML = '';
-  document.getElementById('sum').innerText = 'जम्मा कोठा: ' + tot + ' | Staff: ' + ns + ' जना';
-  for (var i = 0; i < st.length; i++) {
-    var b = '';
-    for (var k in st[i].map) b += '<span class="tag">' + k + ': ' + st[i].map[k] + '</span>';
-    tb.innerHTML += '<tr><td><b>'+st[i].name+'</b></td><td>'+st[i].fn+'</td><td>'+(b||'०')+'</td><td><b>'+st[i].cur+'</b></td></tr>';
-  }
-  document.getElementById('res').style.display = 'block';
+sels[i].innerHTML = opt;
 }
-</script>
-</body>
-</html>
+}
+function saveData() {
+if (!currentBranch) return;
+var flRows = document.querySelectorAll('.f-row'), floorsData = [];
+for (var i = 0; i < flRows.length; i++) {
+floorsData.push({
+name: flRows[i].querySelector('.fname').value,
+out: flRows[i].querySelector('.fout').value,
+stay: flRows[i].querySelector('.fstay').value,
+eco: flRows[i].querySelector('.feco').value
+});
+}
+var stRows = document.querySelectorAll('.s-row'), staffsData = [];
+for (var i = 0; i < stRows.length; i++) {
+staffsData.push({
+name: stRows[i].querySelector('.sname').value,
+fi: stRows[i].querySelector('.sfloor').value,
+role: stRows[i].querySelector('.srole').value
+});
+}
+var data = {
+wOut: document.getElementById('wOut').value,
+wStay: document.getElementById('wStay').value,
+wEco: document.getElementById('wEco').value,
+stotal: document.getElementById('stotal').value,
+floors: floorsData,
+staffs: staffsData
+};
+try { localStorage.setItem(getDataKey(currentBranch.id), JSON.stringify(data)); } catch (e) {}
+}
+function loadData() {
+if (!currentBranch) return;
+document.getElementById('floors').innerHTML = '';
+document.getElementById('staffs').innerHTML = '';
+var raw = null;
+try { raw = localStorage.getItem(getDataKey(currentBranch.id)); } catch (e) {}
+if (raw) {
+try {
+var data = JSON.parse(raw);
+document.getElementById('wOut').value = data.wOut || "1.5";
+document.getElementById('wStay').value = data.wStay || "1.0";
+document.getElementById('wEco').value = data.wEco || "0.5";
+if (data.floors && data.floors.length) {
+for (var i = 0; i < data.floors.length; i++) {
+addFloor(data.floors[i], true);
+}
+} else {
+addFloor({ name: "Floor 1", out: 5, stay: 4, eco: 3 }, true);
+addFloor({ name: "Floor 2", out: 6, stay: 5, eco: 2 }, true);
+}
+document.getElementById('stotal').value = data.stotal || 3;
+makeStaff(data.staffs);
+return;
+} catch (e) {}
+}
+document.getElementById('wOut').value = "1.5";
+document.getElementById('wStay').value = "1.0";
+document.getElementById('wEco').value = "0.5";
+addFloor({ name: "Floor 1", out: 5, stay: 4, eco: 3 }, true);
+addFloor({ name: "Floor 2", out: 6, stay: 5, eco: 2 }, true);
+document.getElementById('stotal').value = 3;
+makeStaff();
+}
+function resetAll() {
+if (!currentBranch) return;
+if (!confirm(currentBranch.name + " का सबै पुराना Floor र Staff नाम हटाएर सुरुबाट राख्ने हो? (History सुरक्षित रहनेछ)")) return;
+try { localStorage.removeItem(getDataKey(currentBranch.id)); } catch (e) {}
+document.getElementById('floors').innerHTML = '';
+document.getElementById('res').style.display = 'none';
+loadData();
+}
+function getTodayDate() {
+var d = new Date();
+var yyyy = d.getFullYear();
+var mm = String(d.getMonth() + 1).padStart(2, '0');
+var dd = String(d.getDate()).padStart(2, '0');
+return yyyy + "-" + mm + "-" + dd;
+}
