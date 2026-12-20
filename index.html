@@ -168,7 +168,9 @@
   }
 
   function selectBranch(btn, id, name) {
-    currentBranch = id; currentBranchName = name; isUnlocked = false;
+currentBranch = id;
+currentBranchName = name;
+isUnlocked = false;
 document.querySelectorAll('.branch-btn').forEach(b => b.classList.remove('active'));
 btn.classList.add('active');
 document.getElementById('main-workspace').style.display = 'none';
@@ -191,7 +193,9 @@ document.getElementById('password-error').innerText = "पासवर्ड म
 }
 function lockBranch() {
 isUnlocked = false;
-if (currentBranch && db) { try { db.ref('branches/' + currentBranch).off(); } catch(e) {} }
+if (currentBranch && db) {
+try { db.ref('branches/' + currentBranch).off(); } catch(e) {}
+}
 document.getElementById('main-workspace').style.display = 'none';
 document.getElementById('password-screen').style.display = 'block';
 }
@@ -383,7 +387,6 @@ div.appendChild(lbl);
 list.appendChild(div);
 });
 }
-// Returns previous total rooms AND previous days worked in this month
 function getPreviousMonthlyStats(name) {
 const todayKey = getTodayDateKey();
 const cleanTarget = name.trim().toLowerCase();
@@ -408,7 +411,8 @@ document.querySelectorAll('.floor-row').forEach((r, idx) => {
 const name = r.querySelector('.floor-name').value.trim() || ('Floor ' + (idx + 1));
 const out = parseInt(r.querySelector('.out-count').value) || 0;
 const stay = parseInt(r.querySelector('.stay-count').value) || 0;
-totalOut += out; totalStay += stay;
+totalOut += out;
+totalStay += stay;
 floors.push({ id: idx, name, remOut: out, remStay: stay });
 });
 const staffList = new Array();
@@ -429,17 +433,18 @@ prevMonthRooms: prev.rooms,
 prevMonthDays: prev.days,
 prevAvg: prevAvg,
 assignedFloorName: (floorIdx >= 0 && floors.at(floorIdx)) ? floors.at(floorIdx).name : "General",
-outItems: new Array(), stayItems: new Array(),
-outCount: 0, stayCount: 0, totalAssigned: 0
+outItems: new Array(),
+stayItems: new Array(),
+outCount: 0,
+stayCount: 0,
+totalAssigned: 0
 });
 });
 if (staffList.length === 0) return;
-// For brand new staff (0 prior days), use group average so they aren't overloaded on day 1
 const baselineAvg = existingStaffCount > 0 ? (existingAvgSum / existingStaffCount) : 0;
 staffList.forEach(s => {
 if (s.prevAvg === null) s.prevAvg = baselineAvg;
 });
-// 1. EQUAL OUT DISTRIBUTION FOR ALL STAFF (Extra +1 goes to lowest monthly average)
 if (totalOut > 0) {
 const baseOut = Math.floor(totalOut / staffList.length);
 const remOutExtra = totalOut % staffList.length;
@@ -447,7 +452,6 @@ const outOrder = [...staffList].sort((a, b) => a.prevAvg - b.prevAvg);
 outOrder.forEach((s, idx) => {
 s.targetOut = baseOut + (idx < remOutExtra ? 1 : 0);
 });
-// Step 1A: Take Out from own floor first
 staffList.forEach(s => {
 if (s.floorIdx >= 0 && floors.at(s.floorIdx)) {
 const f = floors.at(s.floorIdx);
@@ -460,7 +464,6 @@ s.totalAssigned += take;
 }
 }
 });
-// Step 1B: Fill remaining Out quota from floor with MOST remaining Out
 staffList.forEach(s => {
 while (s.outCount < s.targetOut) {
 const availFloors = floors.filter(f => f.remOut > 0).sort((a, b) => b.remOut - a.remOut);
@@ -473,7 +476,6 @@ s.totalAssigned += 1;
 }
 });
 }
-// 2. EQUAL STAY DISTRIBUTION ONLY FOR STAY-CAPABLE STAFF (Extra +1 goes to lowest today/monthly average)
 const stayCapable = staffList.filter(s => s.canStay);
 if (totalStay > 0) {
 if (stayCapable.length === 0) {
@@ -486,7 +488,6 @@ const stayOrder = [...stayCapable].sort((a, b) => (a.totalAssigned - b.totalAssi
 stayOrder.forEach((s, idx) => {
 s.targetStay = baseStay + (idx < remStayExtra ? 1 : 0);
 });
-// Step 2A: Take Stay from own floor first
 stayCapable.forEach(s => {
 if (s.floorIdx >= 0 && floors.at(s.floorIdx)) {
 const f = floors.at(s.floorIdx);
@@ -499,7 +500,6 @@ s.totalAssigned += take;
 }
 }
 });
-// Step 2B: Fill remaining Stay quota from floor with MOST remaining Stay
 stayCapable.forEach(s => {
 while (s.stayCount < s.targetStay) {
 const availFloors = floors.filter(f => f.remStay > 0).sort((a, b) => b.remStay - a.remStay);
