@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Room Distribution (Auto Update)</title>
+<title>Room Distribution (Auto Save)</title>
 <style>
 * { box-sizing: border-box; font-family: -apple-system, sans-serif; }
 body { background: #f2f2f7; padding: 12px; margin: 0; color: #1c1c1e; }
-.box { max-width: 650px; margin: auto; background: #fff; padding: 16px; border-radius: 12px; }
-h2 { color: #0040dd; margin: 0 0 6px; font-size: 20px; }
+.box { max-width: 650px; margin: auto; background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+.header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+h2 { color: #0040dd; margin: 0; font-size: 20px; }
+.save-badge { font-size: 11px; background: #e8f8ed; color: #1e8e3e; padding: 3px 8px; border-radius: 12px; font-weight: 600; }
 p { font-size: 13px; color: #555; margin: 0 0 15px; }
 .card { background: #f9f9fb; border: 1px solid #e5e5ea; padding: 12px; border-radius: 10px; margin-bottom: 15px; }
 .card h3 { margin: 0 0 10px; font-size: 15px; }
@@ -19,7 +21,9 @@ input, select { padding: 9px; border: 1px solid #ccc; border-radius: 7px; font-s
 button { padding: 9px 12px; border: none; border-radius: 7px; font-weight: 600; font-size: 14px; cursor: pointer; }
 .add { background: #34c759; color: #fff; }
 .del { background: #ff3b30; color: #fff; flex: 0 0 auto; }
-.pri { background: #0040dd; color: #fff; width: 100%; padding: 13px; font-size: 16px; }
+.btn-group { display: flex; gap: 8px; }
+.pri { background: #0040dd; color: #fff; flex: 2; padding: 13px; font-size: 16px; }
+.rst { background: #8e8e93; color: #fff; flex: 1; padding: 13px; font-size: 14px; }
 table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
 th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
 th { background: #0040dd; color: #fff; }
@@ -29,8 +33,11 @@ th { background: #0040dd; color: #fff; }
 </head>
 <body>
 <div class="box">
-<h2>Automatic Room Distribution</h2>
-<p>Floor अनुसार <b>Out</b> र <b>Stay</b> कोठा संख्या तथा <b>Staff</b> संख्या परिवर्तन गर्नुहोस्। नतिजा आफैँ तुरुन्तै अपडेट हुनेछ।</p>
+<div class="header-row">
+  <h2>Automatic Room Distribution</h2>
+  <span class="save-badge" id="saveStatus">✓ Auto-Saved</span>
+</div>
+<p>Floor अनुसार <b>Out</b> र <b>Stay</b> कोठा संख्या तथा <b>Staff</b> विवरण राख्नुहोस्। सबै डाटा आफैँ सेभ हुनेछ।</p>
 
 <div class="card">
 <h3>१. Floor र Room संख्या (Out / Stay)</h3>
@@ -40,20 +47,7 @@ th { background: #0040dd; color: #fff; }
   <span>Stay कोठा</span>
   <span style="flex:0 0 32px;"></span>
 </div>
-<div id="floors">
-  <div class="row f-row">
-    <input type="text" class="fname" value="Floor 1" oninput="syncFloors()" style="flex:1.3;">
-    <input type="number" class="fout" value="6" min="0" oninput="calc()">
-    <input type="number" class="fstay" value="4" min="0" oninput="calc()">
-    <button class="del" onclick="delFloor(this)">X</button>
-  </div>
-  <div class="row f-row">
-    <input type="text" class="fname" value="Floor 2" oninput="syncFloors()" style="flex:1.3;">
-    <input type="number" class="fout" value="7" min="0" oninput="calc()">
-    <input type="number" class="fstay" value="5" min="0" oninput="calc()">
-    <button class="del" onclick="delFloor(this)">X</button>
-  </div>
-</div>
+<div id="floors"></div>
 <button class="add" onclick="addFloor()">+ Add Floor</button>
 </div>
 
@@ -66,7 +60,10 @@ th { background: #0040dd; color: #fff; }
 <div id="staffs"></div>
 </div>
 
-<button class="pri" onclick="calc()">Calculate Room Distribution</button>
+<div class="btn-group">
+  <button class="pri" onclick="calc()">Calculate Distribution</button>
+  <button class="rst" onclick="resetData()">Reset Data</button>
+</div>
 
 <div id="res" class="card" style="margin-top:15px;">
 <h3>नतिजा (Result)</h3>
@@ -86,20 +83,107 @@ th { background: #0040dd; color: #fff; }
 </div>
 
 <script>
+const STORAGE_KEY = 'room_distribution_data_v1';
+
 window.onload = function() {
-  updateStaffList();
+  loadData();
 };
+
+function saveData() {
+  var flRows = document.querySelectorAll('.f-row');
+  var floorsData = [];
+  for (var i = 0; i < flRows.length; i++) {
+    floorsData.push({
+      name: flRows[i].querySelector('.fname').value,
+      out: flRows[i].querySelector('.fout').value,
+      stay: flRows[i].querySelector('.fstay').value
+    });
+  }
+
+  var stRows = document.querySelectorAll('.s-row');
+  var staffsData = [];
+  for (var i = 0; i < stRows.length; i++) {
+    staffsData.push({
+      name: stRows[i].querySelector('.sname').value,
+      floor: stRows[i].querySelector('.sfloor').value
+    });
+  }
+
+  var data = {
+    stotal: document.getElementById('stotal').value,
+    floors: floorsData,
+    staffs: staffsData
+  };
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  
+  var badge = document.getElementById('saveStatus');
+  badge.innerText = 'Saving...';
+  setTimeout(function() { badge.innerText = '✓ Auto-Saved'; }, 400);
+}
+
+function loadData() {
+  var saved = localStorage.getItem(STORAGE_KEY);
+  var fContainer = document.getElementById('floors');
+  fContainer.innerHTML = '';
+
+  if (saved) {
+    try {
+      var data = JSON.parse(saved);
+      
+      // Load Floors
+      if (data.floors && data.floors.length > 0) {
+        data.floors.forEach(function(f) {
+          createFloorRow(f.name, f.out, f.stay);
+        });
+      } else {
+        setDefaultFloors();
+      }
+
+      // Load Staffs
+      document.getElementById('stotal').value = data.stotal || 3;
+      updateStaffList(data.staffs);
+      return;
+    } catch (e) {
+      console.error("Error loading saved data", e);
+    }
+  }
+
+  // Default if no saved data
+  setDefaultFloors();
+  updateStaffList();
+}
+
+function setDefaultFloors() {
+  createFloorRow('Floor 1', 6, 4);
+  createFloorRow('Floor 2', 7, 5);
+}
+
+function resetData() {
+  if (confirm('के तपाईं सेभ भएको सबै डाटा मेटाएर सुरुको अवस्थामा फर्काउन चाहनुहुन्छ?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById('floors').innerHTML = '';
+    document.getElementById('stotal').value = 3;
+    setDefaultFloors();
+    updateStaffList();
+  }
+}
+
+function createFloorRow(name, outVal, stayVal) {
+  var d = document.getElementById('floors');
+  var r = document.createElement('div');
+  r.className = 'row f-row';
+  r.innerHTML = '<input type="text" class="fname" value="'+name+'" oninput="syncFloors()" style="flex:1.3;">' +
+                '<input type="number" class="fout" value="'+outVal+'" min="0" oninput="calc()">' +
+                '<input type="number" class="fstay" value="'+stayVal+'" min="0" oninput="calc()">' +
+                '<button class="del" onclick="delFloor(this)">X</button>';
+  d.appendChild(r);
+}
 
 function addFloor() {
   var d = document.getElementById('floors');
   var n = d.children.length + 1;
-  var r = document.createElement('div');
-  r.className = 'row f-row';
-  r.innerHTML = '<input type="text" class="fname" value="Floor '+n+'" oninput="syncFloors()" style="flex:1.3;">' +
-                '<input type="number" class="fout" value="5" min="0" oninput="calc()">' +
-                '<input type="number" class="fstay" value="5" min="0" oninput="calc()">' +
-                '<button class="del" onclick="delFloor(this)">X</button>';
-  d.appendChild(r);
+  createFloorRow('Floor ' + n, 5, 5);
   syncFloors();
 }
 
@@ -117,25 +201,35 @@ function getFloors() {
     var nm = rows[i].querySelector('.fname').value.trim() || ('Floor '+(i+1));
     var cOut = parseInt(rows[i].querySelector('.fout').value, 10) || 0;
     var cStay = parseInt(rows[i].querySelector('.fstay').value, 10) || 0;
-    out.push({ name: nm, remOut: Math.max(0, cOut), remStay: Math.max(0, cStay) });
+    out.push({ id: i, name: nm, remOut: Math.max(0, cOut), remStay: Math.max(0, cStay) });
   }
   return out;
 }
 
-function updateStaffList() {
+function updateStaffList(preloadedStaff) {
   var c = parseInt(document.getElementById('stotal').value, 10);
-  if (isNaN(c) || c < 1) return;
+  var d = document.getElementById('staffs');
+  
+  if (isNaN(c) || c < 1) {
+    d.innerHTML = '';
+    document.getElementById('tbody').innerHTML = '';
+    document.getElementById('sum').innerText = 'कृपया कम्तीमा १ Staff संख्या राख्नुहोस्।';
+    saveData();
+    return;
+  }
   if (c > 50) c = 50;
 
-  var d = document.getElementById('staffs');
-  var existingRows = d.querySelectorAll('.s-row');
   var savedData = [];
-
-  for (var i = 0; i < existingRows.length; i++) {
-    savedData.push({
-      name: existingRows[i].querySelector('.sname').value,
-      floor: existingRows[i].querySelector('.sfloor').value
-    });
+  if (preloadedStaff) {
+    savedData = preloadedStaff;
+  } else {
+    var existingRows = d.querySelectorAll('.s-row');
+    for (var i = 0; i < existingRows.length; i++) {
+      savedData.push({
+        name: existingRows[i].querySelector('.sname').value,
+        floor: existingRows[i].querySelector('.sfloor').value
+      });
+    }
   }
 
   var fl = getFloors();
@@ -144,8 +238,8 @@ function updateStaffList() {
   for (var i = 0; i < c; i++) {
     var r = document.createElement('div');
     r.className = 'row s-row';
-    var sName = (savedData[i] && savedData[i].name) ? savedData[i].name : ('Staff ' + (i + 1));
-    var selFloor = (savedData[i]) ? savedData[i].floor : (i < fl.length ? i.toString() : '-1');
+    var sName = (savedData[i] && savedData[i].name !== undefined) ? savedData[i].name : ('Staff ' + (i + 1));
+    var selFloor = (savedData[i] && savedData[i].floor !== undefined) ? savedData[i].floor : (i < fl.length ? i.toString() : '-1');
 
     var opt = '<option value="-1">कुनै Floor छैन</option>';
     for (var j = 0; j < fl.length; j++) {
@@ -179,7 +273,7 @@ function distributeType(fl, st, remKey, curKey, tgtKey, mapKey) {
       act = false;
       for (var k = 0; k < fs.length; k++) {
         if (fl[f][remKey] > 0 && fs[k][curKey] < fs[k][tgtKey]) {
-          fs[k].map[fl[f].name][mapKey]++;
+          fs[k].map[f][mapKey]++;
           fs[k][curKey]++;
           fl[f][remKey]--;
           act = true;
@@ -195,73 +289,62 @@ function distributeType(fl, st, remKey, curKey, tgtKey, mapKey) {
       }
       if (!nd) break;
       var g = Math.min(fl[f][remKey], nd[tgtKey] - nd[curKey]);
-      nd.map[fl[f].name][mapKey] += g;
-      nd[curKey] += g;
-      fl[f][remKey] -= g;
-    }
-  }
+nd.map[f][mapKey] += g;
+nd[curKey] += g;
+fl[f][remKey] -= g;
 }
-
+}
+}
 function calc() {
-  var fl = getFloors(), sr = document.querySelectorAll('.s-row');
-  if (!fl.length || !sr.length) return;
-
-  var totOut = 0, totStay = 0;
-  for (var i = 0; i < fl.length; i++) {
-    totOut += fl[i].remOut;
-    totStay += fl[i].remStay;
-  }
-
-  var ns = sr.length;
-  var baseOut = Math.floor(totOut / ns), extOut = totOut % ns;
-  var baseStay = Math.floor(totStay / ns), extStay = totStay % ns;
-
-  var st = [];
-  for (var i = 0; i < ns; i++) {
-    var nm = sr[i].querySelector('.sname').value.trim() || ('Staff '+(i+1));
-    var fi = parseInt(sr[i].querySelector('.sfloor').value, 10);
-    var mapObj = {};
-    for (var j = 0; j < fl.length; j++) mapObj[fl[j].name] = { out: 0, stay: 0 };
-
-    var addOut = (i < extOut) ? 1 : 0;
-    var addStay = ((ns - 1 - i) < extStay) ? 1 : 0;
-
-    st.push({
-      name: nm,
-      fi: fi,
-      fn: (fi >= 0 && fl[fi]) ? fl[fi].name : 'छैन',
-      tgtOut: baseOut + addOut,
-      tgtStay: baseStay + addStay,
-      curOut: 0,
-      curStay: 0,
-      map: mapObj
-    });
-  }
-
-  distributeType(fl, st, 'remOut', 'curOut', 'tgtOut', 'out');
-  distributeType(fl, st, 'remStay', 'curStay', 'tgtStay', 'stay');
-
-  var tb = document.getElementById('tbody');
-  tb.innerHTML = '';
-  document.getElementById('sum').innerText = 'जम्मा Out: ' + totOut + ' | जम्मा Stay: ' + totStay + ' | कुल कोठा: ' + (totOut + totStay) + ' | Staff: ' + ns + ' जना';
-
-  for (var i = 0; i < st.length; i++) {
-    var b = '';
-    for (var k in st[i].map) {
-      var o = st[i].map[k].out;
-      var s = st[i].map[k].stay;
-      if (o > 0 || s > 0) {
-        b += '<div style="margin-bottom:3px;"><b>' + k + ':</b> ';
-        if (o > 0) b += '<span class="tag">Out: ' + o + '</span>';
-        if (s > 0) b += '<span class="tag tag-stay">Stay: ' + s + '</span>';
-        b += '</div>';
-      }
-    }
-    var totalPerStaff = st[i].curOut + st[i].curStay;
-    var totalDetail = '<b>' + totalPerStaff + '</b> <span style="font-size:11px; color:#555;">(O:' + st[i].curOut + ', S:' + st[i].curStay + ')</span>';
-    tb.innerHTML += '<tr><td><b>'+st[i].name+'</b></td><td>'+st[i].fn+'</td><td>'+(b||'०')+'</td><td>'+totalDetail+'</td></tr>';
-  }
+saveData(); // हरेक परिवर्तनमा डाटा सेभ गर्ने
+var fl = getFloors(), sr = document.querySelectorAll('.s-row');
+if (!fl.length || !sr.length) return;
+var totOut = 0, totStay = 0;
+for (var i = 0; i < fl.length; i++) {
+totOut += fl[i].remOut;
+totStay += fl[i].remStay;
 }
-</script>
-</body>
-</html>
+var ns = sr.length;
+var baseOut = Math.floor(totOut / ns), extOut = totOut % ns;
+var baseStay = Math.floor(totStay / ns), extStay = totStay % ns;
+var st = [];
+for (var i = 0; i < ns; i++) {
+var nm = sr[i].querySelector('.sname').value.trim() || ('Staff '+(i+1));
+var fi = parseInt(sr[i].querySelector('.sfloor').value, 10);
+var mapArr = [];
+for (var j = 0; j < fl.length; j++) mapArr.push({ out: 0, stay: 0 });
+var addOut = (i < extOut) ? 1 : 0;
+var addStay = (((i + extOut) % ns) < extStay) ? 1 : 0;
+st.push({
+name: nm,
+fi: fi,
+fn: (fi >= 0 && fl[fi]) ? fl[fi].name : 'छैन',
+tgtOut: baseOut + addOut,
+tgtStay: baseStay + addStay,
+curOut: 0,
+curStay: 0,
+map: mapArr
+});
+}
+distributeType(fl, st, 'remOut', 'curOut', 'tgtOut', 'out');
+distributeType(fl, st, 'remStay', 'curStay', 'tgtStay', 'stay');
+var tb = document.getElementById('tbody');
+tb.innerHTML = '';
+document.getElementById('sum').innerText = 'जम्मा Out: ' + totOut + ' | जम्मा Stay: ' + totStay + ' | कुल कोठा: ' + (totOut + totStay) + ' | Staff: ' + ns + ' जना';
+for (var i = 0; i < st.length; i++) {
+var b = '';
+for (var j = 0; j < fl.length; j++) {
+var o = st[i].map[j].out;
+var s = st[i].map[j].stay;
+if (o > 0 || s > 0) {
+b += '' + fl[j].name + ': ';
+if (o > 0) b += 'Out: ' + o + '';
+if (s > 0) b += 'Stay: ' + s + '';
+b += '';
+}
+}
+var totalPerStaff = st[i].curOut + st[i].curStay;
+var totalDetail = '' + totalPerStaff + ' (O:' + st[i].curOut + ', S:' + st[i].curStay + ')';
+tb.innerHTML += ''+st[i].name+''+st[i].fn+''+(b||'०')+''+totalDetail+'';
+}
+}
