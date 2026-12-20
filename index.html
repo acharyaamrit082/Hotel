@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Room Distribution - 6 Branches, Password & History</title>
+<title>Room Distribution - 6 Branches</title>
 <style>
 * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 body { background: #f2f2f7; padding: 10px; margin: 0; color: #1c1c1e; }
@@ -25,7 +25,7 @@ p { font-size: 13px; color: #555; margin: 0 0 12px; line-height: 1.4; }
 .f-types, .w-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .t-box { display: flex; flex-direction: column; }
 .t-box label { font-size: 11px; font-weight: 700; color: #555; margin-bottom: 2px; }
-input, select { padding: 8px; border: 1px solid #ccc; border-radius: 7px; font-size: 13px; width: 100%; background: #fff; }
+input, select { padding: 9px; border: 1px solid #ccc; border-radius: 7px; font-size: 14px; width: 100%; background: #fff; }
 button { padding: 9px 12px; border: none; border-radius: 7px; font-weight: 600; font-size: 13px; cursor: pointer; }
 .add { background: #34c759; color: #fff; }
 .del { background: #ff3b30; color: #fff; padding: 8px 11px; flex-shrink: 0; }
@@ -58,7 +58,6 @@ th { background: #0040dd; color: #fff; }
 </head>
 <body>
 
-<!-- १. LOGIN / BRANCH SELECTION SCREEN -->
 <div class="box" id="loginScreen">
   <h2 style="margin-bottom:6px;">🔐 Branch Login (६ वटा शाखा)</h2>
   <p>आफ्नो Branch छान्नुहोस् र पासवर्ड राख्नुहोस्। एउटा Branch को डेटा र History अर्को Branch ले हेर्न मिल्दैन।</p>
@@ -66,21 +65,27 @@ th { background: #0040dd; color: #fff; }
   <div class="card">
     <label style="font-size:13px; font-weight:600; display:block; margin-bottom:5px;">Branch छान्नुहोस्:</label>
     <div class="row">
-      <select id="branchSelect" onchange="checkBranchStatus()"></select>
+      <select id="branchSelect" onchange="checkBranchStatus()">
+        <option value="b1">Branch 1</option>
+        <option value="b2">Branch 2</option>
+        <option value="b3">Branch 3</option>
+        <option value="b4">Branch 4</option>
+        <option value="b5">Branch 5</option>
+        <option value="b6">Branch 6</option>
+      </select>
     </div>
 
     <label style="font-size:13px; font-weight:600; display:block; margin:10px 0 5px;">Password:</label>
     <div class="row">
       <input type="password" id="branchPass" placeholder="पासवर्ड लेख्नुहोस्..." onkeyup="if(event.key==='Enter') handleLogin()">
     </div>
-    <div id="passHint" class="hint"></div>
+    <div id="passHint" class="hint">✨ पहिलो पटक खोल्दै हुनुहुन्छ भने नयाँ पासवर्ड सेट गर्नुहोस्।</div>
     <div id="loginErr" class="err"></div>
 
     <button class="pri" style="margin-top:12px;" id="loginBtn" onclick="handleLogin()">Login गर्नुहोस्</button>
   </div>
 </div>
 
-<!-- २. MAIN APP SCREEN -->
 <div class="box" id="appScreen" style="display:none;">
   <div class="header-row">
     <div>
@@ -157,7 +162,6 @@ th { background: #0040dd; color: #fff; }
   </div>
 </div>
 
-<!-- ३. HISTORY SCREEN -->
 <div class="box" id="historyScreen" style="display:none;">
   <div class="header-row">
     <div>
@@ -178,7 +182,6 @@ th { background: #0040dd; color: #fff; }
     </div>
   </div>
 
-  <!-- कुल सारांश (Staff Total Summary) -->
   <div class="card">
     <h3>📊 स्टाफको कुल काम सारांश (Staff Summary)</h3>
     <div class="table-wrap">
@@ -199,7 +202,6 @@ th { background: #0040dd; color: #fff; }
     </div>
   </div>
 
-  <!-- दैनिक रेकर्ड लिस्ट -->
   <div class="card">
     <h3>📅 दैनिक विवरण (Daily Records)</h3>
     <div id="histList"></div>
@@ -207,36 +209,26 @@ th { background: #0040dd; color: #fff; }
 </div>
 
 <script>
-// ६ वटा Branch को नाम यहाँ सच्याउन सक्नुहुन्छ
-var BRANCHES = [
-  { id: "b1", name: "Branch 1" },
-  { id: "b2", name: "Branch 2" },
-  { id: "b3", name: "Branch 3" },
-  { id: "b4", name: "Branch 4" },
-  { id: "b5", name: "Branch 5" },
-  { id: "b6", name: "Branch 6" }
-];
-
 var currentBranch = null;
 var latestReport = "";
 var latestCalcData = null;
 
 window.onload = function() {
-var sel = document.getElementById('branchSelect');
-for (var i = 0; i < BRANCHES.length; i++) {
-var opt = document.createElement('option');
-opt.value = BRANCHES[i].id;
-opt.textContent = BRANCHES[i].name;
-sel.appendChild(opt);
-}
-checkBranchStatus();
+  checkBranchStatus();
 };
+
+function getSelectedBranchObj() {
+  var sel = document.getElementById('branchSelect');
+  var opt = sel.options[sel.selectedIndex];
+return { id: sel.value, name: opt ? opt.text : sel.value };
+}
 function getPassKey(bid) { return "room_pass_" + bid; }
 function getDataKey(bid) { return "room_data_v3_" + bid; }
 function getHistKey(bid) { return "room_hist_v1_" + bid; }
 function checkBranchStatus() {
 var bid = document.getElementById('branchSelect').value;
-var savedPass = localStorage.getItem(getPassKey(bid));
+var savedPass = null;
+try { savedPass = localStorage.getItem(getPassKey(bid)); } catch (e) {}
 var hint = document.getElementById('passHint');
 var btn = document.getElementById('loginBtn');
 var err = document.getElementById('loginErr');
@@ -251,8 +243,7 @@ btn.innerText = "Login गर्नुहोस्";
 }
 }
 function handleLogin() {
-var bid = document.getElementById('branchSelect').value;
-var bObj = BRANCHES.find(function(x) { return x.id === bid; });
+var bObj = getSelectedBranchObj();
 var inp = document.getElementById('branchPass').value.trim();
 var err = document.getElementById('loginErr');
 if (inp.length < 4) {
@@ -260,9 +251,10 @@ err.innerText = "⚠️ पासवर्ड कम्तीमा ४ अक�
 err.style.display = 'block';
 return;
 }
-var savedPass = localStorage.getItem(getPassKey(bid));
+var savedPass = null;
+try { savedPass = localStorage.getItem(getPassKey(bObj.id)); } catch (e) {}
 if (!savedPass) {
-localStorage.setItem(getPassKey(bid), btoa(encodeURIComponent(inp)));
+try { localStorage.setItem(getPassKey(bObj.id), btoa(encodeURIComponent(inp))); } catch (e) {}
 openBranch(bObj);
 } else {
 if (btoa(encodeURIComponent(inp)) === savedPass) {
@@ -310,7 +302,7 @@ return;
 localStorage.setItem(getPassKey(currentBranch.id), btoa(encodeURIComponent(newP.trim())));
 alert("✅ पासवर्ड सफलतापूर्वक परिवर्तन भयो!");
 }
-function esc(str) {
+  function esc(str) {
 var d = document.createElement('div');
 d.textContent = str;
 return d.innerHTML;
@@ -347,7 +339,8 @@ saveData();
 }
 }
 function getFloors() {
-var rows = document.querySelectorAll('.f-row'), out = [];
+var rows = document.querySelectorAll('.f-row');
+var out = [];
 for (var i = 0; i < rows.length; i++) {
 var nm = rows[i].querySelector('.fname').value.trim() || ('Floor ' + (i + 1));
 var vOut = Math.max(0, parseInt(rows[i].querySelector('.fout').value, 10) || 0);
@@ -364,7 +357,8 @@ return out;
 }
 function makeStaff(savedStaffList) {
 var c = Math.max(1, parseInt(document.getElementById('stotal').value, 10) || 1);
-var d = document.getElementById('staffs'), fl = getFloors();
+var d = document.getElementById('staffs');
+var fl = getFloors();
 d.innerHTML = '';
 for (var i = 0; i < c; i++) {
 var r = document.createElement('div');
@@ -389,9 +383,11 @@ d.appendChild(r);
 saveData();
 }
 function syncFloors() {
-var fl = getFloors(), sels = document.querySelectorAll('.sfloor');
+var fl = getFloors();
+var sels = document.querySelectorAll('.sfloor');
 for (var i = 0; i < sels.length; i++) {
-var v = sels[i].value, opt = 'कुनै Floor छैन';
+var v = sels[i].value;
+var opt = 'कुनै Floor छैन';
 for (var j = 0; j < fl.length; j++) {
 opt += '<option value="' + j + '" ' + (v == j ? 'selected' : '') + '>' + esc(fl[j].name) + '';
 }
@@ -400,7 +396,8 @@ sels[i].innerHTML = opt;
 }
 function saveData() {
 if (!currentBranch) return;
-var flRows = document.querySelectorAll('.f-row'), floorsData = [];
+var flRows = document.querySelectorAll('.f-row');
+var floorsData = [];
 for (var i = 0; i < flRows.length; i++) {
 floorsData.push({
 name: flRows[i].querySelector('.fname').value,
@@ -409,7 +406,8 @@ stay: flRows[i].querySelector('.fstay').value,
 eco: flRows[i].querySelector('.feco').value
 });
 }
-var stRows = document.querySelectorAll('.s-row'), staffsData = [];
+var stRows = document.querySelectorAll('.s-row');
+var staffsData = [];
 for (var i = 0; i < stRows.length; i++) {
 staffsData.push({
 name: stRows[i].querySelector('.sname').value,
@@ -475,7 +473,7 @@ var mm = String(d.getMonth() + 1).padStart(2, '0');
 var dd = String(d.getDate()).padStart(2, '0');
 return yyyy + "-" + mm + "-" + dd;
 }
-function getCurrentTime() {
+  function getCurrentTime() {
 var d = new Date();
 return String(d.getHours()).padStart(2, '0') + ":" + String(d.getMinutes()).padStart(2, '0');
 }
@@ -544,7 +542,8 @@ fl[f][remKey]--;
 }
 function calc() {
 saveData();
-var fl = getFloors(), sr = document.querySelectorAll('.s-row');
+var fl = getFloors();
+var sr = document.querySelectorAll('.s-row');
 if (!fl.length || !sr.length) return;
 var wOut = Math.max(0.1, parseFloat(document.getElementById('wOut').value) || 1.5);
 var wStay = Math.max(0.1, parseFloat(document.getElementById('wStay').value) || 1.0);
@@ -661,7 +660,6 @@ alert("⚠️ ध्यान दिनुहोस्: काम गर्न�
 }
 document.getElementById('res').style.display = 'block';
 }
-// HISTORY FUNCTIONS
 function getHistoryList() {
 if (!currentBranch) return [];
 try {
@@ -716,7 +714,7 @@ for (var i = 0; i < sortedMonths.length; i++) {
 sel.innerHTML += '' + sortedMonths[i] + '';
 }
 }
-function getFilteredHistory() {
+  function getFilteredHistory() {
 var list = getHistoryList();
 var selMonth = document.getElementById('monthFilter').value;
 if (!selMonth || selMonth === "ALL") return list;
