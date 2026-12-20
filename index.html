@@ -3,102 +3,177 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Room Distribution</title>
-
+<title>Automatic Room Distribution</title>
 <style>
-* { box-sizing:border-box; font-family:-apple-system,sans-serif; }
-body { background:#f2f2f7; padding:12px; margin:0; color:#1c1c1e; }
-.box { max-width:650px; margin:auto; background:#fff; padding:16px; border-radius:12px; }
-h2 { color:#0040dd; margin:0 0 6px; font-size:20px; }
-p { font-size:13px; color:#555; margin:0 0 15px; }
-.card { background:#f9f9fb; border:1px solid #e5e5ea; padding:12px; border-radius:10px; margin-bottom:15px; }
-.card h3 { margin:0 0 10px; font-size:15px; }
-.row { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
-input,select { padding:9px; border:1px solid #ccc; border-radius:7px; font-size:14px; flex:1; min-width:70px; width:100%; }
-button { padding:9px 12px; border:none; border-radius:7px; font-weight:600; font-size:14px; cursor:pointer; }
-.add { background:#34c759; color:#fff; }
-.del { background:#ff3b30; color:#fff; }
-.sec { background:#007aff; color:#fff; }
-.pri { background:#0040dd; color:#fff; width:100%; padding:13px; font-size:16px; }
-table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
-th,td { border:1px solid #ddd; padding:8px; text-align:left; }
-th { background:#0040dd; color:#fff; }
-.tag { display:inline-block; background:#e5f1ff; color:#0040dd; padding:3px 6px; border-radius:5px; margin:2px; font-size:12px; font-weight:600; }
-.floor-label { font-size:11px; color:#666; width:100%; }
-.sum-box { background:#e5f1ff; padding:10px; border-radius:8px; margin-bottom:10px; line-height:1.8; }
+* {
+  box-sizing: border-box;
+  font-family: -apple-system, sans-serif;
+}
+body {
+  background: #f2f2f7;
+  padding: 12px;
+  margin: 0;
+  color: #1c1c1e;
+}
+.box {
+  max-width: 700px;
+  margin: auto;
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+}
+h2 {
+  color: #0040dd;
+  margin: 0 0 6px;
+  font-size: 21px;
+}
+p {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.6;
+}
+.card {
+  background: #f9f9fb;
+  border: 1px solid #e5e5ea;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+.card h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+input, select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 14px;
+  flex: 1;
+  min-width: 65px;
+  width: 100%;
+}
+button {
+  padding: 10px 12px;
+  border: none;
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.add { background: #34c759; color: white; }
+.del { background: #ff3b30; color: white; }
+.sec { background: #007aff; color: white; }
+.pri {
+  background: #0040dd;
+  color: white;
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+}
+.share {
+  background: #16a34a;
+  color: white;
+  width: 100%;
+  padding: 13px;
+  margin-top: 8px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 13px;
+  min-width: 450px;
+}
+th, td {
+  border: 1px solid #ddd;
+  padding: 9px;
+  text-align: center;
+}
+th {
+  background: #0040dd;
+  color: white;
+}
+.tag {
+  display: inline-block;
+  background: #e5f1ff;
+  color: #0040dd;
+  padding: 4px 7px;
+  border-radius: 5px;
+  margin: 2px;
+  font-weight: 600;
+}
+.sum {
+  background: #e5f1ff;
+  padding: 12px;
+  border-radius: 8px;
+  line-height: 1.9;
+  font-size: 14px;
+}
+.saved {
+  color: #16803c;
+  font-size: 12px;
+  text-align: center;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+@media print {
+  body { background: white; }
+  .no-print { display: none !important; }
+  .box { max-width: 100%; }
+}
 </style>
 </head>
-
 <body>
 <div class="box">
-
 <h2>Automatic Room Distribution</h2>
-
 <p>
-Staff ले पहिले आफ्नो Floor को Out Room र Stay Room पाउनेछ।
-त्यसपछि बाँकी Room सबै Staff मा बराबर बाँडिनेछ।
+पहिले Staff ले आफ्नो Floor को Room पाउनेछ।
+Out Room र Stay Room छुट्टाछुट्टै बराबर बाँडिनेछ।
 </p>
-
-<div class="card">
-<h3>१. Floor र Room संख्या</h3>
-
-<div id="floors">
-
-<div class="row f-row">
-<input type="text" class="fname" value="Floor 1">
-<input type="number" class="fout" value="10" min="0" placeholder="Out">
-<input type="number" class="fstay" value="10" min="0" placeholder="Stay">
-<button class="del" onclick="delFloor(this)">X</button>
-</div>
-
-<div class="row f-row">
-<input type="text" class="fname" value="Floor 2">
-<input type="number" class="fout" value="12" min="0" placeholder="Out">
-<input type="number" class="fstay" value="12" min="0" placeholder="Stay">
-<button class="del" onclick="delFloor(this)">X</button>
-</div>
-
-</div>
-
-<p style="font-size:12px;">
-पहिलो नम्बर = Out Room | दोस्रो नम्बर = Stay Room
+<div class="card no-print">
+<h3>१. Floor Management</h3>
+<div id="floors"></div>
+<button class="add" onclick="addFloor()">
++ Add Floor
+</button>
+<p>
+Out = Out Room संख्या<br>
+Stay = Stay Room संख्या
 </p>
-
-<button class="add" onclick="addFloor()">+ Add Floor</button>
 </div>
-
-
-<div class="card">
-<h3>२. Total Staff र नाम</h3>
-
+<div class="card no-print">
+<h3>२. Staff Management</h3>
 <div class="row">
-<input type="number" id="stotal" value="3" min="1">
-<button class="sec" onclick="makeStaff()">Staff नाम तयार गर्नुहोस्</button>
+<input type="number" id="staffCount"
+min="1" max="100" value="3">
+<button class="sec" onclick="setStaffCount()">
+Update Staff
+</button>
 </div>
-
-<p style="font-size:12px;">
-Staff संख्या परिवर्तन गरेपछि Staff नाम तयार गर्नुहोस् थिच्नुहोस्।
-</p>
-
 <div id="staffs"></div>
 </div>
-
-
-<button class="pri" onclick="calc()">Calculate Room Distribution</button>
-
-
-<div id="res" class="card" style="display:none;margin-top:15px;">
-
-<h3>३. नतिजा (Result)</h3>
-
-<div id="sum" class="sum-box"></div>
-
-<div style="overflow-x:auto;">
+<button class="pri no-print" onclick="calculate()">
+Calculate / Recalculate
+</button>
+<div class="saved" id="saved">
+Data Saved
+</div>
+<div id="result" class="card" style="margin-top:15px">
+<h3>३. Room Distribution Result</h3>
+<div class="sum" id="summary"></div>
+<div class="table-wrap">
 <table>
 <thead>
 <tr>
 <th>Staff</th>
-<th>आफ्नो Floor</th>
+<th>Floor</th>
 <th>Out Room</th>
 <th>Stay Room</th>
 <th>Total</th>
@@ -107,321 +182,352 @@ Staff संख्या परिवर्तन गरेपछि Staff न�
 <tbody id="tbody"></tbody>
 </table>
 </div>
-
+<div class="no-print">
+<button class="share" onclick="shareResult()">
+Share Room Distribution
+</button>
 </div>
-
 </div>
-
-
+</div>
 <script>
-
-window.onload = makeStaff;
-
-
-function getFloors() {
-let rows = document.querySelectorAll('.f-row');
-let out = [];
-
-rows.forEach((r,i) => {
-
-let name = r.querySelector('.fname').value.trim() || 'Floor '+(i+1);
-
-let o = Math.max(0,parseInt(r.querySelector('.fout').value)||0);
-let s = Math.max(0,parseInt(r.querySelector('.fstay').value)||0);
-
-if(o+s>0) {
-out.push({
-name:name,
-out:o,
-stay:s,
-total:o+s
-});
+const STORAGE_KEY = "room_distribution_v3";
+let state = {
+  floors: [
+    {id:"f1", name:"Floor 1", out:10, stay:10},
+    {id:"f2", name:"Floor 2", out:12, stay:12}
+  ],
+  staff: [
+    {name:"Staff 1", floor:"f1"},
+    {name:"Staff 2", floor:"f2"},
+    {name:"Staff 3", floor:""}
+  ]
+};
+let resultData = [];
+function uid() {
+  return "f" + Date.now() + Math.random().toString(36).slice(2,7);
 }
-
-});
-
-return out;
+function esc(v) {
+  return String(v).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
 }
-
-
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  document.getElementById("saved").innerText =
+    "✓ Automatically Saved";
+}
+function load() {
+  try {
+    let data = localStorage.getItem(STORAGE_KEY);
+    if(data) {
+      let parsed = JSON.parse(data);
+      if(Array.isArray(parsed.floors) &&
+         Array.isArray(parsed.staff)) {
+        state = parsed;
+      }
+    }
+  } catch(e) {}
+  renderAll();
+}
+function renderAll() {
+  renderFloors();
+  renderStaff();
+  calculate(false);
+}
+// FLOOR MANAGEMENT
+function renderFloors() {
+  let d = document.getElementById("floors");
+  d.innerHTML = "";
+  state.floors.forEach((f, i) => {
+    let r = document.createElement("div");
+    r.className = "card";
+    r.innerHTML = `
+      <div style="font-weight:bold;margin-bottom:8px">
+        Floor ${i+1}
+      </div>
+      <div class="row">
+        <input type="text"
+          value="${esc(f.name)}"
+          placeholder="Floor Name"
+          onchange="updateFloor('${f.id}','name',this.value)">
+        <input type="number"
+          min="0"
+          value="${f.out}"
+          placeholder="Out Room"
+          onchange="updateFloor('${f.id}','out',this.value)">
+        <input type="number"
+          min="0"
+          value="${f.stay}"
+          placeholder="Stay Room"
+          onchange="updateFloor('${f.id}','stay',this.value)">
+        <button class="del"
+          onclick="deleteFloor('${f.id}')">X</button>
+      </div>
+    `;
+    d.appendChild(r);
+  });
+}
+function updateFloor(id, key, value) {
+  let f = state.floors.find(x => x.id === id);
+  if(!f) return;
+  if(key === "name") {
+    f.name = value;
+  } else {
+    f[key] = Math.max(0, Math.floor(Number(value) || 0));
+  }
+  renderStaff();
+  save();
+  calculate(false);
+}
 function addFloor() {
-
-let d=document.getElementById('floors');
-let n=d.children.length+1;
-
-let r=document.createElement('div');
-r.className='row f-row';
-
-r.innerHTML=`
-<input type="text" class="fname" value="Floor ${n}">
-<input type="number" class="fout" value="10" min="0" placeholder="Out">
-<input type="number" class="fstay" value="10" min="0" placeholder="Stay">
-<button class="del" onclick="delFloor(this)">X</button>
-`;
-
-d.appendChild(r);
-syncFloors();
-
+  let n = state.floors.length + 1;
+  state.floors.push({
+    id:uid(),
+    name:"Floor " + n,
+    out:10,
+    stay:10
+  });
+  renderAll();
+  save();
 }
-
-
-function delFloor(b) {
-let d=document.getElementById('floors');
-
-if(d.children.length>1) {
-b.parentElement.remove();
-syncFloors();
+function deleteFloor(id) {
+  if(!confirm("यो Floor हटाउने हो?")) return;
+  state.floors = state.floors.filter(f => f.id !== id);
+  state.staff.forEach(s => {
+    if(s.floor === id) s.floor = "";
+  });
+  renderAll();
+  save();
 }
+// STAFF MANAGEMENT
+function renderStaff() {
+  let d = document.getElementById("staffs");
+  d.innerHTML = "";
+  document.getElementById("staffCount").value =
+    state.staff.length;
+  state.staff.forEach((s,i) => {
+    let options = `<option value="">कुनै Floor छैन</option>`;
+    state.floors.forEach(f => {
+      options += `
+        <option value="${f.id}"
+        ${s.floor === f.id ? "selected" : ""}>
+        ${esc(f.name)}
+        </option>
+      `;
+    });
+    let r = document.createElement("div");
+    r.className = "card";
+    r.innerHTML = `
+      <div style="font-weight:bold;margin-bottom:8px">
+        Staff ${i+1}
+      </div>
+      <div class="row">
+        <input type="text"
+          value="${esc(s.name)}"
+          placeholder="Staff Name"
+          onchange="updateStaff(${i},'name',this.value)">
+        <select onchange="updateStaff(${i},'floor',this.value)">
+          ${options}
+        </select>
+        <button class="del"
+          onclick="deleteStaff(${i})">X</button>
+      </div>
+    `;
+    d.appendChild(r);
+  });
 }
-
-
-function makeStaff() {
-
-let c=Math.max(1,Math.min(100,parseInt(document.getElementById('stotal').value)||1));
-
-document.getElementById('stotal').value=c;
-
-let d=document.getElementById('staffs');
-let fl=getFloors();
-
-d.innerHTML='';
-
-for(let i=0;i<c;i++) {
-
-let r=document.createElement('div');
-r.className='row s-row';
-
-let opt='<option value="-1">कुनै Floor छैन</option>';
-
-fl.forEach((f,j)=>{
-opt+=`<option value="${j}" ${i===j?'selected':''}>${f.name}</option>`;
-});
-
-r.innerHTML=`
-<input type="text" class="sname" value="Staff ${i+1}">
-<select class="sfloor">${opt}</select>
-`;
-
-d.appendChild(r);
-
+function updateStaff(i,key,value) {
+  if(!state.staff[i]) return;
+  state.staff[i][key] = value;
+  save();
+  calculate(false);
 }
-
+function setStaffCount() {
+  let n = Math.max(1, Math.min(100,
+    parseInt(document.getElementById("staffCount").value) || 1
+  ));
+  while(state.staff.length < n) {
+    let i = state.staff.length;
+    state.staff.push({
+      name:"Staff " + (i+1),
+      floor: state.floors[i]?.id || ""
+    });
+  }
+  while(state.staff.length > n) {
+    state.staff.pop();
+  }
+  renderAll();
+  save();
 }
-
-
-function syncFloors() {
-
-let fl=getFloors();
-let sels=document.querySelectorAll('.sfloor');
-
-sels.forEach(sel=>{
-
-let v=sel.value;
-let opt='<option value="-1">कुनै Floor छैन</option>';
-
-fl.forEach((f,j)=>{
-opt+=`<option value="${j}" ${v==j?'selected':''}>${f.name}</option>`;
-});
-
-sel.innerHTML=opt;
-
-});
-
+function deleteStaff(i) {
+  if(state.staff.length <= 1) {
+    alert("कम्तीमा एक जना Staff हुनुपर्छ।");
+    return;
+  }
+  if(!confirm("यो Staff हटाउने हो?")) return;
+  state.staff.splice(i,1);
+  renderAll();
+  save();
 }
-
-
-function calc() {
-
-let fl=getFloors();
-let sr=document.querySelectorAll('.s-row');
-
-if(!fl.length || !sr.length) {
-alert('Floor र Staff संख्या जाँच गर्नुहोस्।');
-return;
+// ROOM DISTRIBUTION
+function calculate(shouldSave = true) {
+  let floors = state.floors;
+  let staff = state.staff;
+  if(!staff.length) return;
+  let totalOut = floors.reduce((a,f)=>a+f.out,0);
+  let totalStay = floors.reduce((a,f)=>a+f.stay,0);
+  let ns = staff.length;
+  let outBase = Math.floor(totalOut/ns);
+  let outExtra = totalOut % ns;
+  let stayBase = Math.floor(totalStay/ns);
+  let stayExtra = totalStay % ns;
+  let st = staff.map((s,i)=>({
+    name:s.name || "Staff "+(i+1),
+    floor:s.floor,
+    out:0,
+    stay:0,
+    outTarget:outBase + (i<outExtra ? 1:0),
+    stayTarget:stayBase + (i<stayExtra ? 1:0)
+  }));
+  // आफ्नो Floor को Room पहिले दिने
+  function ownFloor(type,targetKey) {
+    floors.forEach(f => {
+      let eligible = st.filter(s =>
+        s.floor === f.id &&
+        s[type] < s[targetKey]
+      );
+      let remaining = f[type];
+      while(remaining > 0 && eligible.length > 0) {
+        let progress = false;
+        for(let s of eligible) {
+          if(remaining <= 0) break;
+          if(s[type] < s[targetKey]) {
+            s[type]++;
+            remaining--;
+            progress = true;
+          }
+        }
+        eligible = eligible.filter(s =>
+          s[type] < s[targetKey]
+        );
+        if(!progress) break;
+      }
+      f["_remaining_"+type] = remaining;
+    });
+  }
+  ownFloor("out","outTarget");
+  ownFloor("stay","stayTarget");
+  // बाँकी Room सबै Staff मा बराबर बाँड्ने
+  function distribute(type,targetKey) {
+    let remaining = floors.reduce((a,f)=>
+      a + f["_remaining_"+type],0
+    );
+    while(remaining > 0) {
+      let eligible = st.filter(s =>
+        s[type] < s[targetKey]
+      );
+      if(!eligible.length) break;
+      let progress = false;
+      for(let s of eligible) {
+        if(remaining <= 0) break;
+        if(s[type] < s[targetKey]) {
+          s[type]++;
+          remaining--;
+          progress = true;
+        }
+      }
+      if(!progress) break;
+    }
+  }
+  distribute("out","outTarget");
+  distribute("stay","stayTarget");
+  // Result Display
+  let tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+  let totalAllocatedOut = 0;
+  let totalAllocatedStay = 0;
+  resultData = [];
+  st.forEach((s,i)=>{
+    let f = floors.find(x=>x.id===s.floor);
+    let total = s.out+s.stay;
+    totalAllocatedOut += s.out;
+    totalAllocatedStay += s.stay;
+    let row = {
+      name:s.name,
+      floor:f ? f.name : "कुनै Floor छैन",
+      out:s.out,
+      stay:s.stay,
+      total:total
+    };
+    resultData.push(row);
+    let tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><b>${esc(row.name)}</b></td>
+      <td>${esc(row.floor)}</td>
+      <td>${s.out}</td>
+      <td>${s.stay}</td>
+      <td><b>${total}</b></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  let total = totalOut+totalStay;
+  document.getElementById("summary").innerHTML = `
+    <b>Total Out Room:</b> ${totalOut}<br>
+    <b>Distributed Out Room:</b> ${totalAllocatedOut}<br>
+    <b>Total Stay Room:</b> ${totalStay}<br>
+    <b>Distributed Stay Room:</b> ${totalAllocatedStay}<br>
+    <hr>
+    <b>Total Room:</b> ${total}<br>
+    <b>Total Staff:</b> ${ns}<br>
+    <b>Distributed Room:</b>
+    ${totalAllocatedOut+totalAllocatedStay}
+  `;
+  if(shouldSave) save();
 }
-
-let totalOut=fl.reduce((a,f)=>a+f.out,0);
-let totalStay=fl.reduce((a,f)=>a+f.stay,0);
-let total=totalOut+totalStay;
-
-if(total===0) {
-alert('Room संख्या राख्नुहोस्।');
-return;
+// SHARE RESULT
+async function shareResult() {
+  if(!resultData.length) {
+    alert("पहिले Calculate गर्नुहोस्।");
+    return;
+  }
+  let text = "ROOM DISTRIBUTION RESULT\n";
+  text += "========================\n\n";
+  resultData.forEach(s=>{
+    text += "Staff: "+s.name+"\n";
+    text += "Floor: "+s.floor+"\n";
+    text += "Out Room: "+s.out+"\n";
+    text += "Stay Room: "+s.stay+"\n";
+    text += "Total Room: "+s.total+"\n";
+    text += "------------------------\n";
+  });
+  text += "\nTOTAL OUT ROOM: "+
+    state.floors.reduce((a,f)=>a+f.out,0);
+  text += "\nTOTAL STAY ROOM: "+
+    state.floors.reduce((a,f)=>a+f.stay,0);
+  text += "\nTOTAL ROOM: "+
+    state.floors.reduce((a,f)=>a+f.out+f.stay,0);
+  if(navigator.share) {
+    try {
+      await navigator.share({
+        title:"Room Distribution",
+        text:text
+      });
+    } catch(e) {}
+  } else {
+    try {
+      await navigator.clipboard.writeText(text);
+      alert("Result Copy भयो। अब WhatsApp वा LINE मा Paste गर्नुहोस्।");
+    } catch(e) {
+      prompt("Result Copy गर्नुहोस्:",text);
+    }
+  }
 }
-
-let ns=sr.length;
-
-let base=Math.floor(total/ns);
-let ext=total%ns;
-
-let st=[];
-
-sr.forEach((r,i)=>{
-
-let fi=parseInt(r.querySelector('.sfloor').value);
-
-st.push({
-name:r.querySelector('.sname').value.trim()||'Staff '+(i+1),
-fi:fi,
-fn:fi>=0 && fl[fi]?fl[fi].name:'छैन',
-target:base+(i<ext?1:0),
-out:0,
-stay:0,
-cur:0
-});
-
-});
-
-
-// आफ्नै Floor को Room पहिले बाँड्ने
-
-function allocate(staff,type,amount) {
-
-let available=amount;
-
-while(available>0) {
-
-let eligible=staff.filter(s=>s.cur<s.target);
-
-if(!eligible.length) break;
-
-let progress=false;
-
-for(let s of eligible) {
-
-if(available<=0) break;
-
-if(s.cur<s.target) {
-
-s[type]++;
-s.cur++;
-available--;
-progress=true;
-
-}
-
-}
-
-if(!progress) break;
-
-}
-
-return available;
-
-}
-
-
-// पहिलो चरण: आफ्नै Floor को Out र Stay Room
-
-fl.forEach((f,index)=>{
-
-let fs=st.filter(s=>s.fi===index);
-
-if(fs.length) {
-
-let remainingOut=allocate(fs,'out',f.out);
-let remainingStay=allocate(fs,'stay',f.stay);
-
-// बाँकी Room अर्को चरणका लागि सुरक्षित राख्ने
-f.out=remainingOut;
-f.stay=remainingStay;
-
-}
-
-});
-
-
-// दोस्रो चरण: बाँकी Out र Stay Room सबै Staff मा बाँड्ने
-
-function distribute(type) {
-
-let remaining=fl.reduce((a,f)=>a+f[type],0);
-
-while(remaining>0) {
-
-let eligible=st.filter(s=>s.cur<s.target);
-
-if(!eligible.length) break;
-
-let progress=false;
-
-for(let s of eligible) {
-
-if(remaining<=0) break;
-
-if(s.cur<s.target) {
-
-let give=Math.min(1,s.target-s.cur,remaining);
-
-s[type]+=give;
-s.cur+=give;
-remaining-=give;
-progress=true;
-
-}
-
-}
-
-if(!progress) break;
-
-}
-
-}
-
-distribute('out');
-distribute('stay');
-
-
-// Result
-
-let tb=document.getElementById('tbody');
-tb.innerHTML='';
-
-st.forEach(s=>{
-
-let tr=document.createElement('tr');
-
-tr.innerHTML=`
-<td><b>${escapeHTML(s.name)}</b></td>
-<td>${escapeHTML(s.fn)}</td>
-<td><b>${s.out}</b></td>
-<td><b>${s.stay}</b></td>
-<td><b>${s.cur}</b></td>
-`;
-
-tb.appendChild(tr);
-
-});
-
-
-let allocated=st.reduce((a,s)=>a+s.cur,0);
-
-document.getElementById('sum').innerHTML=`
-<b>कुल Out Room:</b> ${totalOut}<br>
-<b>कुल Stay Room:</b> ${totalStay}<br>
-<b>जम्मा Room:</b> ${total}<br>
-<b>Total Staff:</b> ${ns} जना<br>
-<b>बाँडिएको Room:</b> ${allocated}
-`;
-
-document.getElementById('res').style.display='block';
-
-}
-
-
-function escapeHTML(str) {
-return String(str).replace(/[&<>"']/g,function(c){
-return {
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#39;'
-}[c];
-});
-}
-
+// START
+load();
 </script>
-
 </body>
 </html>
