@@ -11,9 +11,10 @@ body{background:#f2f2f7;padding:10px;margin:0;color:#111}
 h2{color:#0040dd;margin:0 0 10px;font-size:19px}
 .card{background:#f9f9fb;border:1px solid #e5e5ea;padding:10px;border-radius:9px;margin-bottom:12px}
 .row{display:flex;gap:6px;margin-bottom:7px;align-items:center}
-input,select{padding:8px;border:1px solid #ccc;border-radius:6px;font-size:14px;flex:1;min-width:55px}
-button{padding:9px 12px;border:none;border-radius:6px;font-weight:600;font-size:14px;cursor:pointer;color:#fff}
-.add{background:#34c759}.del{background:#ff3b30;flex:0 0 auto}.pri{background:#0040dd;flex:2;padding:12px}.rst{background:#8e8e93;flex:1;padding:12px}
+input,select{padding:9px;border:1px solid #ccc;border-radius:6px;font-size:14px;flex:1;min-width:55px;background:#fff}
+button{padding:9px 11px;border:none;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;color:#fff}
+.add{background:#34c759}.del{background:#ff3b30;flex:0 0 auto}.pri{background:#0040dd;flex:2;padding:12px;font-size:15px}
+.rst{background:#ff9500;flex:1;padding:12px}.clr{background:#8e8e93;flex:1;padding:12px}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
 th,td{border:1px solid #ddd;padding:7px;text-align:left}
 th{background:#0040dd;color:#fff}
@@ -25,26 +26,30 @@ th{background:#0040dd;color:#fff}
 <div class="box">
 <h2>Room Distribution (Auto Save)</h2>
 <div class="card">
-  <div class="row" style="font-size:12px;font-weight:600;color:#555"><span style="flex:1.4">Floor</span><span style="flex:1">Out</span><span style="flex:1">Stay</span><span style="width:30px"></span></div>
+  <div class="row" style="font-size:12px;font-weight:600;color:#555"><span style="flex:1.4">Floor नाम</span><span style="flex:1">Out</span><span style="flex:1">Stay</span><span style="width:30px"></span></div>
   <div id="floors"></div>
   <button type="button" class="add" onclick="addF()">+ Floor</button>
 </div>
 <div class="card">
-  <div class="row"><b style="font-size:13px">Staff संख्या:</b><input type="number" id="stotal" value="3" min="1" max="50" oninput="updS()" style="max-width:90px"></div>
+  <div class="row" style="justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:6px"><b style="font-size:13px">Staff संख्या:</b><input type="number" id="stotal" value="3" min="1" max="50" oninput="updS()" style="max-width:75px"></div>
+    <span style="font-size:11px;color:#555">Staff को नाम र Floor छान्नुहोस्</span>
+  </div>
   <div id="staffs"></div>
 </div>
 <div class="row">
   <button type="button" class="pri" onclick="calc()">Calculate</button>
-  <button type="button" class="rst" onclick="rst()">Reset</button>
+  <button type="button" class="rst" onclick="rstRooms()">Reset Rooms</button>
+  <button type="button" class="clr" onclick="rstAll()">Full Reset</button>
 </div>
 <div class="card" style="margin-top:12px">
   <div id="sum" style="font-weight:600;font-size:13px"></div>
-  <table><thead><tr><th>Staff</th><th>Floor</th><th>कोठा (Out/Stay)</th><th>जम्मा</th></tr></thead><tbody id="tb"></tbody></table>
+  <table><thead><tr><th>Staff</th><th>आफ्नो Floor</th><th>कोठा (Out/Stay)</th><th>जम्मा</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
 </div>
 
 <script>
-const $ = id => document.getElementById(id), KEY = 'rm_v8';
+const $ = id => document.getElementById(id), KEY = 'rm_select_v10';
 const el = (tag, props, html='') => Object.assign(document.createElement(tag), props, {innerHTML: html});
 
 function addF(n='', o=5, s=5) {
@@ -69,14 +74,18 @@ function updS(saved) {
   let c = Math.min(50, Math.max(1, +$('stotal').value || 0));
   if (!$('stotal').value) return;
   const d = $('staffs'), fl = getF();
-  const old = saved || [...d.querySelectorAll('.s-row')].map(r => ({n: r.querySelector('.sn').value, f: r.querySelector('.sf').value}));
+  const old = saved || [...d.querySelectorAll('.s-row')].map(r => ({
+    n: r.querySelector('.sn').value,
+    f: r.querySelector('.sf').value
+  }));
   d.innerHTML = '';
   for (let i = 0; i < c; i++) {
     const r = el('div', {className: 'row s-row'});
+    const inp = el('input', {className: 'sn', value: old[i]?.n || 'Staff ' + (i + 1), oninput: calc});
     const sel = el('select', {className: 'sf', onchange: calc});
     const sv = old[i] ? old[i].f : (i < fl.length ? String(i) : '-1');
     sel.append(el('option', {value: '-1', textContent: 'कुनै Floor छैन'}), ...fl.map((x, j) => el('option', {value: j, textContent: x.name, selected: sv == j})));
-    r.append(el('input', {className: 'sn', value: old[i]?.n || 'Staff ' + (i + 1), oninput: calc}), sel);
+    r.append(inp, sel);
     d.append(r);
   }
   calc();
@@ -159,7 +168,12 @@ function calc() {
   });
 }
 
-function rst() {
+function rstRooms() {
+  document.querySelectorAll('.fo, .fs').forEach(inp => inp.value = 0);
+  calc();
+}
+
+function rstAll() {
   try { localStorage.removeItem(KEY); history.replaceState(null, '', ' '); } catch (e) {}
   $('floors').innerHTML = ''; $('stotal').value = 3;
   addF('Floor 1', 6, 4); addF('Floor 2', 7, 5); updS();
@@ -169,7 +183,7 @@ function rst() {
   let d = null;
   try { d = JSON.parse(decodeURIComponent(location.hash.slice(1) || localStorage.getItem(KEY) || '')); } catch (e) {}
   if (d?.f?.length) { d.f.forEach(x => addF(x.n, x.o, x.s)); $('stotal').value = d.t || 3; updS(d.s); }
-  else rst();
+  else rstAll();
 })();
 </script>
 </body>
