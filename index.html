@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Room Distribution (Out & Stay) - Live Sync</title>
-    <!-- Firebase SDKs -->
+    <!-- Firebase Compat SDKs -->
     <script src="https://gstatic.com"></script>
     <script src="https://gstatic.com"></script>
     <style>
@@ -16,7 +16,8 @@
         .section { margin-bottom: 18px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #f8fafc; }
         .section h2 { margin: 0 0 12px 0; font-size: 16px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
         .branch-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-        .branch-btn { flex: 1; min-width: 130px; padding: 10px; background: #e2e8f0; color: #1e293b; border: 2px solid transparent; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .branch-btn { flex: 1; min-width: 130px; padding: 12px 10px; background: #e2e8f0; color: #1e293b; border: 2px solid transparent; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .branch-btn:hover { background: #cbd5e1; }
         .branch-btn.active { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
         .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
         input[type="text"], input[type="number"], input[type="password"], select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; flex: 1; min-width: 90px; background: #fff; }
@@ -54,7 +55,7 @@
     <div class="section">
         <h2>
             <span>ठाउँ / शाखा छान्नुहोस्</span>
-            <span id="sync-status" class="status-badge">Live Sync Ready</span>
+            <span id="sync-status" class="status-badge">Ready</span>
         </h2>
         <div class="branch-grid" id="branch-buttons">
             <button type="button" class="branch-btn" onclick="selectBranch(this, 'branch1', 'ठाउँ १ (Branch 1)')">🔒 ठाउँ १ (Branch 1)</button>
@@ -142,17 +143,26 @@
 </div>
 
 <script>
-    const firebaseConfig = {
-        apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
-        authDomain: "https://firebaseapp.com",
+    let db = null;
+    try {
+        const firebaseConfig = {
+            apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
+            authDomain: "https://firebaseapp.com",
 databaseURL: "firebaseio.com",
 projectId: "hotel-room-fb040",
 storageBucket: "hotel-room-fb040.firebasestorage.app",
 messagingSenderId: "957872299706",
 appId: "1:957872299706:web:eabab1ee471708cd01ac83"
 };
+if (typeof firebase !== 'undefined') {
 firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
+db = firebase.database();
+document.getElementById('sync-status').innerText = "Live Sync Ready";
+}
+} catch (e) {
+console.warn("Firebase offline mode:", e);
+document.getElementById('sync-status').innerText = "Local Mode";
+}
 const BRANCH_PASSWORDS = {
 branch1: "1111",
 branch2: "2222",
@@ -185,6 +195,7 @@ document.getElementById('password-screen').style.display = 'block';
 document.getElementById('selected-branch-title').innerText = branchName;
 document.getElementById('branch-password-input').value = '';
 document.getElementById('password-error').innerText = '';
+document.getElementById('branch-password-input').focus();
 }
 function verifyPassword() {
 const entered = document.getElementById('branch-password-input').value;
@@ -200,12 +211,28 @@ document.getElementById('password-error').innerText = "पासवर्ड म
 }
 function lockBranch() {
 isUnlocked = false;
-if (currentBranch) db.ref('branches/' + currentBranch).off();
+if (currentBranch && db) {
+try { db.ref('branches/' + currentBranch).off(); } catch(e) {}
+}
 document.getElementById('main-workspace').style.display = 'none';
 document.getElementById('password-screen').style.display = 'block';
 document.getElementById('branch-password-input').value = '';
 }
+function loadDefaultWorkspace() {
+const defaultFloors = [
+{ name: "2F", out: 5, stay: 5 },
+{ name: "3F", out: 6, stay: 6 },
+{ name: "4F", out: 4, stay: 4 }
+];
+renderFloors(defaultFloors);
+generateStaffInputs(false);
+}
 function listenToBranchData(branchId) {
+if (!db) {
+loadDefaultWorkspace();
+return;
+}
+try {
 db.ref('branches/' + branchId).off();
 db.ref('branches/' + branchId).on('value', (snapshot) => {
 if (!isUnlocked) return;
@@ -218,13 +245,7 @@ renderFloors(data.liveState.floors || []);
 document.getElementById('total-staff').value = data.liveState.totalStaff || 3;
 renderStaff(data.liveState.staff || [], data.liveState.floors || []);
 } else {
-const defaultFloors = [
-{ name: "2F", out: 5, stay: 5 },
-{ name: "3F", out: 6, stay: 6 },
-{ name: "4F", out: 4, stay: 4 }
-];
-renderFloors(defaultFloors);
-generateStaffInputs(false);
+loadDefaultWorkspace();
 syncToFirebase();
 }
 if (data && data.history) {
@@ -236,9 +257,12 @@ document.getElementById('history-list').innerHTML = 'अहिलेसम्म
 document.getElementById('sync-status').innerText = "Live Updated ✓";
 setTimeout(() => { isRemoteUpdate = false; }, 200);
 });
+} catch (e) {
+loadDefaultWorkspace();
+}
 }
 function syncToFirebase() {
-if (!isUnlocked || !currentBranch || isRemoteUpdate) return;
+if (!isUnlocked || !currentBranch || isRemoteUpdate || !db) return;
 const floors = [];
 document.querySelectorAll('.floor-row').forEach(row => {
 floors.push({
@@ -256,12 +280,14 @@ canStay: row.querySelector('.staff-can-stay').checked
 });
 });
 const totalStaff = parseInt(document.getElementById('total-staff').value) || 1;
+try {
 db.ref('branches/' + currentBranch + '/liveState').set({
 floors: floors,
 staff: staff,
 totalStaff: totalStaff,
 updatedAt: Date.now()
 });
+} catch (e) {}
 }
 function renderFloors(floors) {
 const floorList = document.getElementById('floor-list');
@@ -461,9 +487,14 @@ let shareLines = [
 staffList.forEach(s => {
 const outHtml = s.outItems.length ? s.outItems.map(i => <span class="badge-out">${i}</span>).join(' ') : '-';
 const stayHtml = s.stayItems.length ? s.stayItems.map(i => <span class="badge-stay">${i}</span>).join(' ') : (s.canStay ? '-' : 'Out मात्र');
-tbody.innerHTML += `
+const tr = document.createElement('tr');
+tr.innerHTML = `
 (${s.assignedFloorName})
-${outHtml}${stayHtml}${s.totalAssigned}`;
+${outHtml}
+${stayHtml}
+${s.totalAssigned}
+`;
+tbody.appendChild(tr);
 const stayText = s.canStay ? (s.stayItems.join(', ') || '0') : 'Out मात्र';
 shareLines.push(${s.name} (${s.assignedFloorName}): Out [${s.outItems.join(', ') || '0'}], Stay [${stayText}] = आज ${s.totalAssigned} (महिनाको जम्मा: ${s.newMonthTotal}));
 });
@@ -472,16 +503,15 @@ document.getElementById('result-section').style.display = 'block';
 latestShareText = shareLines.join('\n');
 }
 function saveHistoryAndMonthlyStats(staffList, totalOut, totalStay) {
-if (!isUnlocked || !currentBranch) return;
+if (!isUnlocked || !currentBranch || !db) return;
+try {
 const monthKey = getCurrentMonthKey();
 const todayKey = getTodayDateKey();
 const dailyUpdate = {};
 staffList.forEach(s => {
 dailyUpdate[s.name] = s.totalAssigned;
 });
-// Update monthly daily log
 db.ref(branches/${currentBranch}/monthlyDaily/${monthKey}/${todayKey}).set(dailyUpdate);
-// Save history record
 const historyRecord = {
 timestamp: Date.now(),
 dateStr: new Date().toLocaleString(),
@@ -490,8 +520,10 @@ totalStay,
 summaryText: latestShareText
 };
 db.ref(branches/${currentBranch}/history).push(historyRecord);
+} catch (e) {}
 }
 function cleanOldHistory(branchId, historyObj) {
+if (!db) return;
 const fortyFiveDaysAgo = Date.now() - (45 * 24 * 60 * 60 * 1000);
 Object.entries(historyObj).forEach(([key, item]) => {
 if (item.timestamp && item.timestamp < fortyFiveDaysAgo) {
@@ -529,3 +561,5 @@ navigator.clipboard.writeText(latestShareText).then(() => {
 alert("नतिजा Copy भयो!");
 });
 }
+
+
