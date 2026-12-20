@@ -15,6 +15,7 @@ input,select{padding:9px;border:1px solid #ccc;border-radius:6px;font-size:14px;
 button{padding:9px 11px;border:none;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;color:#fff}
 .add{background:#34c759}.del{background:#ff3b30;flex:0 0 auto;min-width:34px}.pri{background:#0040dd;flex:2;padding:12px;font-size:15px}
 .rst{background:#ff9500;flex:1;padding:12px}.clr{background:#8e8e93;flex:1;padding:12px}
+.shr{background:#34c759;padding:7px 12px;font-size:13px}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
 th,td{border:1px solid #ddd;padding:7px;text-align:left}
 th{background:#0040dd;color:#fff}
@@ -43,13 +44,17 @@ th{background:#0040dd;color:#fff}
   <button type="button" class="clr" onclick="rstAll()">Full Reset</button>
 </div>
 <div class="card" style="margin-top:12px">
-  <div id="sum" style="font-weight:600;font-size:13px"></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:4px">
+    <div id="sum" style="font-weight:600;font-size:13px"></div>
+    <button type="button" class="shr" id="btnShare" onclick="shareRes()">Share 📤</button>
+  </div>
   <table><thead><tr><th>Staff</th><th>आफ्नो Floor</th><th>कोठा (Out/Stay)</th><th>जम्मा</th></tr></thead><tbody id="tb"></tbody></table>
 </div>
 </div>
 
 <script>
 const $ = id => document.getElementById(id), KEY = 'rm_ios_fix_v11';
+let shareText = '';
 
 function makeOpt(txt, val, isSel) {
   const o = new Option(txt, val);
@@ -167,31 +172,55 @@ function calc() {
   dist(fl, st, 'o', 'cO', 'tO');
   dist(fl, st, 's', 'cS', 'tS');
 
-  $('sum').innerText = `Out: ${tO} | Stay: ${tS} | कुल: ${tO + tS} | Staff: ${ns}`;
+  const sumLine = `Out: ${tO} | Stay: ${tS} | कुल: ${tO + tS} | Staff: ${ns}`;
+  $('sum').innerText = sumLine;
   $('tb').innerHTML = '';
+
+  let lines = ['*Room Distribution*', sumLine, '-------------------'];
+
   st.forEach(s => {
     const tr = document.createElement('tr');
     const td1 = document.createElement('td'); td1.innerHTML = `<b>${s.name}</b>`;
     const td2 = document.createElement('td'); td2.innerText = s.fn;
     const td3 = document.createElement('td');
+    let txtParts = [];
 
     s.map.forEach((m, j) => {
       if (m.o || m.s) {
         const d = document.createElement('div');
         d.innerHTML = `<b>${fl[j].name}:</b> `;
-        if (m.o) { const sp = document.createElement('span'); sp.className = 'tag'; sp.innerText = 'Out:' + m.o; d.append(sp); }
-        if (m.s) { const sp = document.createElement('span'); sp.className = 'tag stay'; sp.innerText = 'Stay:' + m.s; d.append(sp); }
+        let p = [];
+        if (m.o) { const sp = document.createElement('span'); sp.className = 'tag'; sp.innerText = 'Out:' + m.o; d.append(sp); p.push('Out ' + m.o); }
+        if (m.s) { const sp = document.createElement('span'); sp.className = 'tag stay'; sp.innerText = 'Stay:' + m.s; d.append(sp); p.push('Stay ' + m.s); }
         td3.append(d);
+        txtParts.push(`${fl[j].name} (${p.join(', ')})`);
       }
     });
     if (!td3.children.length) td3.innerText = '०';
 
+    const tot = s.cO + s.cS;
     const td4 = document.createElement('td');
-    td4.innerHTML = `<b>${s.cO + s.cS}</b> (O:${s.cO}, S:${s.cS})`;
+    td4.innerHTML = `<b>${tot}</b> (O:${s.cO}, S:${s.cS})`;
 
     tr.append(td1, td2, td3, td4);
     $('tb').append(tr);
+
+    lines.push(`• ${s.name}: ${txtParts.length ? txtParts.join(' + ') : '०'} = जम्मा ${tot}`);
   });
+
+  shareText = lines.join('\n');
+}
+
+function shareRes() {
+  if (!shareText) return;
+  if (navigator.share) {
+    navigator.share({ title: 'Room Distribution', text: shareText }).catch(() => {});
+  } else {
+    navigator.clipboard?.writeText(shareText);
+    const b = $('btnShare');
+    b.innerText = 'Copied ✓';
+    setTimeout(() => b.innerText = 'Share 📤', 1500);
+  }
 }
 
 function rstRooms() {
