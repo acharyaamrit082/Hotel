@@ -250,3 +250,120 @@
     function updateStaff(id, key, val) {
         const s = staffs.find(x => x.id === id);
         if (s) {
+s[key] = (key === 'floorId' || key === 'reduce') ? (parseInt(val) || 0) : val;
+saveAndRender();
+}
+}
+function renderStaffs() {
+document.getElementById('staffList').innerHTML = staffs.map(s => {
+let opts = floors.map(f => '<option value="' + f.id + '"' + (s.floorId === f.id ? ' selected' : '') + '>' + f.name + '').join('');
+return '' +
+'' +
+'' + opts + '' +
+'' +
+'<input type="checkbox"' + (s.doStay ? ' checked' : '') + ' onchange="updateStaff(' + s.id + ', 'doStay', this.checked)"> STAY' +
+'' +
+'✕' +
+'';
+}).join('');
+}
+function allocateRooms(staffList, floorPool, targetKey, resultKey) {
+let pool = floorPool.map(f => ({ id: f.id, name: f.name, count: f.count }));
+staffList.forEach(st => {
+let own = pool.find(f => f.id === st.floorId);
+let take = own ? Math.min(st[targetKey], own.count) : 0;
+if (take > 0) {
+st[resultKey][own.name] = take;
+own.count -= take;
+}
+st.need = st[targetKey] - take;
+});
+staffList.forEach(st => {
+while (st.need > 0) {
+pool.sort((a, b) => b.count - a.count);
+if (!pool[0] || pool[0].count <= 0) break;
+let take = Math.min(st.need, pool[0].count);
+st[resultKey][pool[0].name] = (st[resultKey][pool[0].name] || 0) + take;
+pool[0].count -= take;
+st.need -= take;
+}
+});
+}
+function calculate(resetReduce) {
+if (resetReduce) staffs.forEach(s => s.reduce = 0);
+const totalOut = floors.reduce((sum, f) => sum + f.out, 0);
+const totalStay = floors.reduce((sum, f) => sum + f.stay, 0);
+document.getElementById('summaryBar').innerHTML =
+'Total OUT: ' + totalOut + ' Total STAY: ' + totalStay + ' Staff: ' + staffs.length + '';
+if (!staffs.length) return;
+let list = staffs.map((s, idx) => ({
+id: s.id, name: s.name, floorId: s.floorId, doStay: s.doStay, reduce: s.reduce, idx: idx,
+floorOut: (floors.find(f => f.id === s.floorId) || {}).out || 0,
+floorStay: (floors.find(f => f.id === s.floorId) || {}).stay || 0,
+tOut: 0, tStay: 0, outMap: {}, stayMap: {}, actualReduced: 0
+}));
+let sortedOut = [...list].sort((a, b) => b.floorOut - a.floorOut || a.idx - b.idx);
+sortedOut.forEach((st, i) => {
+st.tOut = Math.floor(totalOut / list.length) + (i < totalOut % list.length ? 1 : 0);
+});
+let activeStaff = sortedOut.filter(st => st.reduce === 0);
+if (!activeStaff.length) {
+staffs.forEach(s => s.reduce = 0);
+sortedOut.forEach(st => st.reduce = 0);
+activeStaff = sortedOut;
+}
+let poolReduced = 0;
+sortedOut.forEach(st => {
+if (st.reduce > 0) {
+st.actualReduced = Math.min(st.reduce, st.tOut);
+st.tOut -= st.actualReduced;
+poolReduced += st.actualReduced;
+}
+});
+activeStaff.forEach((st, i) => {
+st.tOut += Math.floor(poolReduced / activeStaff.length) + (i < poolReduced % activeStaff.length ? 1 : 0);
+});
+let stayStaff = list.filter(st => st.doStay).sort((a, b) => b.floorStay - a.floorStay || a.idx - b.idx);
+stayStaff.forEach((st, i) => {
+st.tStay = Math.floor(totalStay / stayStaff.length) + (i < totalStay % stayStaff.length ? 1 : 0);
+});
+allocateRooms(list, floors.map(f => ({ id: f.id, name: f.name, count: f.out })), 'tOut', 'outMap');
+allocateRooms(list, floors.map(f => ({ id: f.id, name: f.name, count: f.stay })), 'tStay', 'stayMap');
+const dateStr = new Date().toLocaleDateString('en-GB');
+let lines = ['🏨 Housekeeping Room Distribution (' + dateStr + ')', 'Total OUT: ' + totalOut + ' | Total STAY: ' + totalStay, '------------------------'];
+document.getElementById('resultBody').innerHTML = list.map(st => {
+const fName = (floors.find(f => f.id === st.floorId) || {}).name || '';
+const outArr = Object.entries(st.outMap).map(([k, v]) => k + ': ' + v);
+const stayArr = Object.entries(st.stayMap).map(([k, v]) => k + ': ' + v);
+const outHtml = outArr.length ? outArr.map(d => '' + d + '').join('') + ' (' + st.tOut + ')' : '0';
+const stayHtml = stayArr.length ? stayArr.map(d => '' + d + '').join('') + ' (' + st.tStay + ')' : (st.doStay ? '0' : 'No Stay');
+const redBadge = st.actualReduced ? '
+-' + st.actualReduced + ' OUT' : '';
+let redOpts = [0, 1, 2, 3, 4].map(n =>
+'<option value="' + n + '"' + (st.reduce === n ? ' selected' : '') + '>' + (n === 0 ? 'Normal' : '-' + n + ' OUT') + ''
+).join('');
+lines.push('👤 ' + st.name + ' (' + fName + ')\n   • OUT (' + st.tOut + '): ' + (outArr.join(', ') || '0') + '\n   • STAY (' + st.tStay + '): ' + (stayArr.join(', ') || (st.doStay ? '0' : 'No Stay')) + '\n   • Total: ' + (st.tOut + st.tStay) + '');
+return '' +
+'' + st.name + ' (' + fName + ')' + redBadge + '' +
+'' + outHtml + '' +
+'' + stayHtml + '' +
+'' + (st.tOut + st.tStay) + '' +
+'' + redOpts + '' +
+'';
+}).join('');
+shareText = lines.join('\n');
+if (resetReduce) {
+localStorage.setItem('hk_staffs', JSON.stringify(staffs));
+showToast('✅ Rooms Distributed!');
+}
+}
+function copyResult() {
+navigator.clipboard.writeText(shareText).then(function() { showToast('📋 Result Copied!'); });
+}
+function share(platform) {
+const text = encodeURIComponent(shareText);
+const url = platform === 'whatsapp'
+? 'whatsapp.com' + text
+: 'line.me?' + text;
+window.open(url, '_blank');
+}
