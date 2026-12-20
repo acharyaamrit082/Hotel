@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Room Distribution (Monthly Average Balance)</title>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 15px; }
@@ -53,11 +51,11 @@
       <span id="sync-status" class="status-badge">Ready</span>
     </h2>
     <div class="branch-grid">
-      <button type="button" class="branch-btn" onclick="selectBranch(this, 'branch1', 'ठाउँ १ (Branch 1)')">🔒 ठाउँ १ (Branch 1)</button>
-      <button type="button" class="branch-btn" onclick="selectBranch(this, 'branch2', 'ठाउँ २ (Branch 2)')">🔒 ठाउँ २ (Branch 2)</button>
-      <button type="button" class="branch-btn" onclick="selectBranch(this, 'branch3', 'ठाउँ ३ (Branch 3)')">🔒 ठाउँ ३ (Branch 3)</button>
-      <button type="button" class="branch-btn" onclick="selectBranch(this, 'branch4', 'ठाउँ ४ (Branch 4)')">🔒 ठाउँ ४ (Branch 4)</button>
-      <button type="button" class="branch-btn" onclick="selectBranch(this, 'branch5', 'ठाउँ ५ (Branch 5)')">🔒 ठाउँ ५ (Branch 5)</button>
+      <button type="button" class="branch-btn" data-id="branch1" data-name="ठाउँ १ (Branch 1)">🔒 ठाउँ १ (Branch 1)</button>
+      <button type="button" class="branch-btn" data-id="branch2" data-name="ठाउँ २ (Branch 2)">🔒 ठाउँ २ (Branch 2)</button>
+      <button type="button" class="branch-btn" data-id="branch3" data-name="ठाउँ ३ (Branch 3)">🔒 ठाउँ ३ (Branch 3)</button>
+      <button type="button" class="branch-btn" data-id="branch4" data-name="ठाउँ ४ (Branch 4)">🔒 ठाउँ ४ (Branch 4)</button>
+      <button type="button" class="branch-btn" data-id="branch5" data-name="ठाउँ ५ (Branch 5)">🔒 ठाउँ ५ (Branch 5)</button>
     </div>
   </div>
 
@@ -65,8 +63,8 @@
     <h3 id="selected-branch-title" style="margin-top:0; color:#1e3a8a;"></h3>
     <p style="font-size:14px; color:#475569;">पासवर्ड हाल्नुहोस् (1111, 2222, 3333, 4444, 5555):</p>
     <div class="row" style="max-width: 350px; margin: 0 auto;">
-      <input type="password" id="branch-password-input" placeholder="पासवर्ड..." onkeyup="if(event.key==='Enter') verifyPassword()">
-      <button type="button" class="btn-secondary" onclick="verifyPassword()">भित्र जानुहोस्</button>
+      <input type="password" id="branch-password-input" placeholder="पासवर्ड...">
+      <button type="button" id="btn-verify" class="btn-secondary">भित्र जानुहोस्</button>
     </div>
     <p id="password-error" style="color:#ef4444; font-size:13px; margin-top:8px;"></p>
   </div>
@@ -74,7 +72,7 @@
   <div id="main-workspace" style="display: none;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <strong id="active-branch-label" style="color:#1e3a8a; font-size:16px;"></strong>
-      <button type="button" class="btn-remove" style="padding:6px 10px; font-size:12px;" onclick="lockBranch()">Lock (बाहिर निस्कनुहोस्)</button>
+      <button type="button" id="btn-lock" class="btn-remove" style="padding:6px 10px; font-size:12px;">Lock (बाहिर निस्कनुहोस्)</button>
     </div>
 
     <div class="section">
@@ -86,21 +84,21 @@
         <span style="width:85px;"></span>
       </div>
       <div id="floor-list"></div>
-      <button type="button" class="btn-add" onclick="addFloor()">+ Add Floor</button>
+      <button type="button" id="btn-add-floor" class="btn-add">+ Add Floor</button>
     </div>
 
     <div class="section">
       <h2>२. आज ड्युटीमा रहेका Staff र नाम</h2>
       <div class="row">
         <label style="font-weight: 600;">आजको Staff संख्या:</label>
-        <input type="number" id="total-staff" value="3" min="1" style="max-width: 80px;" onchange="syncData()">
-        <button type="button" class="btn-secondary" onclick="generateStaffInputs(true)">Staff नाम तयार गर्नुहोस्</button>
+        <input type="number" id="total-staff" value="3" min="1" style="max-width: 80px;">
+        <button type="button" id="btn-gen-staff" class="btn-secondary">Staff नाम तयार गर्नुहोस्</button>
       </div>
       <p class="note">* आज काम गर्ने Staff को नाम एउटै हिज्जे (Spelling) मा लेख्नुहोस् ताकि महिनाको Average सही गणना होस्।</p>
       <div id="staff-list" style="margin-top: 12px;"></div>
     </div>
 
-    <button type="button" class="btn-primary" onclick="calculateAndSaveHistory()">Calculate & Save (हिसाब निकाल्नुहोस् र सेभ गर्नुहोस्)</button>
+    <button type="button" id="btn-calc" class="btn-primary">Calculate & Save (हिसाब निकाल्नुहोस् र सेभ गर्नुहोस्)</button>
 
     <div id="result-section" class="section" style="display: none; margin-top: 20px;">
       <h2>नतिजा (Result)</h2>
@@ -119,15 +117,15 @@
         </table>
       </div>
       <div class="row" style="margin-top: 15px;">
-        <button type="button" class="btn-whatsapp" onclick="shareWhatsApp()">WhatsApp मा पठाउनुहोस्</button>
-        <button type="button" class="btn-copy" onclick="copyResult()">नतिजा Copy गर्नुहोस्</button>
+        <button type="button" id="btn-wa" class="btn-whatsapp">WhatsApp मा पठाउनुहोस्</button>
+        <button type="button" id="btn-copy" class="btn-copy">नतिजा Copy गर्नुहोस्</button>
       </div>
     </div>
 
     <div class="section" style="margin-top: 20px;">
       <h2>
         <span>विगत ४५ दिनको इतिहास (History)</span>
-        <button type="button" class="btn-secondary" style="font-size:12px; padding:5px 10px;" onclick="toggleHistory()">देखाउनुहोस् / लुकाउनुहोस्</button>
+        <button type="button" id="btn-toggle-hist" class="btn-secondary" style="font-size:12px; padding:5px 10px;">देखाउनुहोस् / लुकाउनुहोस्</button>
       </h2>
       <div id="history-list" style="display: none; margin-top: 12px;"></div>
     </div>
@@ -135,531 +133,58 @@
 </div>
 
 <script>
-  let db = null;
-  try {
-    const firebaseConfig = {
-      apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
-      authDomain: "https://firebaseapp.com",
-      databaseURL: "https://firebaseio.com",
-      projectId: "hotel-room-fb040",
-      storageBucket: "hotel-room-fb040.firebasestorage.app",
-      messagingSenderId: "957872299706",
-      appId: "1:957872299706:web:eabab1ee471708cd01ac83"
-    };
-    if (typeof firebase !== 'undefined') {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.database();
-      document.getElementById('sync-status').innerText = "Live Sync Connected";
+(function() {
+  var DB_URL = "https://firebaseio.com";
+  var BRANCH_PASSWORDS = { branch1: "1111", branch2: "2222", branch3: "3333", branch4: "4444", branch5: "5555" };
+  var currentBranch = null;
+  var currentBranchName = "";
+  var isUnlocked = false;
+  var latestShareText = "";
+  var currentMonthlyDailyLogs = {};
+  var memStore = {};
+
+  function getStore(key) {
+    try {
+      var val = window.localStorage.getItem(key);
+      return val ? JSON.parse(val) : null;
+    } catch (e) {
+      return memStore[key] || null;
     }
-  } catch (e) {
-    document.getElementById('sync-status').innerText = "Offline Mode";
   }
 
-  const BRANCH_PASSWORDS = { branch1: "1111", branch2: "2222", branch3: "3333", branch4: "4444", branch5: "5555" };
-  let currentBranch = null, currentBranchName = "", isUnlocked = false, isRemoteUpdate = false, latestShareText = "", currentMonthlyDailyLogs = {};
+  function setStore(key, obj) {
+    memStore[key] = obj;
+    try {
+      window.localStorage.setItem(key, JSON.stringify(obj));
+    } catch (e) {}
+  }
 
   function getCurrentMonthKey() {
-    const d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-  }
-  function getTodayDateKey() {
-    const d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
   }
 
-  function selectBranch(btn, id, name) {
-currentBranch = id;
-currentBranchName = name;
-isUnlocked = false;
-document.querySelectorAll('.branch-btn').forEach(b => b.classList.remove('active'));
-btn.classList.add('active');
-document.getElementById('main-workspace').style.display = 'none';
-document.getElementById('password-screen').style.display = 'block';
-document.getElementById('selected-branch-title').innerText = name;
-document.getElementById('branch-password-input').value = '';
-document.getElementById('password-error').innerText = '';
-document.getElementById('branch-password-input').focus();
-}
-function verifyPassword() {
-if (document.getElementById('branch-password-input').value === BRANCH_PASSWORDS[currentBranch]) {
-isUnlocked = true;
-document.getElementById('password-screen').style.display = 'none';
-document.getElementById('main-workspace').style.display = 'block';
-document.getElementById('active-branch-label').innerText = "सक्रिय शाखा: " + currentBranchName;
-loadBranchData(currentBranch);
-} else {
-document.getElementById('password-error').innerText = "पासवर्ड मिलेन! फेरि प्रयास गर्नुहोस्।";
-}
-}
-function lockBranch() {
-isUnlocked = false;
-if (currentBranch && db) {
-try { db.ref('branches/' + currentBranch).off(); } catch(e) {}
-}
-document.getElementById('main-workspace').style.display = 'none';
-document.getElementById('password-screen').style.display = 'block';
-}
-function applyStateToUI(data) {
-isRemoteUpdate = true;
-const monthKey = getCurrentMonthKey();
-currentMonthlyDailyLogs = (data && data.monthlyDaily && data.monthlyDaily[monthKey]) ? data.monthlyDaily[monthKey] : {};
-if (data && data.liveState) {
-renderFloors(data.liveState.floors || new Array());
-document.getElementById('total-staff').value = data.liveState.totalStaff || 3;
-renderStaff(data.liveState.staff || new Array(), data.liveState.floors || new Array());
-} else {
-const defFloors = [{ name: "2F", out: 5, stay: 5 }, { name: "3F", out: 6, stay: 6 }, { name: "4F", out: 4, stay: 4 }];
-renderFloors(defFloors);
-generateStaffInputs(false);
-}
-if (data && data.history) {
-renderHistory(data.history);
-} else {
-document.getElementById('history-list').innerText = 'कुनै रेकर्ड छैन।';
-}
-setTimeout(() => { isRemoteUpdate = false; }, 150);
-}
-function loadBranchData(branchId) {
-const localRaw = localStorage.getItem('hotel_backup_' + branchId);
-applyStateToUI(localRaw ? JSON.parse(localRaw) : null);
-if (db) {
-db.ref('branches/' + branchId).off();
-db.ref('branches/' + branchId).on('value', (snap) => {
-if (!isUnlocked) return;
-const val = snap.val();
-if (val) {
-localStorage.setItem('hotel_backup_' + branchId, JSON.stringify(val));
-applyStateToUI(val);
-if (val.history) cleanOldHistory(branchId, val.history);
-document.getElementById('sync-status').innerText = "Live Updated ✓";
-}
-});
-}
-}
-function syncData() {
-if (!isUnlocked || !currentBranch || isRemoteUpdate) return;
-const floors = new Array();
-document.querySelectorAll('.floor-row').forEach(r => {
-floors.push({
-name: r.querySelector('.floor-name').value,
-out: parseInt(r.querySelector('.out-count').value) || 0,
-stay: parseInt(r.querySelector('.stay-count').value) || 0
-});
-});
-const staff = new Array();
-document.querySelectorAll('.staff-row').forEach(r => {
-staff.push({
-name: r.querySelector('.staff-name').value,
-floorIdx: parseInt(r.querySelector('.staff-floor').value),
-canStay: r.querySelector('.staff-can-stay').checked
-});
-});
-const totalStaff = parseInt(document.getElementById('total-staff').value) || 1;
-const liveState = { floors, staff, totalStaff, updatedAt: Date.now() };
-const localRaw = localStorage.getItem('hotel_backup_' + currentBranch);
-const localObj = localRaw ? JSON.parse(localRaw) : {};
-localObj.liveState = liveState;
-localStorage.setItem('hotel_backup_' + currentBranch, JSON.stringify(localObj));
-if (db) {
-db.ref('branches/' + currentBranch + '/liveState').set(liveState);
-}
-}
-function createFloorRow(f) {
-const div = document.createElement('div');
-div.className = 'row floor-row';
-const inpName = document.createElement('input');
-inpName.type = 'text';
-inpName.className = 'floor-name';
-inpName.value = f.name;
-inpName.placeholder = 'Floor नाम';
-inpName.oninput = updateDropdownsAndSync;
-const inpOut = document.createElement('input');
-inpOut.type = 'number';
-inpOut.className = 'out-count';
-inpOut.value = f.out;
-inpOut.min = '0';
-inpOut.placeholder = 'Out कोठा';
-inpOut.oninput = syncData;
-const inpStay = document.createElement('input');
-inpStay.type = 'number';
-inpStay.className = 'stay-count';
-inpStay.value = f.stay;
-inpStay.min = '0';
-inpStay.placeholder = 'Stay कोठा';
-inpStay.oninput = syncData;
-const btnDel = document.createElement('button');
-btnDel.type = 'button';
-btnDel.className = 'btn-remove';
-btnDel.innerText = 'हटाउनुहोस्';
-btnDel.onclick = function() { removeFloor(btnDel); };
-div.appendChild(inpName);
-div.appendChild(inpOut);
-div.appendChild(inpStay);
-div.appendChild(btnDel);
-return div;
-}
-function renderFloors(floors) {
-const list = document.getElementById('floor-list');
-list.innerHTML = '';
-floors.forEach(f => list.appendChild(createFloorRow(f)));
-}
-function addFloor() {
-const list = document.getElementById('floor-list');
-const c = list.querySelectorAll('.floor-row').length + 1;
-list.appendChild(createFloorRow({ name: 'Floor ' + c, out: 0, stay: 0 }));
-updateDropdownsAndSync();
-}
-function removeFloor(btn) {
-if (document.querySelectorAll('.floor-row').length > 1) {
-btn.parentElement.remove();
-updateDropdownsAndSync();
-} else {
-alert("कम्तिमा एउटा Floor हुनुपर्छ।");
-}
-}
-function updateDropdownsAndSync() {
-const fNames = Array.from(document.querySelectorAll('.floor-name')).map(i => i.value);
-document.querySelectorAll('.staff-floor').forEach(sel => {
-const val = sel.value;
-sel.innerHTML = '';
-const defOpt = document.createElement('option');
-defOpt.value = '-1';
-defOpt.innerText = 'कुनै Floor तोकिएको छैन';
-sel.appendChild(defOpt);
-fNames.forEach((n, idx) => {
-const opt = document.createElement('option');
-opt.value = String(idx);
-opt.innerText = n;
-if (val == idx) opt.selected = true;
-sel.appendChild(opt);
-});
-});
-syncData();
-}
-function generateStaffInputs(shouldSync) {
-const c = parseInt(document.getElementById('total-staff').value) || 1;
-const fNames = Array.from(document.querySelectorAll('.floor-name')).map(i => i.value);
-const arr = new Array();
-for (let i = 0; i < c; i++) {
-arr.push({ name: 'Staff ' + (i + 1), floorIdx: i < fNames.length ? i : -1, canStay: true });
-}
-renderStaff(arr, fNames.map(n => ({ name: n })));
-if (shouldSync) syncData();
-}
-function renderStaff(staffArr, floors) {
-const list = document.getElementById('staff-list');
-list.innerHTML = '';
-staffArr.forEach(s => {
-const div = document.createElement('div');
-div.className = 'row staff-row';
-const inpName = document.createElement('input');
-inpName.type = 'text';
-inpName.className = 'staff-name';
-inpName.value = s.name;
-inpName.placeholder = 'Staff नाम';
-inpName.oninput = syncData;
-const sel = document.createElement('select');
-sel.className = 'staff-floor';
-sel.onchange = syncData;
-const defOpt = document.createElement('option');
-defOpt.value = '-1';
-defOpt.innerText = 'कुनै Floor तोकिएको छैन';
-sel.appendChild(defOpt);
-floors.forEach((f, idx) => {
-const opt = document.createElement('option');
-opt.value = String(idx);
-opt.innerText = f.name;
-if (s.floorIdx == idx) opt.selected = true;
-sel.appendChild(opt);
-});
-const lbl = document.createElement('label');
-lbl.className = 'checkbox-label';
-const chk = document.createElement('input');
-chk.type = 'checkbox';
-chk.className = 'staff-can-stay';
-chk.checked = (s.canStay !== false);
-chk.onchange = syncData;
-lbl.appendChild(chk);
-lbl.appendChild(document.createTextNode(' Stay गर्ने'));
-div.appendChild(inpName);
-div.appendChild(sel);
-div.appendChild(lbl);
-list.appendChild(div);
-});
-}
-function getPreviousMonthlyStats(name) {
-const todayKey = getTodayDateKey();
-const cleanTarget = name.trim().toLowerCase();
-let rooms = 0;
-let days = 0;
-Object.entries(currentMonthlyDailyLogs).forEach(([dKey, map]) => {
-if (dKey !== todayKey && map) {
-Object.entries(map).forEach(([loggedName, count]) => {
-if (loggedName.trim().toLowerCase() === cleanTarget && count > 0) {
-rooms += count;
-days += 1;
-}
-});
-}
-});
-return { rooms, days };
-}
-function calculateAndSaveHistory() {
-const floors = new Array();
-let totalOut = 0, totalStay = 0;
-document.querySelectorAll('.floor-row').forEach((r, idx) => {
-const name = r.querySelector('.floor-name').value.trim() || ('Floor ' + (idx + 1));
-const out = parseInt(r.querySelector('.out-count').value) || 0;
-const stay = parseInt(r.querySelector('.stay-count').value) || 0;
-totalOut += out;
-totalStay += stay;
-floors.push({ id: idx, name, remOut: out, remStay: stay });
-});
-const staffList = new Array();
-let existingAvgSum = 0, existingStaffCount = 0;
-document.querySelectorAll('.staff-row').forEach((r, idx) => {
-const name = r.querySelector('.staff-name').value.trim() || ('Staff ' + (idx + 1));
-const floorIdx = parseInt(r.querySelector('.staff-floor').value);
-const canStay = r.querySelector('.staff-can-stay').checked;
-const prev = getPreviousMonthlyStats(name);
-const prevAvg = prev.days > 0 ? (prev.rooms / prev.days) : null;
-if (prevAvg !== null) {
-existingAvgSum += prevAvg;
-existingStaffCount += 1;
-}
-staffList.push({
-name, floorIdx, canStay,
-prevMonthRooms: prev.rooms,
-prevMonthDays: prev.days,
-prevAvg: prevAvg,
-assignedFloorName: (floorIdx >= 0 && floors.at(floorIdx)) ? floors.at(floorIdx).name : "General",
-outItems: new Array(),
-stayItems: new Array(),
-outCount: 0,
-stayCount: 0,
-totalAssigned: 0
-});
-});
-if (staffList.length === 0) return;
-const baselineAvg = existingStaffCount > 0 ? (existingAvgSum / existingStaffCount) : 0;
-staffList.forEach(s => {
-if (s.prevAvg === null) s.prevAvg = baselineAvg;
-});
-if (totalOut > 0) {
-const baseOut = Math.floor(totalOut / staffList.length);
-const remOutExtra = totalOut % staffList.length;
-const outOrder = [...staffList].sort((a, b) => a.prevAvg - b.prevAvg);
-outOrder.forEach((s, idx) => {
-s.targetOut = baseOut + (idx < remOutExtra ? 1 : 0);
-});
-staffList.forEach(s => {
-if (s.floorIdx >= 0 && floors.at(s.floorIdx)) {
-const f = floors.at(s.floorIdx);
-const take = Math.min(f.remOut, s.targetOut - s.outCount);
-if (take > 0) {
-f.remOut -= take;
-s.outItems.push(f.name + ': ' + take);
-s.outCount += take;
-s.totalAssigned += take;
-}
-}
-});
-staffList.forEach(s => {
-while (s.outCount < s.targetOut) {
-const availFloors = floors.filter(f => f.remOut > 0).sort((a, b) => b.remOut - a.remOut);
-if (availFloors.length === 0) break;
-const bestFloor = availFloors.at(0);
-bestFloor.remOut -= 1;
-s.outItems.push(bestFloor.name + ': 1');
-s.outCount += 1;
-s.totalAssigned += 1;
-}
-});
-}
-const stayCapable = staffList.filter(s => s.canStay);
-if (totalStay > 0) {
-if (stayCapable.length === 0) {
-alert("Stay कोठा भएकोले कम्तिमा १ जना Staff मा 'Stay गर्ने' टिक लगाउनुहोस्!");
-return;
-}
-const baseStay = Math.floor(totalStay / stayCapable.length);
-const remStayExtra = totalStay % stayCapable.length;
-const stayOrder = [...stayCapable].sort((a, b) => (a.totalAssigned - b.totalAssigned) || (a.prevAvg - b.prevAvg));
-stayOrder.forEach((s, idx) => {
-s.targetStay = baseStay + (idx < remStayExtra ? 1 : 0);
-});
-stayCapable.forEach(s => {
-if (s.floorIdx >= 0 && floors.at(s.floorIdx)) {
-const f = floors.at(s.floorIdx);
-const take = Math.min(f.remStay, s.targetStay - s.stayCount);
-if (take > 0) {
-f.remStay -= take;
-s.stayItems.push(f.name + ': ' + take);
-s.stayCount += take;
-s.totalAssigned += take;
-}
-}
-});
-stayCapable.forEach(s => {
-while (s.stayCount < s.targetStay) {
-const availFloors = floors.filter(f => f.remStay > 0).sort((a, b) => b.remStay - a.remStay);
-if (availFloors.length === 0) break;
-const bestFloor = availFloors.at(0);
-bestFloor.remStay -= 1;
-s.stayItems.push(bestFloor.name + ': 1');
-s.stayCount += 1;
-s.totalAssigned += 1;
-}
-});
-}
-staffList.forEach(s => {
-s.outItems = mergeCounts(s.outItems);
-s.stayItems = mergeCounts(s.stayItems);
-s.newMonthTotal = s.prevMonthRooms + s.totalAssigned;
-s.newMonthDays = s.prevMonthDays + (s.totalAssigned > 0 ? 1 : 0);
-s.newMonthAvg = s.newMonthDays > 0 ? (s.newMonthTotal / s.newMonthDays).toFixed(1) : '0.0';
-});
-displayResult(staffList, totalOut, totalStay);
-saveHistoryAndMonthly(staffList, totalOut, totalStay);
-}
-function mergeCounts(arr) {
-const map = {};
-arr.forEach(item => {
-const parts = item.split(': ');
-const fName = parts.at(0);
-const count = parseInt(parts.at(1));
-map[fName] = (map[fName] || 0) + count;
-});
-return Object.entries(map).map(([k, v]) => k + ': ' + v);
-}
-function displayResult(staffList, totalOut, totalStay) {
-const tbody = document.getElementById('result-body');
-tbody.innerHTML = '';
-const todayStr = new Date().toLocaleString();
-let lines = ['' + currentBranchName + ' - Room Distribution', 'मिति: ' + todayStr, 'जम्मा Out: ' + totalOut + ' | Stay: ' + totalStay, '-------------------'];
-staffList.forEach(s => {
-const tr = document.createElement('tr');
-const tdName = document.createElement('td');
-const strongName = document.createElement('strong');
-strongName.innerText = s.name;
-tdName.appendChild(strongName);
-tdName.appendChild(document.createTextNode(' (' + s.assignedFloorName + ')'));
-tdName.appendChild(document.createElement('br'));
-const pill = document.createElement('span');
-pill.className = 'monthly-pill';
-pill.innerText = s.newMonthDays + ' दिन: ' + s.newMonthTotal + ' कोठा (Avg: ' + s.newMonthAvg + '/दिन)';
-tdName.appendChild(pill);
-const tdOut = document.createElement('td');
-if (s.outItems.length > 0) {
-s.outItems.forEach(i => {
-const sp = document.createElement('span');
-sp.className = 'badge-out';
-sp.innerText = i;
-tdOut.appendChild(sp);
-});
-} else {
-tdOut.innerText = '-';
-}
-const tdStay = document.createElement('td');
-if (s.stayItems.length > 0) {
-s.stayItems.forEach(i => {
-const sp = document.createElement('span');
-sp.className = 'badge-stay';
-sp.innerText = i;
-tdStay.appendChild(sp);
-});
-} else if (s.canStay) {
-tdStay.innerText = '-';
-} else {
-const sp = document.createElement('span');
-sp.className = 'tag-only-out';
-sp.innerText = 'Out मात्र';
-tdStay.appendChild(sp);
-}
-const tdTot = document.createElement('td');
-const strongTot = document.createElement('strong');
-strongTot.innerText = String(s.totalAssigned);
-tdTot.appendChild(strongTot);
-tr.appendChild(tdName);
-tr.appendChild(tdOut);
-tr.appendChild(tdStay);
-tr.appendChild(tdTot);
-tbody.appendChild(tr);
-const stayTxt = s.canStay ? (s.stayItems.join(', ') || '0') : 'Out मात्र';
-lines.push(s.name + ' (' + s.assignedFloorName + '): Out [' + (s.outItems.join(', ') || '0') + '], Stay [' + stayTxt + '] = आज ' + s.totalAssigned + ' (Avg: ' + s.newMonthAvg + ')');
-});
-document.getElementById('summary-text').innerText = 'जम्मा Out: ' + totalOut + ' | जम्मा Stay: ' + totalStay + ' | आजको जम्मा: ' + (totalOut + totalStay);
-document.getElementById('result-section').style.display = 'block';
-latestShareText = lines.join('\n');
-}
-function saveHistoryAndMonthly(staffList, totalOut, totalStay) {
-if (!isUnlocked || !currentBranch) return;
-const mKey = getCurrentMonthKey(), dKey = getTodayDateKey();
-const daily = {};
-staffList.forEach(s => { daily[s.name] = s.totalAssigned; });
-const rec = { timestamp: Date.now(), dateStr: new Date().toLocaleString(), totalOut, totalStay, summaryText: latestShareText };
-const localRaw = localStorage.getItem('hotel_backup_' + currentBranch);
-const localObj = localRaw ? JSON.parse(localRaw) : {};
-if (!localObj.monthlyDaily) localObj.monthlyDaily = {};
-if (!localObj.monthlyDaily[mKey]) localObj.monthlyDaily[mKey] = {};
-localObj.monthlyDaily[mKey][dKey] = daily;
-if (!localObj.history) localObj.history = {};
-localObj.history['id_' + Date.now()] = rec;
-localStorage.setItem('hotel_backup_' + currentBranch, JSON.stringify(localObj));
-currentMonthlyDailyLogs = localObj.monthlyDaily[mKey];
-renderHistory(localObj.history);
-if (db) {
-db.ref('branches/' + currentBranch + '/monthlyDaily/' + mKey + '/' + dKey).set(daily);
-db.ref('branches/' + currentBranch + '/history').push(rec);
-}
-}
-function cleanOldHistory(branchId, hist) {
-if (!db) return;
-const cutoff = Date.now() - (45 * 24 * 60 * 60 * 1000);
-Object.entries(hist).forEach(([k, item]) => {
-if (item.timestamp && item.timestamp < cutoff) db.ref('branches/' + branchId + '/history/' + k).remove();
-});
-}
-function renderHistory(hist) {
-const box = document.getElementById('history-list');
-const arr = Object.values(hist).sort((a, b) => b.timestamp - a.timestamp);
-if (arr.length === 0) {
-box.innerText = 'कुनै रेकर्ड छैन।';
-return;
-}
-box.innerHTML = '';
-arr.forEach(item => {
-const div = document.createElement('div');
-div.className = 'history-card';
-const hdr = document.createElement('div');
-hdr.className = 'history-header';
-const spDate = document.createElement('span');
-spDate.innerText = item.dateStr;
-const spCount = document.createElement('span');
-spCount.innerText = 'Out: ' + item.totalOut + ' | Stay: ' + item.totalStay;
-hdr.appendChild(spDate);
-hdr.appendChild(spCount);
-const pre = document.createElement('pre');
-pre.style.margin = '0';
-pre.style.fontFamily = 'inherit';
-pre.style.fontSize = '13px';
-pre.style.whiteSpace = 'pre-wrap';
-pre.style.color = '#334155';
-pre.innerText = item.summaryText;
-div.appendChild(hdr);
-div.appendChild(pre);
-box.appendChild(div);
-});
-}
-function toggleHistory() {
-const el = document.getElementById('history-list');
-el.style.display = (el.style.display === 'none') ? 'block' : 'none';
-}
-function shareWhatsApp() {
-if (!latestShareText) return;
-window.open('wa.me' + encodeURIComponent(latestShareText), '_blank');
-}
-function copyResult() {
-if (!latestShareText) return;
-navigator.clipboard.writeText(latestShareText).then(() => alert("नतिजा Copy भयो!"));
-}
+  function getTodayDateKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function fetchCloudData(branchId, callback) {
+    fetch(DB_URL + "/branches/" + branchId + ".json")
+      .then(function(res) { return res.ok ? res.json() : null; })
+      .then(function(data) {
+        if (data) {
+          setStore("hotel_backup_" + branchId, data);
+          document.getElementById("sync-status").innerText = "Cloud Synced ✓";
+          callback(data);
+        }
+      })
+      .catch(function() {
+        document.getElementById("sync-status").innerText = "Local Mode";
+      });
+  }
+
+  function pushCloudData(branchId, pathSuffix, payload) {
+    fetch(DB_URL + "/branches/" + branchId + "/" + pathSuffix + ".json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
