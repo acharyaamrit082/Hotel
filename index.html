@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Room Distribution (Out & Stay)</title>
+<title>Room Distribution (Auto Update)</title>
 <style>
 * { box-sizing: border-box; font-family: -apple-system, sans-serif; }
 body { background: #f2f2f7; padding: 12px; margin: 0; color: #1c1c1e; }
@@ -19,7 +19,6 @@ input, select { padding: 9px; border: 1px solid #ccc; border-radius: 7px; font-s
 button { padding: 9px 12px; border: none; border-radius: 7px; font-weight: 600; font-size: 14px; cursor: pointer; }
 .add { background: #34c759; color: #fff; }
 .del { background: #ff3b30; color: #fff; flex: 0 0 auto; }
-.sec { background: #007aff; color: #fff; }
 .pri { background: #0040dd; color: #fff; width: 100%; padding: 13px; font-size: 16px; }
 table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
 th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
@@ -31,7 +30,7 @@ th { background: #0040dd; color: #fff; }
 <body>
 <div class="box">
 <h2>Automatic Room Distribution</h2>
-<p>Floor अनुसार <b>Out</b> र <b>Stay</b> कोठा संख्या राख्नुहोस्। Staff ले पहिले आफ्नो Floor को कोठा लिन्छ; त्यसपछि बाँकी कोठा सबैमा बराबर बाँडिन्छ।</p>
+<p>Floor अनुसार <b>Out</b> र <b>Stay</b> कोठा संख्या तथा <b>Staff</b> संख्या परिवर्तन गर्नुहोस्। नतिजा आफैँ तुरुन्तै अपडेट हुनेछ।</p>
 
 <div class="card">
 <h3>१. Floor र Room संख्या (Out / Stay)</h3>
@@ -44,14 +43,14 @@ th { background: #0040dd; color: #fff; }
 <div id="floors">
   <div class="row f-row">
     <input type="text" class="fname" value="Floor 1" oninput="syncFloors()" style="flex:1.3;">
-    <input type="number" class="fout" value="6" min="0" placeholder="Out">
-    <input type="number" class="fstay" value="4" min="0" placeholder="Stay">
+    <input type="number" class="fout" value="6" min="0" oninput="calc()">
+    <input type="number" class="fstay" value="4" min="0" oninput="calc()">
     <button class="del" onclick="delFloor(this)">X</button>
   </div>
   <div class="row f-row">
     <input type="text" class="fname" value="Floor 2" oninput="syncFloors()" style="flex:1.3;">
-    <input type="number" class="fout" value="7" min="0" placeholder="Out">
-    <input type="number" class="fstay" value="5" min="0" placeholder="Stay">
+    <input type="number" class="fout" value="7" min="0" oninput="calc()">
+    <input type="number" class="fstay" value="5" min="0" oninput="calc()">
     <button class="del" onclick="delFloor(this)">X</button>
   </div>
 </div>
@@ -60,17 +59,16 @@ th { background: #0040dd; color: #fff; }
 
 <div class="card">
 <h3>२. Total Staff र नाम</h3>
-<div class="row">
-  <input type="number" id="stotal" value="3" min="1">
-  <button class="sec" onclick="makeStaff()">Staff नाम तयार गर्नुहोस्</button>
+<div class="row" style="margin-bottom: 12px;">
+  <label style="font-size:13px; font-weight:600;">जम्मा Staff संख्या:</label>
+  <input type="number" id="stotal" value="3" min="1" max="50" oninput="updateStaffList()" style="max-width:120px;">
 </div>
-<p style="font-size:12px; margin:4px 0 10px;">* Staff संख्या परिवर्तन गरेपछि “Staff नाम तयार गर्नुहोस्” थिच्नुहोस्।</p>
 <div id="staffs"></div>
 </div>
 
 <button class="pri" onclick="calc()">Calculate Room Distribution</button>
 
-<div id="res" class="card" style="display:none; margin-top:15px;">
+<div id="res" class="card" style="margin-top:15px;">
 <h3>नतिजा (Result)</h3>
 <div id="sum" style="font-weight:600; font-size:14px; margin-bottom:8px;"></div>
 <table>
@@ -88,7 +86,9 @@ th { background: #0040dd; color: #fff; }
 </div>
 
 <script>
-window.onload = makeStaff;
+window.onload = function() {
+  updateStaffList();
+};
 
 function addFloor() {
   var d = document.getElementById('floors');
@@ -96,8 +96,8 @@ function addFloor() {
   var r = document.createElement('div');
   r.className = 'row f-row';
   r.innerHTML = '<input type="text" class="fname" value="Floor '+n+'" oninput="syncFloors()" style="flex:1.3;">' +
-                '<input type="number" class="fout" value="5" min="0" placeholder="Out">' +
-                '<input type="number" class="fstay" value="5" min="0" placeholder="Stay">' +
+                '<input type="number" class="fout" value="5" min="0" oninput="calc()">' +
+                '<input type="number" class="fstay" value="5" min="0" oninput="calc()">' +
                 '<button class="del" onclick="delFloor(this)">X</button>';
   d.appendChild(r);
   syncFloors();
@@ -105,7 +105,10 @@ function addFloor() {
 
 function delFloor(b) {
   var d = document.getElementById('floors');
-  if (d.children.length > 1) { b.parentElement.remove(); syncFloors(); }
+  if (d.children.length > 1) {
+    b.parentElement.remove();
+    syncFloors();
+  }
 }
 
 function getFloors() {
@@ -114,25 +117,46 @@ function getFloors() {
     var nm = rows[i].querySelector('.fname').value.trim() || ('Floor '+(i+1));
     var cOut = parseInt(rows[i].querySelector('.fout').value, 10) || 0;
     var cStay = parseInt(rows[i].querySelector('.fstay').value, 10) || 0;
-    out.push({ name: nm, remOut: cOut, remStay: cStay });
+    out.push({ name: nm, remOut: Math.max(0, cOut), remStay: Math.max(0, cStay) });
   }
   return out;
 }
 
-function makeStaff() {
-  var c = parseInt(document.getElementById('stotal').value, 10) || 1;
-  var d = document.getElementById('staffs'), fl = getFloors();
+function updateStaffList() {
+  var c = parseInt(document.getElementById('stotal').value, 10);
+  if (isNaN(c) || c < 1) return;
+  if (c > 50) c = 50;
+
+  var d = document.getElementById('staffs');
+  var existingRows = d.querySelectorAll('.s-row');
+  var savedData = [];
+
+  for (var i = 0; i < existingRows.length; i++) {
+    savedData.push({
+      name: existingRows[i].querySelector('.sname').value,
+      floor: existingRows[i].querySelector('.sfloor').value
+    });
+  }
+
+  var fl = getFloors();
   d.innerHTML = '';
+
   for (var i = 0; i < c; i++) {
     var r = document.createElement('div');
     r.className = 'row s-row';
+    var sName = (savedData[i] && savedData[i].name) ? savedData[i].name : ('Staff ' + (i + 1));
+    var selFloor = (savedData[i]) ? savedData[i].floor : (i < fl.length ? i.toString() : '-1');
+
     var opt = '<option value="-1">कुनै Floor छैन</option>';
     for (var j = 0; j < fl.length; j++) {
-      opt += '<option value="'+j+'" '+(i===j?'selected':'')+'>'+fl[j].name+'</option>';
+      opt += '<option value="'+j+'" '+(selFloor == j.toString() ? 'selected' : '')+'>'+fl[j].name+'</option>';
     }
-    r.innerHTML = '<input type="text" class="sname" value="Staff '+(i+1)+'"><select class="sfloor">'+opt+'</select>';
+
+    r.innerHTML = '<input type="text" class="sname" value="'+sName+'" oninput="calc()">' +
+                  '<select class="sfloor" onchange="calc()">'+opt+'</select>';
     d.appendChild(r);
   }
+  calc();
 }
 
 function syncFloors() {
@@ -140,14 +164,14 @@ function syncFloors() {
   for (var i = 0; i < sels.length; i++) {
     var v = sels[i].value, opt = '<option value="-1">कुनै Floor छैन</option>';
     for (var j = 0; j < fl.length; j++) {
-      opt += '<option value="'+j+'" '+(v==j?'selected':'')+'>'+fl[j].name+'</option>';
+      opt += '<option value="'+j+'" '+(v == j.toString() ? 'selected' : '')+'>'+fl[j].name+'</option>';
     }
     sels[i].innerHTML = opt;
   }
+  calc();
 }
 
 function distributeType(fl, st, remKey, curKey, tgtKey, mapKey) {
-  // १. पहिले आफ्नै Floor को कोठा लिने
   for (var f = 0; f < fl.length; f++) {
     var fs = st.filter(function(x){ return x.fi === f; });
     var act = true;
@@ -163,7 +187,6 @@ function distributeType(fl, st, remKey, curKey, tgtKey, mapKey) {
       }
     }
   }
-  // २. बाँकी कोठा सबै Staff मा बराबर बाँड्ने
   for (var f = 0; f < fl.length; f++) {
     while (fl[f][remKey] > 0) {
       var nd = null;
@@ -200,7 +223,6 @@ function calc() {
     var mapObj = {};
     for (var j = 0; j < fl.length; j++) mapObj[fl[j].name] = { out: 0, stay: 0 };
 
-    // Out र Stay को अतिरिक्त कोठा सन्तुलित तरिकाले बाँड्न reverse क्रम प्रयोग गरिएको
     var addOut = (i < extOut) ? 1 : 0;
     var addStay = ((ns - 1 - i) < extStay) ? 1 : 0;
 
@@ -239,7 +261,6 @@ function calc() {
     var totalDetail = '<b>' + totalPerStaff + '</b> <span style="font-size:11px; color:#555;">(O:' + st[i].curOut + ', S:' + st[i].curStay + ')</span>';
     tb.innerHTML += '<tr><td><b>'+st[i].name+'</b></td><td>'+st[i].fn+'</td><td>'+(b||'०')+'</td><td>'+totalDetail+'</td></tr>';
   }
-  document.getElementById('res').style.display = 'block';
 }
 </script>
 </body>
