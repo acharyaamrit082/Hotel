@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Room Distribution - Full System</title>
+<title>Room Distribution - 6 Branches, Password & History</title>
 <style>
 * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 body { background: #f2f2f7; padding: 10px; margin: 0; color: #1c1c1e; }
@@ -49,7 +49,7 @@ th { background: #0040dd; color: #fff; }
 .s-grid { display: grid; grid-template-columns: 1.2fr 1fr 1.1fr; gap: 5px; margin-bottom: 7px; }
 .hist-item { background: #fff; border: 1px solid #dcdce0; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
 .hist-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 6px; margin-bottom: 6px; flex-wrap: wrap; gap: 5px; }
-.filter-bar { display: flex; gap: 8px; align-items: center; background: #eef4ff; padding: 10px; border-radius: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.hist-line { font-size: 12.5px; margin: 4px 0; line-height: 1.4; }
 @media (max-width: 450px) {
   .s-grid { grid-template-columns: 1fr 1fr; }
   .s-grid .sname { grid-column: span 2; }
@@ -60,8 +60,8 @@ th { background: #0040dd; color: #fff; }
 
 <!-- १. LOGIN / BRANCH SELECTION SCREEN -->
 <div class="box" id="loginScreen">
-  <h2 style="margin-bottom:6px;">🔐 Branch Login</h2>
-  <p>आफ्नो Branch छान्नुहोस् र पासवर्ड राख्नुहोस्। एउटा Branch को डेटा अर्को Branch ले हेर्न मिल्दैन।</p>
+  <h2 style="margin-bottom:6px;">🔐 Branch Login (६ वटा शाखा)</h2>
+  <p>आफ्नो Branch छान्नुहोस् र पासवर्ड राख्नुहोस्। एउटा Branch को डेटा र History अर्को Branch ले हेर्न मिल्दैन।</p>
 
   <div class="card">
     <label style="font-size:13px; font-weight:600; display:block; margin-bottom:5px;">Branch छान्नुहोस्:</label>
@@ -166,22 +166,21 @@ th { background: #0040dd; color: #fff; }
     </div>
     <div class="top-btns">
       <button class="sm-btn csv-btn" onclick="exportCSV()">📥 Excel/CSV</button>
-      <button class="sm-btn del" onclick="clearHistory()">🗑️ Clear All</button>
-      <button class="sm-btn sec" onclick="closeHistory()">⬅️ पछाडि जानुहोस्</button>
+      <button class="sm-btn del" onclick="clearHistory()">🗑️ Clear</button>
+      <button class="sm-btn sec" onclick="closeHistory()">⬅️ पछाडि</button>
     </div>
   </div>
 
-  <!-- महिना फिल्टर (Month Filter) -->
-  <div class="filter-bar">
-    <label style="font-size:13px; font-weight:700; white-space:nowrap;">📅 महिना छान्नुहोस्:</label>
-    <select id="monthFilter" style="flex:1; min-width:140px;" onchange="renderHistory()">
-      <option value="ALL">सबै महिना (All Time)</option>
-    </select>
+  <div class="card" style="padding:10px;">
+    <div class="row" style="margin-bottom:0;">
+      <label style="font-size:13px; font-weight:700; white-space:nowrap;">📅 महिना छान्नुहोस्:</label>
+      <select id="monthFilter" onchange="renderHistory()" style="flex:1;"></select>
+    </div>
   </div>
 
   <!-- कुल सारांश (Staff Total Summary) -->
   <div class="card">
-    <h3 id="summaryTitle">📊 कसले कति काम गर्‍यो? (Total Summary)</h3>
+    <h3>📊 स्टाफको कुल काम सारांश (Staff Summary)</h3>
     <div class="table-wrap">
       <table>
         <thead>
@@ -202,23 +201,26 @@ th { background: #0040dd; color: #fff; }
 
   <!-- दैनिक रेकर्ड लिस्ट -->
   <div class="card">
-    <h3>📅 मिति अनुसारको दैनिक विवरण (Daily Records)</h3>
+    <h3>📅 दैनिक विवरण (Daily Records)</h3>
     <div id="histList"></div>
   </div>
 </div>
 
 <script>
+// ६ वटा Branch को नाम यहाँ सच्याउन सक्नुहुन्छ
 var BRANCHES = [
   { id: "b1", name: "Branch 1" },
   { id: "b2", name: "Branch 2" },
   { id: "b3", name: "Branch 3" },
   { id: "b4", name: "Branch 4" },
   { id: "b5", name: "Branch 5" },
-{ id: "b6", name: "Branch 6" }
+  { id: "b6", name: "Branch 6" }
 ];
+
 var currentBranch = null;
 var latestReport = "";
 var latestCalcData = null;
+
 window.onload = function() {
 var sel = document.getElementById('branchSelect');
 for (var i = 0; i < BRANCHES.length; i++) {
@@ -472,4 +474,425 @@ var yyyy = d.getFullYear();
 var mm = String(d.getMonth() + 1).padStart(2, '0');
 var dd = String(d.getDate()).padStart(2, '0');
 return yyyy + "-" + mm + "-" + dd;
+}
+function getCurrentTime() {
+var d = new Date();
+return String(d.getHours()).padStart(2, '0') + ":" + String(d.getMinutes()).padStart(2, '0');
+}
+function distributeOutAverage(fl, st, wOut) {
+var totalOut = 0;
+for (var i = 0; i < fl.length; i++) totalOut += fl[i].out;
+var eligible = st.filter(function(s) { return s.role === 'all' || s.role === 'out_only'; });
+if (!eligible.length || totalOut === 0) return;
+var base = Math.floor(totalOut / eligible.length);
+var ext = totalOut % eligible.length;
+for (var i = 0; i < eligible.length; i++) {
+eligible[i].tgtOut = base + (i < ext ? 1 : 0);
+}
+for (var f = 0; f < fl.length; f++) {
+var fs = eligible.filter(function(x) { return x.fi === f; });
+var act = true;
+while (fl[f].remOut > 0 && fs.length && act) {
+act = false;
+for (var k = 0; k < fs.length; k++) {
+if (fl[f].remOut > 0 && fs[k].out < fs[k].tgtOut) {
+fs[k].out++;
+fs[k].pts += wOut;
+if (!fs[k].map[fl[f].name]) fs[k].map[fl[f].name] = { out: 0, stay: 0, eco: 0 };
+fs[k].map[fl[f].name].out++;
+fl[f].remOut--;
+act = true;
+}
+}
+}
+}
+for (var f = 0; f < fl.length; f++) {
+while (fl[f].remOut > 0) {
+var nd = null;
+for (var s = 0; s < eligible.length; s++) {
+if (eligible[s].out < eligible[s].tgtOut) { nd = eligible[s]; break; }
+}
+if (!nd) break;
+var g = Math.min(fl[f].remOut, nd.tgtOut - nd.out);
+nd.out += g;
+nd.pts += g * wOut;
+if (!nd.map[fl[f].name]) nd.map[fl[f].name] = { out: 0, stay: 0, eco: 0 };
+nd.map[fl[f].name].out += g;
+fl[f].remOut -= g;
+}
+}
+}
+function distributeByPoints(fl, st, typeKey, remKey, weight) {
+var eligible = st.filter(function(s) { return s.role === 'all' || s.role === 'no_out'; });
+if (!eligible.length) return;
+for (var f = 0; f < fl.length; f++) {
+while (fl[f][remKey] > 0) {
+eligible.sort(function(a, b) {
+if (Math.abs(a.pts - b.pts) > 0.001) return a.pts - b.pts;
+var aOwn = (a.fi === f) ? 0 : 1;
+var bOwn = (b.fi === f) ? 0 : 1;
+return aOwn - bOwn;
+});
+var chosen = eligible[0];
+chosen[typeKey]++;
+chosen.pts += weight;
+if (!chosen.map[fl[f].name]) chosen.map[fl[f].name] = { out: 0, stay: 0, eco: 0 };
+chosen.map[fl[f].name][typeKey]++;
+fl[f][remKey]--;
+}
+}
+}
+function calc() {
+saveData();
+var fl = getFloors(), sr = document.querySelectorAll('.s-row');
+if (!fl.length || !sr.length) return;
+var wOut = Math.max(0.1, parseFloat(document.getElementById('wOut').value) || 1.5);
+var wStay = Math.max(0.1, parseFloat(document.getElementById('wStay').value) || 1.0);
+var wEco = Math.max(0.1, parseFloat(document.getElementById('wEco').value) || 0.5);
+var totOut = 0, totStay = 0, totEco = 0;
+for (var i = 0; i < fl.length; i++) {
+totOut += fl[i].out;
+totStay += fl[i].stay;
+totEco += fl[i].eco;
+}
+var grandTot = totOut + totStay + totEco;
+var st = [];
+for (var i = 0; i < sr.length; i++) {
+var nm = sr[i].querySelector('.sname').value.trim() || ('Staff ' + (i + 1));
+var fi = parseInt(sr[i].querySelector('.sfloor').value, 10);
+var role = sr[i].querySelector('.srole').value;
+st.push({
+name: nm,
+fi: fi,
+fn: (fi >= 0 && fl[fi]) ? fl[fi].name : 'छैन',
+role: role,
+out: 0, stay: 0, eco: 0,
+tgtOut: 0,
+pts: 0,
+map: {}
+});
+}
+distributeOutAverage(fl, st, wOut);
+distributeByPoints(fl, st, 'stay', 'remStay', wStay);
+distributeByPoints(fl, st, 'eco', 'remEco', wEco);
+var today = getTodayDate();
+var bName = currentBranch ? currentBranch.name : "";
+var tb = document.getElementById('tbody');
+tb.innerHTML = '';
+document.getElementById('sum').innerHTML =
+'🏢 ' + esc(bName) + ' | 📅 मिति: ' + today + '
+' +
+'जम्मा कोठा: ' + grandTot + ' (Out: ' + totOut + ', Stay: ' + totStay + ', Eco: ' + totEco + ') | ' +
+'पोइन्ट नियम: Out=' + wOut + ', Stay=' + wStay + ', Eco=' + wEco;
+latestReport = "📋 Room Distribution (" + bName + ")\n" +
+"📅 मिति: " + today + "\n" +
+"🏢 जम्मा: " + grandTot + " (Out:" + totOut + ", Stay:" + totStay + ", Eco:" + totEco + ")\n" +
+"⚖️ Points: Out=" + wOut + ", Stay=" + wStay + ", Eco=" + wEco + "\n" +
+"------------------------\n";
+var roleLabels = { all: "सबै", out_only: "Out मात्र", no_out: "Stay/Eco मात्र" };
+var histStaffRecords = [];
+for (var i = 0; i < st.length; i++) {
+var totalS = st[i].out + st[i].stay + st[i].eco;
+var ptsRounded = Math.round(st[i].pts * 10) / 10;
+var typeBadges =
+'Out: ' + st[i].out + '' +
+'Stay: ' + st[i].stay + '' +
+'Eco: ' + st[i].eco + '';
+var flBadges = '';
+var textFloors = [];
+for (var fName in st[i].map) {
+var m = st[i].map[fName];
+var sub = [];
+if (m.out > 0) sub.push("O:" + m.out);
+if (m.stay > 0) sub.push("S:" + m.stay);
+if (m.eco > 0) sub.push("E:" + m.eco);
+if (sub.length > 0) {
+flBadges += '' + esc(fName) + ' (' + sub.join(', ') + ')';
+textFloors.push(fName + " [" + sub.join(", ") + "]");
+}
+}
+tb.innerHTML +=
+'' +
+'' + esc(st[i].name) + '
+(' + roleLabels[st[i].role] + ')' +
+'' + esc(st[i].fn) + '' +
+'' + typeBadges + '' +
+'' + (flBadges || '०') + '' +
+'' + totalS + ' कोठा
+' + ptsRounded + ' pts' +
+'';
+latestReport += "• " + st[i].name + " [" + roleLabels[st[i].role] + "] → " + totalS + " कोठा (" + ptsRounded + " pts)\n" +
+"  ↳ Out: " + st[i].out + " | Stay: " + st[i].stay + " | Eco: " + st[i].eco + "\n" +
+"  ↳ " + (textFloors.length ? textFloors.join(", ") : "कोठा छैन") + "\n";
+histStaffRecords.push({
+name: st[i].name,
+role: roleLabels[st[i].role],
+out: st[i].out,
+stay: st[i].stay,
+eco: st[i].eco,
+total: totalS,
+pts: ptsRounded,
+floors: textFloors.join(", ")
+});
+}
+latestCalcData = {
+id: Date.now(),
+date: today,
+time: getCurrentTime(),
+totOut: totOut,
+totStay: totStay,
+totEco: totEco,
+grandTot: grandTot,
+reportText: latestReport,
+staffs: histStaffRecords
+};
+var saveBtn = document.getElementById('saveHistBtn');
+saveBtn.innerText = "💾 आजको रेकर्ड History मा Save गर्नुहोस्";
+saveBtn.style.background = "#34c759";
+saveBtn.disabled = false;
+var unOut = 0, unStay = 0, unEco = 0;
+for (var f = 0; f < fl.length; f++) {
+unOut += fl[f].remOut;
+unStay += fl[f].remStay;
+unEco += fl[f].remEco;
+}
+if (unOut + unStay + unEco > 0) {
+alert("⚠️ ध्यान दिनुहोस्: काम गर्ने Staff नभएको कारण बाँड्न बाँकी कोठाहरू -> Out: " + unOut + ", Stay: " + unStay + ", Eco: " + unEco);
+}
+document.getElementById('res').style.display = 'block';
+}
+// HISTORY FUNCTIONS
+function getHistoryList() {
+if (!currentBranch) return [];
+try {
+var raw = localStorage.getItem(getHistKey(currentBranch.id));
+return raw ? JSON.parse(raw) : [];
+} catch (e) { return []; }
+}
+function saveToHistory() {
+if (!currentBranch || !latestCalcData) return;
+var list = getHistoryList();
+var existingIdx = list.findIndex(function(x) { return x.date === latestCalcData.date; });
+if (existingIdx >= 0) {
+if (!confirm(latestCalcData.date + " को रेकर्ड पहिले नै सेभ छ। के त्यसलाई नयाँ रेकर्डले प्रतिस्थापन (Replace) गर्ने हो?")) return;
+list[existingIdx] = latestCalcData;
+} else {
+list.unshift(latestCalcData);
+}
+try {
+localStorage.setItem(getHistKey(currentBranch.id), JSON.stringify(list));
+var btn = document.getElementById('saveHistBtn');
+btn.innerText = "✅ History मा सेभ भयो!";
+btn.style.background = "#167a3e";
+btn.disabled = true;
+} catch (e) {
+alert("⚠️ Storage भरिएको कारण सेभ हुन सकेन।");
+}
+}
+function openHistory() {
+if (!currentBranch) return;
+document.getElementById('appScreen').style.display = 'none';
+document.getElementById('historyScreen').style.display = 'block';
+document.getElementById('histBranchBadge').innerText = "🏢 " + currentBranch.name;
+populateMonthFilter();
+renderHistory();
+}
+function closeHistory() {
+document.getElementById('historyScreen').style.display = 'none';
+document.getElementById('appScreen').style.display = 'block';
+}
+function populateMonthFilter() {
+var list = getHistoryList();
+var sel = document.getElementById('monthFilter');
+var months = {};
+for (var i = 0; i < list.length; i++) {
+if (list[i].date && list[i].date.length >= 7) {
+months[list[i].date.substring(0, 7)] = true;
+}
+}
+var sortedMonths = Object.keys(months).sort().reverse();
+sel.innerHTML = 'सबै महिना (All History)';
+for (var i = 0; i < sortedMonths.length; i++) {
+sel.innerHTML += '' + sortedMonths[i] + '';
+}
+}
+function getFilteredHistory() {
+var list = getHistoryList();
+var selMonth = document.getElementById('monthFilter').value;
+if (!selMonth || selMonth === "ALL") return list;
+return list.filter(function(r) { return r.date && r.date.indexOf(selMonth) === 0; });
+}
+function renderHistory() {
+var list = getFilteredHistory();
+var sumBody = document.getElementById('histSummaryBody');
+var listDiv = document.getElementById('histList');
+sumBody.innerHTML = '';
+listDiv.innerHTML = '';
+if (!list.length) {
+sumBody.innerHTML = 'कुनै History भेटिएन।';
+listDiv.innerHTML = 'Result निकालेपछि "History मा Save गर्नुहोस्" थिच्नुहोला।';
+return;
+}
+var staffMap = {};
+for (var i = 0; i < list.length; i++) {
+var rec = list[i];
+for (var j = 0; j < rec.staffs.length; j++) {
+var s = rec.staffs[j];
+var key = s.name.trim();
+if (!staffMap[key]) {
+staffMap[key] = { name: key, days: 0, out: 0, stay: 0, eco: 0, total: 0, pts: 0 };
+}
+if (s.total > 0) staffMap[key].days += 1;
+staffMap[key].out += s.out;
+staffMap[key].stay += s.stay;
+staffMap[key].eco += s.eco;
+staffMap[key].total += s.total;
+staffMap[key].pts += s.pts;
+}
+}
+var staffArr = Object.values(staffMap);
+staffArr.sort(function(a, b) { return b.pts - a.pts; });
+for (var i = 0; i < staffArr.length; i++) {
+var st = staffArr[i];
+var pRound = Math.round(st.pts * 10) / 10;
+sumBody.innerHTML +=
+'' +
+'' + esc(st.name) + '' +
+'' + st.days + ' दिन' +
+'' + st.out + '' +
+'' + st.stay + '' +
+'' + st.eco + '' +
+'' + st.total + '' +
+'' + pRound + ' pts' +
+'';
+}
+for (var i = 0; i < list.length; i++) {
+var r = list[i];
+var rowsHtml = '';
+for (var j = 0; j < r.staffs.length; j++) {
+var st = r.staffs[j];
+rowsHtml +=
+'' +
+'• ' + esc(st.name) + ' (' + esc(st.role) + '): ' +
+'O:' + st.out + '' +
+'S:' + st.stay + '' +
+'E:' + st.eco + ' → ' +
+'' + st.total + ' कोठा (' + st.pts + ' pts)' +
+'';
+}
+listDiv.innerHTML +=
+'' +
+'' +
+'📅 ' + esc(r.date) + ' (' + esc(r.time || '') + ')' +
+'' +
+'📋 Copy' +
+'X' +
+'' +
+'' +
+'जम्मा कोठा: ' + r.grandTot + ' (Out: ' + r.totOut + ', Stay: ' + r.totStay + ', Eco: ' + r.totEco + ')' +
+rowsHtml +
+'';
+}
+}
+function copyHistItem(recId) {
+var list = getHistoryList();
+var item = list.find(function(x) { return x.id === recId; });
+if (!item) return;
+var txt = item.reportText;
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(txt).then(function() { alert("✅ " + item.date + " को रिपोर्ट Copy भयो!"); });
+} else {
+var ta = document.createElement("textarea");
+ta.value = txt;
+document.body.appendChild(ta);
+ta.select();
+document.execCommand("copy");
+document.body.removeChild(ta);
+alert("✅ " + item.date + " को रिपोर्ट Copy भयो!");
+}
+}
+function deleteHistItem(recId) {
+if (!confirm("यो दिनको History रेकर्ड मेटाउने हो?")) return;
+var list = getHistoryList();
+list = list.filter(function(x) { return x.id !== recId; });
+localStorage.setItem(getHistKey(currentBranch.id), JSON.stringify(list));
+populateMonthFilter();
+renderHistory();
+}
+function clearHistory() {
+if (!confirm(currentBranch.name + " को सबै History रेकर्ड स्थायी रूपमा मेटाउने हो?")) return;
+localStorage.removeItem(getHistKey(currentBranch.id));
+populateMonthFilter();
+renderHistory();
+}
+function exportCSV() {
+var list = getFilteredHistory();
+if (!list.length) {
+alert("⚠️ डाउनलोड गर्नको लागि कुनै History रेकर्ड छैन।");
+return;
+}
+var bName = currentBranch ? currentBranch.name : "Branch";
+var selMonth = document.getElementById('monthFilter').value;
+var csv = "\uFEFFBranch,Date,Staff Name,Role,Out,Stay,Eco,Total Rooms,Points,Floor Details\n";
+for (var i = 0; i < list.length; i++) {
+var r = list[i];
+for (var j = 0; j < r.staffs.length; j++) {
+var s = r.staffs[j];
+var row = [
+'"' + bName.replace(/"/g, '""') + '"',
+r.date,
+'"' + s.name.replace(/"/g, '""') + '"',
+'"' + s.role.replace(/"/g, '""') + '"',
+s.out,
+s.stay,
+s.eco,
+s.total,
+s.pts,
+'"' + (s.floors || '').replace(/"/g, '""') + '"'
+];
+csv += row.join(",") + "\n";
+}
+}
+var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url;
+a.download = bName.replace(/\s+/g, '_') + "History" + selMonth + ".csv";
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+}
+function copyResult() {
+if (!latestReport) return;
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(latestReport).then(showCopied);
+} else {
+var ta = document.createElement("textarea");
+ta.value = latestReport;
+document.body.appendChild(ta);
+ta.select();
+document.execCommand("copy");
+document.body.removeChild(ta);
+showCopied();
+}
+}
+function showCopied() {
+var btn = document.getElementById('copyBtn');
+var orig = btn.innerText;
+btn.innerText = '✅ Copied!';
+setTimeout(function() { btn.innerText = orig; }, 2000);
+}
+function shareResult() {
+if (!latestReport) return;
+var bName = currentBranch ? currentBranch.name : "";
+if (navigator.share) {
+navigator.share({
+title: 'Room Distribution - ' + bName + ' (' + getTodayDate() + ')',
+text: latestReport
+}).catch(function(err) {});
+} else {
+copyResult();
+alert("तपाईंको ब्राउजरमा Direct Share सपोर्ट छैन, त्यसैले नतिजा Copy गरिएको छ। अब जहाँ पनि Paste गर्न सक्नुहुन्छ।");
+}
 }
