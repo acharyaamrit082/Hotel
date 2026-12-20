@@ -3,170 +3,478 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Room Splitter</title>
+<title>Room Distribution (Out & Stay) - Live Sync</title>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 <style>
-  body { font-family: sans-serif; background: #eef2f6; padding: 15px; }
-  .box { max-width: 750px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; }
-  .grid { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
-  button { padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-  .b-btn { background: #cbd5e1; flex: 1; }
-  .b-btn.active { background: #2563eb; color: #fff; }
-  .card { border: 1px solid #cbd5e1; padding: 14px; border-radius: 8px; margin-bottom: 14px; background: #f8fafc; }
-  .flex-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
-  input, select { padding: 8px; border: 1px solid #94a3b8; border-radius: 5px; flex: 1; min-width: 80px; }
-  .btn-ok { background: #16a34a; color: #fff; }
-  .btn-del { background: #dc2626; color: #fff; }
-  .btn-run { background: #1e3a8a; color: #fff; width: 100%; padding: 12px; font-size: 16px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-  th, td { border: 1px solid #94a3b8; padding: 8px; text-align: left; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #1e293b; margin: 0; padding: 15px; }
+  .container { max-width: 820px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+  h1 { color: #1e3a8a; margin: 0 0 6px 0; font-size: 22px; }
+  p.subtitle { color: #475569; font-size: 14px; margin: 0 0 18px 0; line-height: 1.5; }
+  .section { margin-bottom: 18px; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+  .section h2 { margin: 0 0 12px 0; font-size: 16px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .branch-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .branch-btn { flex: 1; min-width: 130px; padding: 12px 10px; background: #e2e8f0; color: #1e293b; border: 2px solid transparent; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .branch-btn.active { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+  input[type="text"], input[type="number"], input[type="password"], select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; flex: 1; min-width: 85px; background: #fff; }
+  .checkbox-label { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #cbd5e1; padding: 9px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  button { padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .btn-add { background: #10b981; color: #fff; }
+  .btn-remove { background: #ef4444; color: #fff; }
+  .btn-secondary { background: #2563eb; color: #fff; }
+  .btn-primary { background: #1e3a8a; color: #fff; width: 100%; padding: 14px; font-size: 16px; }
+  .btn-whatsapp { background: #16a34a; color: #fff; }
+  .btn-copy { background: #475569; color: #fff; }
+  .status-badge { font-size: 12px; padding: 4px 10px; border-radius: 12px; background: #dcfce7; color: #166534; }
+  .table-wrapper { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; background: #fff; }
+  th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; font-size: 14px; }
   th { background: #1e3a8a; color: #fff; }
+  .badge-out { background: #fee2e2; color: #991b1b; padding: 3px 6px; border-radius: 4px; font-size: 12px; display: inline-block; margin: 2px; font-weight: 600; }
+  .badge-stay { background: #dbeafe; color: #1e40af; padding: 3px 6px; border-radius: 4px; font-size: 12px; display: inline-block; margin: 2px; font-weight: 600; }
+  .monthly-pill { background: #f3e8ff; color: #6b21a8; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; display: inline-block; margin-top: 4px; }
+  .history-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+  .history-header { display: flex; justify-content: space-between; font-weight: 600; color: #1e3a8a; margin-bottom: 6px; font-size: 14px; }
+  .locked-box { text-align: center; padding: 30px 15px; }
+  .note { font-size: 13px; color: #64748b; margin: 8px 0 0 0; }
 </style>
 </head>
 <body>
-<div class="box">
-  <h2>Automatic Room Distribution</h2>
-  <div class="grid">
-    <button type="button" class="b-btn" onclick="openPin(this, 'b1', 'Branch 1')">Branch 1</button>
-    <button type="button" class="b-btn" onclick="openPin(this, 'b2', 'Branch 2')">Branch 2</button>
-    <button type="button" class="b-btn" onclick="openPin(this, 'b3', 'Branch 3')">Branch 3</button>
+<div class="container">
+  <h1>Automatic Room Distribution (Out & Stay)</h1>
+  <p class="subtitle">प्रत्येक Floor को <b>Out</b> र <b>Stay</b> संख्या राख्नुहोस्। Staff ले पहिले आफ्नो Floor को लिन्छ; बाँकी कोठा महिनाभरि सबैलाई बराबर हुने गरी बाँडिन्छ।</p>
+
+  <div class="section">
+    <h2>
+      <span>ठाउँ / शाखा छान्नुहोस्</span>
+      <span id="sync-status" class="status-badge">Ready</span>
+    </h2>
+    <div class="branch-grid">
+      <button type="button" class="branch-btn" onclick="selectBranch(this, 'branch1', 'ठाउँ १ (Branch 1)')">🔒 ठाउँ १ (Branch 1)</button>
+      <button type="button" class="branch-btn" onclick="selectBranch(this, 'branch2', 'ठाउँ २ (Branch 2)')">🔒 ठाउँ २ (Branch 2)</button>
+      <button type="button" class="branch-btn" onclick="selectBranch(this, 'branch3', 'ठाउँ ३ (Branch 3)')">🔒 ठाउँ ३ (Branch 3)</button>
+      <button type="button" class="branch-btn" onclick="selectBranch(this, 'branch4', 'ठाउँ ४ (Branch 4)')">🔒 ठाउँ ४ (Branch 4)</button>
+      <button type="button" class="branch-btn" onclick="selectBranch(this, 'branch5', 'ठाउँ ५ (Branch 5)')">🔒 ठाउँ ५ (Branch 5)</button>
+    </div>
   </div>
 
-  <div id="pinBox" class="card" style="display:none; text-align:center;">
-    <h3 id="bTitle"></h3>
-    <div class="flex-row" style="max-width:300px; margin:auto;">
-      <input type="password" id="pinIn" placeholder="PIN (1111 / 2222 / 3333)">
-      <button type="button" class="btn-ok" onclick="checkPin()">Open</button>
+  <div id="password-screen" class="section locked-box" style="display: none;">
+    <h3 id="selected-branch-title" style="margin-top:0; color:#1e3a8a;"></h3>
+    <p style="font-size:14px; color:#475569;">पासवर्ड हाल्नुहोस् (1111, 2222, 3333, 4444, 5555):</p>
+    <div class="row" style="max-width: 350px; margin: 0 auto;">
+      <input type="password" id="branch-password-input" placeholder="पासवर्ड..." onkeyup="if(event.key==='Enter') verifyPassword()">
+      <button type="button" class="btn-secondary" onclick="verifyPassword()">भित्र जानुहोस्</button>
     </div>
-    <p id="pinMsg" style="color:red; font-size:13px;"></p>
+    <p id="password-error" style="color:#ef4444; font-size:13px; margin-top:8px;"></p>
   </div>
 
-  <div id="appBox" style="display:none;">
-    <div class="card">
-      <h4>१. Floor, Out र Stay</h4>
-      <div id="floors"></div>
-      <button type="button" class="btn-ok" onclick="addFlr()">+ Floor</button>
+  <div id="main-workspace" style="display: none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <strong id="active-branch-label" style="color:#1e3a8a; font-size:16px;"></strong>
+      <button type="button" class="btn-remove" style="padding:6px 10px; font-size:12px;" onclick="lockBranch()">Lock (बाहिर निस्कनुहोस्)</button>
     </div>
 
-    <div class="card">
-      <h4>२. Staff विवरण</h4>
-      <div class="flex-row">
-        <input type="number" id="stCount" value="3" min="1">
-        <button type="button" class="btn-ok" onclick="makeStaff()">Staff बनाउनुहोस्</button>
+    <div class="section">
+      <h2>१. Floor, Out र Stay संख्या</h2>
+      <div id="floor-list"></div>
+      <button type="button" class="btn-add" onclick="addFloor()">+ Add Floor</button>
+    </div>
+
+    <div class="section">
+      <h2>२. Total Staff र नाम</h2>
+      <div class="row">
+        <label style="font-weight: 600;">Total Staff:</label>
+        <input type="number" id="total-staff" value="3" min="1" style="max-width: 80px;" onchange="syncData()">
+        <button type="button" class="btn-secondary" onclick="generateStaffInputs(true)">Staff नाम तयार गर्नुहोस्</button>
       </div>
-      <div id="staffs"></div>
+      <p class="note">* जसले Stay कोठा सफा गर्न जान्दैनन्, उनीहरूको <b>“Stay गर्ने”</b> टिक हटाउनुहोस्।</p>
+      <div id="staff-list" style="margin-top: 12px;"></div>
     </div>
 
-    <button type="button" class="btn-run" onclick="runSplit()">Calculate & Save</button>
+    <button type="button" class="btn-primary" onclick="calculateAndSaveHistory()">Calculate & Save (हिसाब निकाल्नुहोस् र सेभ गर्नुहोस्)</button>
 
-    <div id="resBox" class="card" style="display:none; margin-top:15px;">
-      <table>
-        <thead><tr><th>Staff</th><th>Out</th><th>Stay</th><th>Total</th></tr></thead>
-        <tbody id="resTbl"></tbody>
-      </table>
-      <button type="button" class="btn-ok" style="margin-top:10px;" onclick="copyTxt()">Copy Result</button>
+    <div id="result-section" class="section" style="display: none; margin-top: 20px;">
+      <h2>नतिजा (Result)</h2>
+      <p id="summary-text" style="font-weight: 600; color: #0f172a; margin-bottom: 10px;"></p>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Staff (Floor)</th>
+              <th>Out विवरण</th>
+              <th>Stay विवरण</th>
+              <th>आजको जम्मा</th>
+            </tr>
+          </thead>
+          <tbody id="result-body"></tbody>
+        </table>
+      </div>
+      <div class="row" style="margin-top: 15px;">
+        <button type="button" class="btn-whatsapp" onclick="shareWhatsApp()">WhatsApp मा पठाउनुहोस्</button>
+        <button type="button" class="btn-copy" onclick="copyResult()">नतिजा Copy गर्नुहोस्</button>
+      </div>
+    </div>
+
+    <div class="section" style="margin-top: 20px;">
+      <h2>
+        <span>विगत ४५ दिनको इतिहास (History)</span>
+        <button type="button" class="btn-secondary" style="font-size:12px; padding:5px 10px;" onclick="toggleHistory()">देखाउनुहोस् / लुकाउनुहोस्</button>
+      </h2>
+      <div id="history-list" style="display: none; margin-top: 12px;"></div>
     </div>
   </div>
 </div>
 
 <script>
-const PINS = { b1: "1111", b2: "2222", b3: "3333" };
-let curB = "", curName = "", shareStr = "";
-
-function openPin(btn, id, name) {
-  curB = id; curName = name;
-  document.querySelectorAll('.b-btn').forEach(x => x.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('appBox').style.display = 'none';
-  document.getElementById('pinBox').style.display = 'block';
-  document.getElementById('bTitle').innerText = name;
-  document.getElementById('pinIn').value = '';
-  document.getElementById('pinMsg').innerText = '';
-}
-
-function checkPin() {
-  if (document.getElementById('pinIn').value === PINS[curB]) {
-    document.getElementById('pinBox').style.display = 'none';
-    document.getElementById('appBox').style.display = 'block';
-    loadSaved();
-  } else {
-    document.getElementById('pinMsg').innerText = "पासवर्ड मिलेन!";
+  let db = null;
+  try {
+    const firebaseConfig = {
+      apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
+      authDomain: "https://firebaseapp.com",
+      databaseURL: "https://firebaseio.com",
+      projectId: "hotel-room-fb040",
+      storageBucket: "hotel-room-fb040.firebasestorage.app",
+      messagingSenderId: "957872299706",
+      appId: "1:957872299706:web:eabab1ee471708cd01ac83"
+    };
+    if (typeof firebase !== 'undefined') {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      document.getElementById('sync-status').innerText = "Live Sync Connected";
+    }
+  } catch (e) {
+    document.getElementById('sync-status').innerText = "Offline Mode";
   }
+
+  const BRANCH_PASSWORDS = { branch1: "1111", branch2: "2222", branch3: "3333", branch4: "4444", branch5: "5555" };
+  let currentBranch = null, currentBranchName = "", isUnlocked = false, isRemoteUpdate = false, latestShareText = "", currentMonthlyDailyLogs = {};
+
+  function getCurrentMonthKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+  function getTodayDateKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function selectBranch(btn, id, name) {
+    currentBranch = id; currentBranchName = name; isUnlocked = false;
+    document.querySelectorAll('.branch-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('main-workspace').style.display = 'none';
+    document.getElementById('password-screen').style.display = 'block';
+    document.getElementById('selected-branch-title').innerText = name;
+    document.getElementById('branch-password-input').value = '';
+document.getElementById('password-error').innerText = '';
 }
-
-function loadSaved() {
-  const raw = localStorage.getItem("hotel_" + curB);
-  const fDiv = document.getElementById('floors');
-  fDiv.innerHTML = '';
-  const data = raw ? JSON.parse(raw) : { floors: [{n:"2F",o:5,s:5},{n:"3F",o:6,s:6}], staffs: [{n:"Staff 1",f:0,st:true},{n:"Staff 2",f:1,st:true}] };
-  data.floors.forEach(x => addFlr(x.n, x.o, x.s));
-  renderStaffs(data.staffs);
+function verifyPassword() {
+if (document.getElementById('branch-password-input').value === BRANCH_PASSWORDS[currentBranch]) {
+isUnlocked = true;
+document.getElementById('password-screen').style.display = 'none';
+document.getElementById('main-workspace').style.display = 'block';
+document.getElementById('active-branch-label').innerText = "सक्रिय शाखा: " + currentBranchName;
+loadBranchData(currentBranch);
+} else {
+document.getElementById('password-error').innerText = "पासवर्ड मिलेन! फेरि प्रयास गर्नुहोस्।";
 }
-
-function addFlr(n="Floor", o=0, s=0) {
-  const div = document.createElement('div');
-  div.className = 'flex-row f-item';
-  div.innerHTML = '<input type="text" class="fn" value="'+n+'"><input type="number" class="fo" value="'+o+'"><input type="number" class="fs" value="'+s+'"><button type="button" class="btn-del" onclick="this.parentElement.remove()">X</button>';
-  document.getElementById('floors').appendChild(div);
 }
-
-function makeStaff() {
-  const c = parseInt(document.getElementById('stCount').value) || 1;
-  const arr = [];
-  for (let i=0; i<c; i++) arr.push({ n: "Staff " + (i+1), f: i, st: true });
-  renderStaffs(arr);
+function lockBranch() {
+isUnlocked = false;
+if (currentBranch && db) { try { db.ref('branches/' + currentBranch).off(); } catch(e) {} }
+document.getElementById('main-workspace').style.display = 'none';
+document.getElementById('password-screen').style.display = 'block';
 }
-
-function renderStaffs(arr) {
-  const fNames = Array.from(document.querySelectorAll('.fn')).map(x => x.value);
-  const sDiv = document.getElementById('staffs');
-  sDiv.innerHTML = '';
-  arr.forEach(s => {
-    let opt = '<option value="-1">General</option>';
-    fNames.forEach((fn, idx) => opt += '<option value="'+idx+'" '+(s.f==idx?'selected':'')+'>'+fn+'</option>');
-    const div = document.createElement('div');
-    div.className = 'flex-row s-item';
-    div.innerHTML = '<input type="text" class="sn" value="'+s.n+'"><select class="sf">'+opt+'</select><label><input type="checkbox" class="sc" '+(s.st?'checked':'')+'> Stay</label>';
-    sDiv.appendChild(div);
-  });
+function applyStateToUI(data) {
+isRemoteUpdate = true;
+const monthKey = getCurrentMonthKey();
+currentMonthlyDailyLogs = (data && data.monthlyDaily && data.monthlyDaily[monthKey]) ? data.monthlyDaily[monthKey] : {};
+if (data && data.liveState) {
+renderFloors(data.liveState.floors || new Array());
+document.getElementById('total-staff').value = data.liveState.totalStaff || 3;
+renderStaff(data.liveState.staff || new Array(), data.liveState.floors || new Array());
+} else {
+const defFloors = [{ name: "2F", out: 5, stay: 5 }, { name: "3F", out: 6, stay: 6 }, { name: "4F", out: 4, stay: 4 }];
+renderFloors(defFloors);
+generateStaffInputs(false);
 }
-
-function runSplit() {
-  const flrs = Array.from(document.querySelectorAll('.f-item')).map((r, i) => ({
-    id: i, n: r.querySelector('.fn').value, o: +r.querySelector('.fo').value||0, s: +r.querySelector('.fs').value||0
-  }));
-  const stfs = Array.from(document.querySelectorAll('.s-item')).map(r => ({
-    n: r.querySelector('.sn').value, f: +r.querySelector('.sf').value, st: r.querySelector('.sc').checked, outL: [], stayL: [], tot: 0
-  }));
-  localStorage.setItem("hotel_" + curB, JSON.stringify({ floors: flrs.map(x=>({n:x.n,o:x.o,s:x.s})), staffs: stfs.map(x=>({n:x.n,f:x.f,st:x.st})) }));
-
-  const stCap = stfs.filter(x => x.st);
-  flrs.forEach(f => {
-    while (f.s > 0 && stCap.length > 0) {
-      stCap.sort((a,b) => (a.f===f.id?-1:0) - (b.f===f.id?-1:0) || a.tot - b.tot);
-      stCap[0].stayL.push(f.n); stCap[0].tot++; f.s--;
-    }
-    while (f.o > 0 && stfs.length > 0) {
-      stfs.sort((a,b) => (a.f===f.id?-1:0) - (b.f===f.id?-1:0) || a.tot - b.tot);
-      stfs[0].outL.push(f.n); stfs[0].tot++; f.o--;
-    }
-  });
-
-  const tb = document.getElementById('resTbl');
-  tb.innerHTML = '';
-  let lines = [curName + " Result:"];
-  stfs.forEach(s => {
-    const oTxt = s.outL.join(', ') || '-';
-    const sTxt = s.stayL.join(', ') || '-';
-    tb.innerHTML += '<tr><td>'+s.n+'</td><td>'+oTxt+'</td><td>'+sTxt+'</td><td><b>'+s.tot+'</b></td></tr>';
-    lines.push(s.n + ": Out[" + oTxt + "] Stay[" + sTxt + "] = " + s.tot);
-  });
-  shareStr = lines.join('\n');
-  document.getElementById('resBox').style.display = 'block';
+if (data && data.history) {
+renderHistory(data.history);
+} else {
+document.getElementById('history-list').innerHTML = 'कुनै रेकर्ड छैन।';
 }
-
-function copyTxt() {
-  navigator.clipboard.writeText(shareStr).then(() => alert("Copied!"));
+setTimeout(() => { isRemoteUpdate = false; }, 150);
 }
-</script>
-</body>
-</html>
+function loadBranchData(branchId) {
+const localRaw = localStorage.getItem('hotel_backup_' + branchId);
+applyStateToUI(localRaw ? JSON.parse(localRaw) : null);
+if (db) {
+db.ref('branches/' + branchId).off();
+db.ref('branches/' + branchId).on('value', (snap) => {
+if (!isUnlocked) return;
+const val = snap.val();
+if (val) {
+localStorage.setItem('hotel_backup_' + branchId, JSON.stringify(val));
+applyStateToUI(val);
+if (val.history) cleanOldHistory(branchId, val.history);
+document.getElementById('sync-status').innerText = "Live Updated ✓";
+}
+});
+}
+}
+function syncData() {
+if (!isUnlocked || !currentBranch || isRemoteUpdate) return;
+const floors = new Array();
+document.querySelectorAll('.floor-row').forEach(r => {
+floors.push({
+name: r.querySelector('.floor-name').value,
+out: parseInt(r.querySelector('.out-count').value) || 0,
+stay: parseInt(r.querySelector('.stay-count').value) || 0
+});
+});
+const staff = new Array();
+document.querySelectorAll('.staff-row').forEach(r => {
+staff.push({
+name: r.querySelector('.staff-name').value,
+floorIdx: parseInt(r.querySelector('.staff-floor').value),
+canStay: r.querySelector('.staff-can-stay').checked
+});
+});
+const totalStaff = parseInt(document.getElementById('total-staff').value) || 1;
+const liveState = { floors, staff, totalStaff, updatedAt: Date.now() };
+const localRaw = localStorage.getItem('hotel_backup_' + currentBranch);
+const localObj = localRaw ? JSON.parse(localRaw) : {};
+localObj.liveState = liveState;
+localStorage.setItem('hotel_backup_' + currentBranch, JSON.stringify(localObj));
+if (db) {
+db.ref('branches/' + currentBranch + '/liveState').set(liveState);
+}
+}
+function renderFloors(floors) {
+const list = document.getElementById('floor-list');
+list.innerHTML = '';
+floors.forEach(f => {
+const div = document.createElement('div');
+div.className = 'row floor-row';
+div.innerHTML = '' +
+'' +
+'' +
+'हटाउनुहोस्';
+list.appendChild(div);
+});
+}
+function addFloor() {
+const list = document.getElementById('floor-list');
+const c = list.querySelectorAll('.floor-row').length + 1;
+const div = document.createElement('div');
+div.className = 'row floor-row';
+div.innerHTML = '' +
+'' +
+'' +
+'हटाउनुहोस्';
+list.appendChild(div);
+updateDropdownsAndSync();
+}
+function removeFloor(btn) {
+if (document.querySelectorAll('.floor-row').length > 1) {
+btn.parentElement.remove();
+updateDropdownsAndSync();
+} else {
+alert("कम्तिमा एउटा Floor हुनुपर्छ।");
+}
+}
+function updateDropdownsAndSync() {
+const fNames = Array.from(document.querySelectorAll('.floor-name')).map(i => i.value);
+document.querySelectorAll('.staff-floor').forEach(sel => {
+const val = sel.value;
+let opts = 'कुनै Floor तोकिएको छैन';
+fNames.forEach((n, idx) => { opts += '<option value="' + idx + '" ' + (val == idx ? 'selected' : '') + '>' + n + ''; });
+sel.innerHTML = opts;
+});
+syncData();
+}
+function generateStaffInputs(shouldSync) {
+const c = parseInt(document.getElementById('total-staff').value) || 1;
+const fNames = Array.from(document.querySelectorAll('.floor-name')).map(i => i.value);
+const arr = new Array();
+for (let i = 0; i < c; i++) {
+arr.push({ name: 'Staff ' + (i + 1), floorIdx: i < fNames.length ? i : -1, canStay: true });
+}
+renderStaff(arr, fNames.map(n => ({ name: n })));
+if (shouldSync) syncData();
+}
+function renderStaff(staffArr, floors) {
+const list = document.getElementById('staff-list');
+list.innerHTML = '';
+staffArr.forEach(s => {
+const div = document.createElement('div');
+div.className = 'row staff-row';
+let opts = 'कुनै Floor तोकिएको छैन';
+floors.forEach((f, idx) => { opts += '<option value="' + idx + '" ' + (s.floorIdx == idx ? 'selected' : '') + '>' + f.name + ''; });
+const chk = (s.canStay !== false) ? 'checked' : '';
+div.innerHTML = '' +
+'' + opts + '' +
+'<input type="checkbox" class="staff-can-stay" ' + chk + ' onchange="syncData()"> Stay गर्ने';
+list.appendChild(div);
+});
+}
+function getPreviousDaysMonthlyTotal(name) {
+const todayKey = getTodayDateKey();
+let sum = 0;
+Object.entries(currentMonthlyDailyLogs).forEach(([dKey, map]) => {
+if (dKey !== todayKey && map && map[name]) sum += map[name];
+});
+return sum;
+}
+function calculateAndSaveHistory() {
+const floors = new Array();
+let totalOut = 0, totalStay = 0;
+document.querySelectorAll('.floor-row').forEach((r, idx) => {
+const name = r.querySelector('.floor-name').value.trim() || ('Floor ' + (idx + 1));
+const out = parseInt(r.querySelector('.out-count').value) || 0;
+const stay = parseInt(r.querySelector('.stay-count').value) || 0;
+totalOut += out; totalStay += stay;
+floors.push({ id: idx, name, remOut: out, remStay: stay });
+});
+const staffList = new Array();
+document.querySelectorAll('.staff-row').forEach((r, idx) => {
+const name = r.querySelector('.staff-name').value.trim() || ('Staff ' + (idx + 1));
+const floorIdx = parseInt(r.querySelector('.staff-floor').value);
+const canStay = r.querySelector('.staff-can-stay').checked;
+const prevMonthRooms = getPreviousDaysMonthlyTotal(name);
+staffList.push({
+name, floorIdx, canStay, prevMonthRooms,
+assignedFloorName: (floorIdx >= 0 && floors[floorIdx]) ? floors[floorIdx].name : "General",
+outItems: new Array(), stayItems: new Array(), totalAssigned: 0
+});
+});
+if (staffList.length === 0) return;
+const stayCapable = staffList.filter(s => s.canStay);
+if (totalStay > 0 && stayCapable.length === 0) {
+alert("Stay कोठा भएकोले कम्तिमा १ जना Staff मा 'Stay गर्ने' टिक लगाउनुहोस्!");
+return;
+}
+if (totalStay > 0 && stayCapable.length > 0) {
+const baseStay = Math.floor(totalStay / stayCapable.length);
+stayCapable.forEach(s => {
+if (s.floorIdx >= 0 && floors[s.floorIdx]) {
+const f = floors[s.floorIdx];
+const take = Math.min(f.remStay, baseStay);
+if (take > 0) { f.remStay -= take; s.stayItems.push(f.name + ': ' + take); s.totalAssigned += take; }
+}
+});
+floors.forEach(f => {
+while (f.remStay > 0) {
+stayCapable.sort((a, b) => (a.totalAssigned - b.totalAssigned) || (a.prevMonthRooms - b.prevMonthRooms));
+stayCapable[0].stayItems.push(f.name + ': 1');
+stayCapable[0].totalAssigned += 1;
+f.remStay--;
+}
+});
+}
+const baseTotal = Math.floor((totalOut + totalStay) / staffList.length);
+staffList.forEach(s => {
+if (s.floorIdx >= 0 && floors[s.floorIdx]) {
+const f = floors[s.floorIdx];
+const need = Math.max(0, baseTotal - s.totalAssigned);
+const take = Math.min(f.remOut, need);
+if (take > 0) { f.remOut -= take; s.outItems.push(f.name + ': ' + take); s.totalAssigned += take; }
+}
+});
+floors.forEach(f => {
+while (f.remOut > 0) {
+staffList.sort((a, b) => (a.totalAssigned - b.totalAssigned) || (a.prevMonthRooms - b.prevMonthRooms));
+staffList[0].outItems.push(f.name + ': 1');
+staffList[0].totalAssigned += 1;
+f.remOut--;
+}
+});
+const origNames = Array.from(document.querySelectorAll('.staff-name')).map((el, i) => el.value.trim() || ('Staff ' + (i + 1)));
+staffList.sort((a, b) => origNames.indexOf(a.name) - origNames.indexOf(b.name));
+staffList.forEach(s => {
+s.outItems = mergeCounts(s.outItems);
+s.stayItems = mergeCounts(s.stayItems);
+s.newMonthTotal = s.prevMonthRooms + s.totalAssigned;
+});
+displayResult(staffList, totalOut, totalStay);
+saveHistoryAndMonthly(staffList, totalOut, totalStay);
+}
+function mergeCounts(arr) {
+const map = {};
+arr.forEach(item => { const p = item.split(': '); map[p[0]] = (map[p[0]] || 0) + parseInt(p[1]); });
+return Object.entries(map).map(([k, v]) => k + ': ' + v);
+}
+function displayResult(staffList, totalOut, totalStay) {
+const tbody = document.getElementById('result-body');
+tbody.innerHTML = '';
+const todayStr = new Date().toLocaleString();
+let lines = ['' + currentBranchName + ' - Room Distribution', 'मिति: ' + todayStr, 'जम्मा Out: ' + totalOut + ' | Stay: ' + totalStay, '-------------------'];
+staffList.forEach(s => {
+const outHtml = s.outItems.length ? s.outItems.map(i => '' + i + '').join(' ') : '-';
+const stayHtml = s.stayItems.length ? s.stayItems.map(i => '' + i + '').join(' ') : (s.canStay ? '-' : 'Out मात्र');
+const tr = document.createElement('tr');
+tr.innerHTML = '' + s.name + ' (' + s.assignedFloorName + ')
+महिनाको जम्मा: ' + s.newMonthTotal + '' +
+'' + outHtml + '' + stayHtml + '' + s.totalAssigned + '';
+tbody.appendChild(tr);
+const stayTxt = s.canStay ? (s.stayItems.join(', ') || '0') : 'Out मात्र';
+lines.push(s.name + ' (' + s.assignedFloorName + '): Out [' + (s.outItems.join(', ') || '0') + '], Stay [' + stayTxt + '] = आज ' + s.totalAssigned + ' (महिनाको: ' + s.newMonthTotal + ')');
+});
+document.getElementById('summary-text').innerText = 'जम्मा Out: ' + totalOut + ' | जम्मा Stay: ' + totalStay + ' | आजको जम्मा: ' + (totalOut + totalStay);
+document.getElementById('result-section').style.display = 'block';
+latestShareText = lines.join('\n');
+}
+function saveHistoryAndMonthly(staffList, totalOut, totalStay) {
+if (!isUnlocked || !currentBranch) return;
+const mKey = getCurrentMonthKey(), dKey = getTodayDateKey();
+const daily = {};
+staffList.forEach(s => { daily[s.name] = s.totalAssigned; });
+const rec = { timestamp: Date.now(), dateStr: new Date().toLocaleString(), totalOut, totalStay, summaryText: latestShareText };
+const localRaw = localStorage.getItem('hotel_backup_' + currentBranch);
+const localObj = localRaw ? JSON.parse(localRaw) : {};
+if (!localObj.monthlyDaily) localObj.monthlyDaily = {};
+if (!localObj.monthlyDaily[mKey]) localObj.monthlyDaily[mKey] = {};
+localObj.monthlyDaily[mKey][dKey] = daily;
+if (!localObj.history) localObj.history = {};
+localObj.history['id_' + Date.now()] = rec;
+localStorage.setItem('hotel_backup_' + currentBranch, JSON.stringify(localObj));
+renderHistory(localObj.history);
+if (db) {
+db.ref('branches/' + currentBranch + '/monthlyDaily/' + mKey + '/' + dKey).set(daily);
+db.ref('branches/' + currentBranch + '/history').push(rec);
+}
+}
+function cleanOldHistory(branchId, hist) {
+if (!db) return;
+const cutoff = Date.now() - (45 * 24 * 60 * 60 * 1000);
+Object.entries(hist).forEach(([k, item]) => {
+if (item.timestamp && item.timestamp < cutoff) db.ref('branches/' + branchId + '/history/' + k).remove();
+});
+}
+function renderHistory(hist) {
+const box = document.getElementById('history-list');
+const arr = Object.values(hist).sort((a, b) => b.timestamp - a.timestamp);
+if (arr.length === 0) { box.innerHTML = 'कुनै रेकर्ड छैन।'; return; }
+box.innerHTML = '';
+arr.forEach(item => {
+const div = document.createElement('div');
+div.className = 'history-card';
+div.innerHTML = '' + item.dateStr + 'Out: ' + item.totalOut + ' | Stay: ' + item.totalStay + '' +
+'' + item.summaryText + '';
+box.appendChild(div);
+});
+}
+function toggleHistory() {
+const el = document.getElementById('history-list');
+el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+}
+function shareWhatsApp() {
+if (!latestShareText) return;
+window.open('wa.me' + encodeURIComponent(latestShareText), '_blank');
+}
+function copyResult() {
+if (!latestShareText) return;
+navigator.clipboard.writeText(latestShareText).then(() => alert("नतिजा Copy भयो!"));
+}
