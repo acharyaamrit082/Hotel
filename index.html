@@ -26,7 +26,7 @@
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
-            padding: 15px;
+            padding: 12px;
             line-height: 1.5;
         }
 
@@ -38,7 +38,7 @@
         header {
             background: var(--primary);
             color: white;
-            padding: 15px 20px;
+            padding: 15px;
             border-radius: 10px;
             margin-bottom: 15px;
             text-align: center;
@@ -47,13 +47,13 @@
 
         header h1 {
             margin: 0;
-            font-size: 1.4rem;
+            font-size: 1.35rem;
         }
 
         header p {
             margin: 5px 0 0;
             font-size: 0.85rem;
-            opacity: 0.9;
+            opacity: 0.95;
         }
 
         .card {
@@ -75,19 +75,20 @@
 
         .card-header h2 {
             margin: 0;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             color: var(--primary);
         }
 
         .btn {
-            padding: 8px 14px;
+            padding: 8px 12px;
             border: none;
             border-radius: 6px;
             cursor: pointer;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 5px;
             transition: 0.2s;
         }
@@ -95,9 +96,9 @@
         .btn-primary { background: var(--primary); color: white; }
         .btn-primary:hover { background: var(--primary-dark); }
         .btn-success { background: var(--secondary); color: white; }
-        .btn-danger { background: var(--danger); color: white; padding: 5px 10px; font-size: 0.8rem; }
-        .btn-warning { background: var(--warning); color: white; padding: 4px 8px; font-size: 0.75rem; }
-        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text); }
+        .btn-danger { background: var(--danger); color: white; padding: 6px 10px; }
+        .btn-warning { background: var(--warning); color: white; padding: 5px 8px; font-size: 0.78rem; }
+        .btn-outline { background: white; border: 1px solid #d1d5db; color: var(--text); }
 
         .row-item {
             display: flex;
@@ -111,29 +112,38 @@
             flex-wrap: wrap;
         }
 
-        input[type="text"], input[type="number"], select {
-            padding: 7px 10px;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            font-size: 0.9rem;
-        }
-
-        .floor-name { width: 100px; flex-grow: 1; }
-        .room-input { width: 75px; text-align: center; }
-        .staff-name { width: 130px; flex-grow: 1; }
-        .staff-floor { width: 110px; }
-
-        .checkbox-label {
+        .input-group {
             display: flex;
             align-items: center;
             gap: 4px;
             font-size: 0.85rem;
             font-weight: 600;
+        }
+
+        input[type="text"], input[type="number"], select {
+            padding: 7px 9px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .floor-name { width: 110px; flex-grow: 1; }
+        .room-input { width: 65px; text-align: center; }
+        .staff-name { width: 120px; flex-grow: 1; }
+        .staff-floor { width: 115px; }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
             background: #e0e7ff;
             color: #1e40af;
-            padding: 5px 8px;
-            border-radius: 5px;
+            padding: 6px 10px;
+            border-radius: 6px;
             cursor: pointer;
+            user-select: none;
         }
 
         .summary-bar {
@@ -146,12 +156,14 @@
             font-weight: bold;
             font-size: 0.9rem;
             border: 1px solid #bfdbfe;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            margin-top: 8px;
             font-size: 0.9rem;
         }
 
@@ -159,6 +171,7 @@
             border: 1px solid var(--border);
             padding: 8px;
             text-align: left;
+            vertical-align: middle;
         }
 
         th {
@@ -170,9 +183,9 @@
             display: inline-block;
             padding: 2px 6px;
             border-radius: 4px;
-            font-size: 0.75rem;
+            font-size: 0.78rem;
             font-weight: 600;
-            margin: 2px;
+            margin: 2px 2px 2px 0;
         }
 
         .badge-out { background: #fee2e2; color: #991b1b; }
@@ -181,9 +194,15 @@
 
         .action-buttons {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            grid-template-columns: repeat(2, 1fr);
             gap: 8px;
             margin-top: 15px;
+        }
+
+        @media (min-width: 600px) {
+            .action-buttons {
+                grid-template-columns: repeat(4, 1fr);
+            }
         }
 
         .status-toast {
@@ -192,19 +211,19 @@
             right: 20px;
             background: #1f2937;
             color: white;
-            padding: 10px 18px;
+            padding: 10px 16px;
             border-radius: 8px;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             display: none;
             z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
         }
 
-        /* Print / PDF Styles */
         @media print {
             body { background: white; padding: 0; }
             .no-print { display: none !important; }
             .card { box-shadow: none; border: none; padding: 0; }
-            header { background: #2563eb !important; -webkit-print-color-adjust: exact; }
+            header { background: #2563eb !important; color: white !important; -webkit-print-color-adjust: exact; }
         }
     </style>
 </head>
@@ -213,7 +232,7 @@
 <div class="container">
     <header>
         <h1>🏨 Housekeeping Room Distribution</h1>
-        <p>OUT Room सबैलाई बराबर • STAY Room छानिएका Staff लाई मात्र बराबर</p>
+        <p>OUT Room सबैलाई बराबर (±१) • STAY Room छानिएका Staff लाई मात्र</p>
     </header>
 
     <!-- १. Floor Management -->
@@ -221,9 +240,6 @@
         <div class="card-header">
             <h2>१. Floor Management (OUT / STAY)</h2>
             <button class="btn btn-primary" onclick="addFloor()">+ Add Floor</button>
-        </div>
-        <div style="font-size: 0.8rem; color: #6b7280; margin-bottom: 8px;">
-            * Floor को नाम, <b>OUT Room</b> संख्या र <b>STAY Room</b> संख्या राख्नुहोस्:
         </div>
         <div id="floorList"></div>
     </div>
@@ -234,13 +250,10 @@
             <h2>२. Staff Management</h2>
             <button class="btn btn-primary" onclick="addStaff()">+ Add Staff</button>
         </div>
-        <div style="font-size: 0.8rem; color: #6b7280; margin-bottom: 8px;">
-            * Staff को नाम, मुख्य Floor र <b>STAY गर्ने भए टिक (✓)</b> लगाउनुहोस्:
-        </div>
         <div id="staffList"></div>
         
-        <div style="margin-top: 15px; text-align: center;">
-            <button class="btn btn-success" style="width: 100%; justify-content: center; padding: 12px; font-size: 1rem;" onclick="calculateDistribution(true)">
+        <div style="margin-top: 15px;">
+            <button class="btn btn-success" style="width: 100%; padding: 12px; font-size: 1rem;" onclick="calculateDistribution(true)">
                 🔄 Calculate / Distribute Rooms
             </button>
         </div>
@@ -267,12 +280,10 @@
                         <th>OUT Rooms</th>
                         <th>STAY Rooms</th>
                         <th>Total</th>
-                        <th class="no-print">Action</th>
+                        <th class="no-print">Adjust</th>
                     </tr>
                 </thead>
-                <tbody id="resultBody">
-                    <tr><td colspan="5" style="text-align:center; color:#6b7280;">माथि डाटा भरेर Calculate थिच्नुहोस्</td></tr>
-                </tbody>
+                <tbody id="resultBody"></tbody>
             </table>
         </div>
 
@@ -288,7 +299,6 @@
 <div id="toast" class="status-toast">Saved!</div>
 
 <script>
-    // Default Data
     let floors = [
         { id: 1, name: '2nd Floor', out: 8, stay: 4 },
         { id: 2, name: '3rd Floor', out: 10, stay: 5 },
@@ -304,7 +314,6 @@
 
     let lastDistributionText = "";
 
-    // Initialize
     window.onload = function() {
         document.getElementById('dateDisplay').innerText = new Date().toLocaleDateString('en-GB');
         loadData();
@@ -317,23 +326,23 @@
         const toast = document.getElementById('toast');
         toast.innerText = msg;
         toast.style.display = 'block';
-setTimeout(() => { toast.style.display = 'none'; }, 2000);
-}
-function saveData() {
-localStorage.setItem('hk_floors', JSON.stringify(floors));
-localStorage.setItem('hk_staffs', JSON.stringify(staffs));
-showToast('✅ Data Saved in Browser');
+        setTimeout(() => { toast.style.display = 'none'; }, 2000);
+    }
+
+    function saveData() {
+localStorage.setItem('hk_floors_v2', JSON.stringify(floors));
+localStorage.setItem('hk_staffs_v2', JSON.stringify(staffs));
+showToast('✅ Data Saved');
 }
 function loadData() {
-const savedFloors = localStorage.getItem('hk_floors');
-const savedStaffs = localStorage.getItem('hk_staffs');
+const savedFloors = localStorage.getItem('hk_floors_v2');
+const savedStaffs = localStorage.getItem('hk_staffs_v2');
 if (savedFloors) floors = JSON.parse(savedFloors);
 if (savedStaffs) staffs = JSON.parse(savedStaffs);
 }
-// Floor Functions
 function addFloor() {
 const newId = floors.length > 0 ? Math.max(...floors.map(f => f.id)) + 1 : 1;
-floors.push({ id: newId, name: ${newId + 1}th Floor, out: 0, stay: 0 });
+floors.push({ id: newId, name: Floor ${newId}, out: 0, stay: 0 });
 renderFloors();
 renderStaffs();
 saveData();
@@ -344,6 +353,11 @@ alert("कम्तीमा १ वटा Floor हुनुपर्छ!");
 return;
 }
 floors = floors.filter(f => f.id !== id);
+staffs.forEach(s => {
+if (!floors.some(f => f.id === s.floorId)) {
+s.floorId = floors[0].id;
+}
+});
 renderFloors();
 renderStaffs();
 saveData();
@@ -360,16 +374,9 @@ function renderFloors() {
 const container = document.getElementById('floorList');
 container.innerHTML = '';
 floors.forEach(f => {
-container.innerHTML += `
-
-OUT:
-STAY:
-✕
-
-`;
+container.innerHTML += <div class="row-item"> <input type="text" class="floor-name" value="${f.name}" placeholder="Floor Name" onchange="updateFloor(${f.id}, 'name', this.value)"> <div class="input-group"> <span style="color:#991b1b;">OUT:</span> <input type="number" min="0" class="room-input" value="${f.out}" onchange="updateFloor(${f.id}, 'out', this.value)"> </div> <div class="input-group"> <span style="color:#065f46;">STAY:</span> <input type="number" min="0" class="room-input" value="${f.stay}" onchange="updateFloor(${f.id}, 'stay', this.value)"> </div> <button class="btn btn-danger" onclick="removeFloor(${f.id})">✕</button> </div>;
 });
 }
-// Staff Functions
 function addStaff() {
 const newId = staffs.length > 0 ? Math.max(...staffs.map(s => s.id)) + 1 : 1;
 const defaultFloor = floors.length > 0 ? floors[0].id : 1;
@@ -389,8 +396,7 @@ saveData();
 function updateStaff(id, field, value) {
 const staff = staffs.find(s => s.id === id);
 if (staff) {
-if (field === 'floorId') staff[field] = parseInt(value);
-else staff[field] = value;
+staff[field] = field === 'floorId' ? parseInt(value) : value;
 saveData();
 }
 }
@@ -419,7 +425,6 @@ ${floorOptions}
 `;
 });
 }
-// Core Distribution Logic
 function calculateDistribution(resetReduced = false) {
 if (resetReduced) {
 staffs.forEach(s => s.reduced = false);
@@ -429,17 +434,17 @@ const totalStay = floors.reduce((sum, f) => sum + f.stay, 0);
 const numStaff = staffs.length;
 document.getElementById('summaryBar').innerHTML = <span>Total OUT: ${totalOut}</span> <span>Total STAY: ${totalStay}</span> <span>Total Staff: ${numStaff}</span>;
 if (numStaff === 0) return;
-// 1. Calculate Target OUT per staff (Equal distribution + 5 room reduction logic)
+// 1. Equal OUT distribution (±1 difference allowed automatically)
 let baseOut = Math.floor(totalOut / numStaff);
 let remOut = totalOut % numStaff;
 let staffTargets = staffs.map((s, idx) => ({
 ...s,
 targetOut: baseOut + (idx < remOut ? 1 : 0),
 targetStay: 0,
-assignedOut: {}, // { floorName: count }
+assignedOut: {},
 assignedStay: {}
 }));
-// Apply "-5 OUT Room" logic and redistribute equally to non-reduced staff
+// Apply "-5 OUT Room" logic & redistribute with ±1 tolerance
 let reducedPool = 0;
 let nonReducedStaff = [];
 staffTargets.forEach(st => {
@@ -458,12 +463,11 @@ nonReducedStaff.forEach((st, idx) => {
 st.targetOut += extraEach + (idx < extraRem ? 1 : 0);
 });
 } else if (reducedPool > 0 && nonReducedStaff.length === 0) {
-// If everyone is marked reduced, revert reduction
 alert("सबै Staff को Room घटाउन मिल्दैन! कम्तीमा १ जना बाँकी हुनुपर्छ।");
 staffs.forEach(s => s.reduced = false);
 return calculateDistribution(false);
 }
-// 2. Calculate Target STAY per eligible staff
+// 2. Equal STAY distribution for selected staff (±1 difference allowed)
 let stayStaff = staffTargets.filter(st => st.doStay);
 if (stayStaff.length > 0) {
 let baseStay = Math.floor(totalStay / stayStaff.length);
@@ -472,9 +476,8 @@ stayStaff.forEach((st, idx) => {
 st.targetStay = baseStay + (idx < remStay ? 1 : 0);
 });
 }
-// 3. Allocate OUT Rooms (Priority 1: Own Floor, Priority 2: Floor with highest remaining OUT)
+// 3. Allocate OUT Rooms (Own Floor First -> Highest Remaining Floor Next)
 let remFloorOut = floors.map(f => ({ id: f.id, name: f.name, count: f.out }));
-// Step A: Own Floor first
 staffTargets.forEach(st => {
 let needed = st.targetOut;
 let ownFloor = remFloorOut.find(f => f.id === st.floorId);
@@ -487,7 +490,6 @@ st.remainingOutNeed = needed - take;
 st.remainingOutNeed = needed;
 }
 });
-// Step B: Remaining needs from floor with MOST remaining OUT rooms
 staffTargets.forEach(st => {
 while (st.remainingOutNeed > 0) {
 remFloorOut.sort((a, b) => b.count - a.count);
@@ -499,7 +501,7 @@ topFloor.count -= take;
 st.remainingOutNeed -= take;
 }
 });
-// 4. Allocate STAY Rooms (Priority 1: Own Floor, Priority 2: Floor with highest remaining STAY)
+// 4. Allocate STAY Rooms (Own Floor First -> Highest Remaining Floor Next)
 let remFloorStay = floors.map(f => ({ id: f.id, name: f.name, count: f.stay }));
 staffTargets.forEach(st => {
 let needed = st.targetStay;
@@ -524,14 +526,14 @@ topFloor.count -= take;
 st.remainingStayNeed -= take;
 }
 });
-// 5. Render Table & Prepare Share Text
+// 5. Render Results
 const tbody = document.getElementById('resultBody');
 tbody.innerHTML = '';
 let shareLines = [];
-shareLines.push(🏨 *Housekeeping Room Distribution* (${new Date().toLocaleDateString('en-GB')}));
+shareLines.push(🏨 Housekeeping Room Distribution (${new Date().toLocaleDateString('en-GB')}));
 shareLines.push(Total OUT: ${totalOut} | Total STAY: ${totalStay});
 shareLines.push(------------------------);
-  staffTargets.forEach(st => {
+staffTargets.forEach(st => {
 let homeFloorObj = floors.find(f => f.id === st.floorId);
 let homeFloorName = homeFloorObj ? homeFloorObj.name : '';
 let outDetails = Object.entries(st.assignedOut).map(([fl, cnt]) => ${fl}: ${cnt});
@@ -544,26 +546,24 @@ let stayHtml = stayDetails.length > 0
 : (st.doStay ? '0' : 'No Stay');
 let totalAssigned = st.targetOut + st.targetStay;
 let reducedBadge = st.reduced ? <br><span class="badge badge-reduced">-5 OUT Applied</span> : '';
-let btnLabel = st.reduced ? '↩️ Undo -5' : '➖ 5 OUT';
+let btnLabel = st.reduced ? '↩️ Undo' : '➖ 5 OUT';
 let btnStyle = st.reduced ? 'background:#6b7280;' : '';
 tbody.innerHTML += `
 \({st.name}</b><br><small style="color:#6b7280;">(\){homeFloorName})${reducedBadge}
 ${outHtml}${stayHtml}${totalAssigned}`;
-// Text format for sharing
 let outText = outDetails.length > 0 ? outDetails.join(', ') : '0';
-let stayText = stayDetails.length > 0 ? stayDetails.join(', ') : '0';
-shareLines.push(👤 *${st.name}* (${homeFloorName}));
+let stayText = stayDetails.length > 0 ? stayDetails.join(', ') : (st.doStay ? '0' : 'No Stay');
+shareLines.push(👤 ${st.name} (${homeFloorName}));
 shareLines.push(   • OUT (${st.targetOut}): ${outText});
 shareLines.push(   • STAY (${st.targetStay}): ${stayText});
-shareLines.push(   • Total: *${totalAssigned}*);
+shareLines.push(   • Total: ${totalAssigned});
 });
 if (totalStay > 0 && stayStaff.length === 0) {
-tbody.innerHTML += <tr><td colspan="5" style="color:red; text-align:center;">⚠️ STAY Room छ तर कोही पनि Staff लाई STAY गर्ने टिक लगाइएको छैन!</td></tr>;
+tbody.innerHTML += <tr><td colspan="5" style="color:red; text-align:center;">⚠️ STAY Room छ तर कोही पनि Staff लाई 'STAY गर्ने' टिक लगाइएको छैन!</td></tr>;
 }
 lastDistributionText = shareLines.join('\n');
 saveData();
 }
-// Share & Copy Functions
 function copyResult() {
 if (!lastDistributionText) return;
 navigator.clipboard.writeText(lastDistributionText).then(() => {
@@ -572,11 +572,9 @@ showToast('📋 Result Copied!');
 }
 function shareWhatsApp() {
 if (!lastDistributionText) return;
-const url = https://wa.me{encodeURIComponent(lastDistributionText)};
-window.open(url, '_blank');
+window.open(https://wa.me{encodeURIComponent(lastDistributionText)}, '_blank');
 }
 function shareLINE() {
 if (!lastDistributionText) return;
-const url = https://line.me{encodeURIComponent(lastDistributionText)};
-window.open(url, '_blank');
+window.open(https://line.me{encodeURIComponent(lastDistributionText)}, '_blank');
 }
