@@ -188,3 +188,518 @@
     fetch(DB_URL + "/branches/" + branchId + "/" + pathSuffix + ".json", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
+body: JSON.stringify(payload)
+}).then(function(res) {
+if (res.ok) document.getElementById("sync-status").innerText = "Saved to Cloud ✓";
+}).catch(function() {});
+}
+var branchBtns = document.querySelectorAll(".branch-btn");
+for (var i = 0; i < branchBtns.length; i++) {
+branchBtns[i].addEventListener("click", function() {
+currentBranch = this.getAttribute("data-id");
+currentBranchName = this.getAttribute("data-name");
+isUnlocked = false;
+for (var j = 0; j < branchBtns.length; j++) branchBtns[j].classList.remove("active");
+this.classList.add("active");
+document.getElementById("main-workspace").style.display = "none";
+document.getElementById("password-screen").style.display = "block";
+document.getElementById("selected-branch-title").innerText = currentBranchName;
+document.getElementById("branch-password-input").value = "";
+document.getElementById("password-error").innerText = "";
+});
+}
+function verifyPassword() {
+var entered = document.getElementById("branch-password-input").value;
+if (entered === BRANCH_PASSWORDS[currentBranch]) {
+isUnlocked = true;
+document.getElementById("password-screen").style.display = "none";
+document.getElementById("main-workspace").style.display = "block";
+document.getElementById("active-branch-label").innerText = "सक्रिय शाखा: " + currentBranchName;
+var cached = getStore("hotel_backup_" + currentBranch);
+applyStateToUI(cached);
+fetchCloudData(currentBranch, function(cloudData) {
+if (isUnlocked) applyStateToUI(cloudData);
+});
+} else {
+document.getElementById("password-error").innerText = "पासवर्ड मिलेन! फेरि प्रयास गर्नुहोस्।";
+}
+}
+document.getElementById("btn-verify").addEventListener("click", verifyPassword);
+document.getElementById("branch-password-input").addEventListener("keyup", function(e) {
+if (e.key === "Enter") verifyPassword();
+});
+document.getElementById("btn-lock").addEventListener("click", function() {
+isUnlocked = false;
+document.getElementById("main-workspace").style.display = "none";
+document.getElementById("password-screen").style.display = "block";
+});
+function applyStateToUI(data) {
+var monthKey = getCurrentMonthKey();
+currentMonthlyDailyLogs = (data && data.monthlyDaily && data.monthlyDaily[monthKey]) ? data.monthlyDaily[monthKey] : {};
+if (data && data.liveState && data.liveState.floors) {
+renderFloors(data.liveState.floors);
+document.getElementById("total-staff").value = data.liveState.totalStaff || 3;
+renderStaff(data.liveState.staff || new Array(), data.liveState.floors);
+} else {
+var defFloors = [{ name: "2F", out: 5, stay: 5 }, { name: "3F", out: 6, stay: 6 }, { name: "4F", out: 4, stay: 4 }];
+renderFloors(defFloors);
+generateStaffInputs(false);
+}
+if (data && data.history) {
+renderHistory(data.history);
+} else {
+document.getElementById("history-list").innerText = "कुनै रेकर्ड छैन।";
+}
+}
+function syncData() {
+if (!isUnlocked || !currentBranch) return;
+var floors = new Array();
+var fRows = document.querySelectorAll(".floor-row");
+for (var i = 0; i < fRows.length; i++) {
+floors.push({
+name: fRows[i].querySelector(".floor-name").value,
+out: parseInt(fRows[i].querySelector(".out-count").value) || 0,
+stay: parseInt(fRows[i].querySelector(".stay-count").value) || 0
+});
+}
+var staff = new Array();
+var sRows = document.querySelectorAll(".staff-row");
+for (var j = 0; j < sRows.length; j++) {
+staff.push({
+name: sRows[j].querySelector(".staff-name").value,
+floorIdx: parseInt(sRows[j].querySelector(".staff-floor").value),
+canStay: sRows[j].querySelector(".staff-can-stay").checked
+});
+}
+var totalStaff = parseInt(document.getElementById("total-staff").value) || 1;
+var liveState = { floors: floors, staff: staff, totalStaff: totalStaff, updatedAt: Date.now() };
+var localObj = getStore("hotel_backup_" + currentBranch) || {};
+localObj.liveState = liveState;
+setStore("hotel_backup_" + currentBranch, localObj);
+pushCloudData(currentBranch, "liveState", liveState);
+}
+function createFloorRow(f) {
+var div = document.createElement("div");
+div.className = "row floor-row";
+var inpName = document.createElement("input");
+inpName.type = "text";
+inpName.className = "floor-name";
+inpName.value = f.name;
+inpName.placeholder = "Floor नाम";
+inpName.addEventListener("input", updateDropdownsAndSync);
+var inpOut = document.createElement("input");
+inpOut.type = "number";
+inpOut.className = "out-count";
+inpOut.value = f.out;
+inpOut.min = "0";
+inpOut.addEventListener("input", syncData);
+var inpStay = document.createElement("input");
+inpStay.type = "number";
+inpStay.className = "stay-count";
+inpStay.value = f.stay;
+inpStay.min = "0";
+inpStay.addEventListener("input", syncData);
+var btnDel = document.createElement("button");
+btnDel.type = "button";
+btnDel.className = "btn-remove";
+btnDel.innerText = "हटाउनुहोस्";
+btnDel.addEventListener("click", function() {
+if (document.querySelectorAll(".floor-row").length > 1) {
+div.remove();
+updateDropdownsAndSync();
+} else {
+alert("कम्तिमा एउटा Floor हुनुपर्छ।");
+}
+});
+div.appendChild(inpName);
+div.appendChild(inpOut);
+div.appendChild(inpStay);
+div.appendChild(btnDel);
+return div;
+}
+function renderFloors(floors) {
+var list = document.getElementById("floor-list");
+list.innerHTML = "";
+for (var i = 0; i < floors.length; i++) {
+list.appendChild(createFloorRow(floors[i]));
+}
+}
+document.getElementById("btn-add-floor").addEventListener("click", function() {
+var list = document.getElementById("floor-list");
+var c = list.querySelectorAll(".floor-row").length + 1;
+list.appendChild(createFloorRow({ name: "Floor " + c, out: 0, stay: 0 }));
+updateDropdownsAndSync();
+});
+function updateDropdownsAndSync() {
+var nameInputs = document.querySelectorAll(".floor-name");
+var fNames = new Array();
+for (var i = 0; i < nameInputs.length; i++) fNames.push(nameInputs[i].value);
+var selects = document.querySelectorAll(".staff-floor");
+for (var j = 0; j < selects.length; j++) {
+var val = selects[j].value;
+selects[j].innerHTML = "";
+var defOpt = document.createElement("option");
+defOpt.value = "-1";
+defOpt.innerText = "कुनै Floor तोकिएको छैन";
+selects[j].appendChild(defOpt);
+for (var k = 0; k < fNames.length; k++) {
+var opt = document.createElement("option");
+opt.value = String(k);
+opt.innerText = fNames[k];
+if (val == k) opt.selected = true;
+selects[j].appendChild(opt);
+}
+}
+syncData();
+}
+function generateStaffInputs(shouldSync) {
+var c = parseInt(document.getElementById("total-staff").value) || 1;
+var nameInputs = document.querySelectorAll(".floor-name");
+var floorObjs = new Array();
+for (var i = 0; i < nameInputs.length; i++) floorObjs.push({ name: nameInputs[i].value });
+var arr = new Array();
+for (var j = 0; j < c; j++) {
+arr.push({ name: "Staff " + (j + 1), floorIdx: j < floorObjs.length ? j : -1, canStay: true });
+}
+renderStaff(arr, floorObjs);
+if (shouldSync) syncData();
+}
+document.getElementById("btn-gen-staff").addEventListener("click", function() {
+generateStaffInputs(true);
+});
+function renderStaff(staffArr, floors) {
+var list = document.getElementById("staff-list");
+list.innerHTML = "";
+for (var i = 0; i < staffArr.length; i++) {
+var s = staffArr[i];
+var div = document.createElement("div");
+div.className = "row staff-row";
+var inpName = document.createElement("input");
+inpName.type = "text";
+inpName.className = "staff-name";
+inpName.value = s.name;
+inpName.placeholder = "Staff नाम";
+inpName.addEventListener("input", syncData);
+var sel = document.createElement("select");
+sel.className = "staff-floor";
+sel.addEventListener("change", syncData);
+var defOpt = document.createElement("option");
+defOpt.value = "-1";
+defOpt.innerText = "कुनै Floor तोकिएको छैन";
+sel.appendChild(defOpt);
+for (var k = 0; k < floors.length; k++) {
+var opt = document.createElement("option");
+opt.value = String(k);
+opt.innerText = floors[k].name;
+if (s.floorIdx == k) opt.selected = true;
+sel.appendChild(opt);
+}
+var lbl = document.createElement("label");
+lbl.className = "checkbox-label";
+var chk = document.createElement("input");
+chk.type = "checkbox";
+chk.className = "staff-can-stay";
+chk.checked = (s.canStay !== false);
+chk.addEventListener("change", syncData);
+lbl.appendChild(chk);
+lbl.appendChild(document.createTextNode(" Stay गर्ने"));
+div.appendChild(inpName);
+div.appendChild(sel);
+div.appendChild(lbl);
+list.appendChild(div);
+}
+}
+function getPreviousMonthlyStats(name) {
+var todayKey = getTodayDateKey();
+var cleanTarget = name.trim().toLowerCase();
+var rooms = 0;
+var days = 0;
+var dateKeys = Object.keys(currentMonthlyDailyLogs);
+for (var i = 0; i < dateKeys.length; i++) {
+var dKey = dateKeys[i];
+if (dKey !== todayKey && currentMonthlyDailyLogs[dKey]) {
+var dayMap = currentMonthlyDailyLogs[dKey];
+var names = Object.keys(dayMap);
+for (var j = 0; j < names.length; j++) {
+if (names[j].trim().toLowerCase() === cleanTarget && dayMap[names[j]] > 0) {
+rooms += dayMap[names[j]];
+days += 1;
+}
+}
+}
+}
+return { rooms: rooms, days: days };
+}
+document.getElementById("btn-calc").addEventListener("click", function() {
+var fRows = document.querySelectorAll(".floor-row");
+var floors = new Array();
+var totalOut = 0, totalStay = 0;
+for (var i = 0; i < fRows.length; i++) {
+var fname = fRows[i].querySelector(".floor-name").value.trim() || ("Floor " + (i + 1));
+var fout = parseInt(fRows[i].querySelector(".out-count").value) || 0;
+var fstay = parseInt(fRows[i].querySelector(".stay-count").value) || 0;
+totalOut += fout;
+totalStay += fstay;
+floors.push({ id: i, name: fname, remOut: fout, remStay: fstay });
+}
+var sRows = document.querySelectorAll(".staff-row");
+var staffList = new Array();
+var existingAvgSum = 0, existingStaffCount = 0;
+for (var j = 0; j < sRows.length; j++) {
+var sname = sRows[j].querySelector(".staff-name").value.trim() || ("Staff " + (j + 1));
+var floorIdx = parseInt(sRows[j].querySelector(".staff-floor").value);
+var canStay = sRows[j].querySelector(".staff-can-stay").checked;
+var prev = getPreviousMonthlyStats(sname);
+var prevAvg = prev.days > 0 ? (prev.rooms / prev.days) : null;
+if (prevAvg !== null) {
+existingAvgSum += prevAvg;
+existingStaffCount += 1;
+}
+var assignedFlr = (floorIdx >= 0 && floorIdx < floors.length) ? floors[floorIdx].name : "General";
+staffList.push({
+name: sname, floorIdx: floorIdx, canStay: canStay,
+prevMonthRooms: prev.rooms, prevMonthDays: prev.days, prevAvg: prevAvg,
+assignedFloorName: assignedFlr,
+outItems: new Array(), stayItems: new Array(),
+outCount: 0, stayCount: 0, totalAssigned: 0
+});
+}
+if (staffList.length === 0) return;
+var baselineAvg = existingStaffCount > 0 ? (existingAvgSum / existingStaffCount) : 0;
+for (var k = 0; k < staffList.length; k++) {
+if (staffList[k].prevAvg === null) staffList[k].prevAvg = baselineAvg;
+}
+if (totalOut > 0) {
+var baseOut = Math.floor(totalOut / staffList.length);
+var remOutExtra = totalOut % staffList.length;
+var outOrder = staffList.slice().sort(function(a, b) { return a.prevAvg - b.prevAvg; });
+for (var m = 0; m < outOrder.length; m++) {
+outOrder[m].targetOut = baseOut + (m < remOutExtra ? 1 : 0);
+}
+for (var n = 0; n < staffList.length; n++) {
+var st = staffList[n];
+if (st.floorIdx >= 0 && st.floorIdx < floors.length) {
+var fl = floors[st.floorIdx];
+var take = Math.min(fl.remOut, st.targetOut - st.outCount);
+if (take > 0) {
+fl.remOut -= take;
+st.outItems.push(fl.name + ": " + take);
+st.outCount += take;
+st.totalAssigned += take;
+}
+}
+}
+for (var p = 0; p < staffList.length; p++) {
+var st2 = staffList[p];
+while (st2.outCount < st2.targetOut) {
+var avail = floors.filter(function(f) { return f.remOut > 0; }).sort(function(a, b) { return b.remOut - a.remOut; });
+if (avail.length === 0) break;
+var best = avail.at(0);
+best.remOut -= 1;
+st2.outItems.push(best.name + ": 1");
+st2.outCount += 1;
+st2.totalAssigned += 1;
+}
+}
+}
+var stayCapable = staffList.filter(function(s) { return s.canStay; });
+if (totalStay > 0) {
+if (stayCapable.length === 0) {
+alert("Stay कोठा भएकोले कम्तिमा १ जना Staff मा 'Stay गर्ने' टिक लगाउनुहोस्!");
+return;
+}
+var baseStay = Math.floor(totalStay / stayCapable.length);
+var remStayExtra = totalStay % stayCapable.length;
+var stayOrder = stayCapable.slice().sort(function(a, b) {
+return (a.totalAssigned - b.totalAssigned) || (a.prevAvg - b.prevAvg);
+});
+for (var q = 0; q < stayOrder.length; q++) {
+stayOrder[q].targetStay = baseStay + (q < remStayExtra ? 1 : 0);
+}
+for (var r = 0; r < stayCapable.length; r++) {
+var sc = stayCapable[r];
+if (sc.floorIdx >= 0 && sc.floorIdx < floors.length) {
+var fl2 = floors[sc.floorIdx];
+var takeS = Math.min(fl2.remStay, sc.targetStay - sc.stayCount);
+if (takeS > 0) {
+fl2.remStay -= takeS;
+sc.stayItems.push(fl2.name + ": " + takeS);
+sc.stayCount += takeS;
+sc.totalAssigned += takeS;
+}
+}
+}
+for (var u = 0; u < stayCapable.length; u++) {
+var sc2 = stayCapable[u];
+while (sc2.stayCount < sc2.targetStay) {
+var availS = floors.filter(function(f) { return f.remStay > 0; }).sort(function(a, b) { return b.remStay - a.remStay; });
+if (availS.length === 0) break;
+var bestS = availS.at(0);
+bestS.remStay -= 1;
+sc2.stayItems.push(bestS.name + ": 1");
+sc2.stayCount += 1;
+sc2.totalAssigned += 1;
+}
+}
+}
+for (var v = 0; v < staffList.length; v++) {
+var item = staffList[v];
+item.outItems = mergeCounts(item.outItems);
+item.stayItems = mergeCounts(item.stayItems);
+item.newMonthTotal = item.prevMonthRooms + item.totalAssigned;
+item.newMonthDays = item.prevMonthDays + (item.totalAssigned > 0 ? 1 : 0);
+item.newMonthAvg = item.newMonthDays > 0 ? (item.newMonthTotal / item.newMonthDays).toFixed(1) : "0.0";
+}
+displayResult(staffList, totalOut, totalStay);
+saveHistoryAndMonthly(staffList, totalOut, totalStay);
+});
+function mergeCounts(arr) {
+var map = {};
+for (var i = 0; i < arr.length; i++) {
+var parts = arr[i].split(": ");
+var fName = parts.at(0);
+var count = parseInt(parts.at(1));
+map[fName] = (map[fName] || 0) + count;
+}
+var keys = Object.keys(map);
+var res = new Array();
+for (var j = 0; j < keys.length; j++) {
+res.push(keys[j] + ": " + map[keys[j]]);
+}
+return res;
+}
+function displayResult(staffList, totalOut, totalStay) {
+var tbody = document.getElementById("result-body");
+tbody.innerHTML = "";
+var todayStr = new Date().toLocaleString();
+var lines = ["" + currentBranchName + " - Room Distribution", "मिति: " + todayStr, "जम्मा Out: " + totalOut + " | Stay: " + totalStay, "-------------------"];
+for (var i = 0; i < staffList.length; i++) {
+var s = staffList[i];
+var tr = document.createElement("tr");
+var tdName = document.createElement("td");
+var strongName = document.createElement("strong");
+strongName.innerText = s.name;
+tdName.appendChild(strongName);
+tdName.appendChild(document.createTextNode(" (" + s.assignedFloorName + ")"));
+tdName.appendChild(document.createElement("br"));
+var pill = document.createElement("span");
+pill.className = "monthly-pill";
+pill.innerText = s.newMonthDays + " दिन: " + s.newMonthTotal + " कोठा (Avg: " + s.newMonthAvg + "/दिन)";
+tdName.appendChild(pill);
+var tdOut = document.createElement("td");
+if (s.outItems.length > 0) {
+for (var j = 0; j < s.outItems.length; j++) {
+var sp = document.createElement("span");
+sp.className = "badge-out";
+sp.innerText = s.outItems[j];
+tdOut.appendChild(sp);
+}
+} else {
+tdOut.innerText = "-";
+}
+var tdStay = document.createElement("td");
+if (s.stayItems.length > 0) {
+for (var k = 0; k < s.stayItems.length; k++) {
+var spS = document.createElement("span");
+spS.className = "badge-stay";
+spS.innerText = s.stayItems[k];
+tdStay.appendChild(spS);
+}
+} else if (s.canStay) {
+tdStay.innerText = "-";
+} else {
+var spO = document.createElement("span");
+spO.className = "tag-only-out";
+spO.innerText = "Out मात्र";
+tdStay.appendChild(spO);
+}
+var tdTot = document.createElement("td");
+var strongTot = document.createElement("strong");
+strongTot.innerText = String(s.totalAssigned);
+tdTot.appendChild(strongTot);
+tr.appendChild(tdName);
+tr.appendChild(tdOut);
+tr.appendChild(tdStay);
+tr.appendChild(tdTot);
+tbody.appendChild(tr);
+var stayTxt = s.canStay ? (s.stayItems.join(", ") || "0") : "Out मात्र";
+lines.push(s.name + " (" + s.assignedFloorName + "): Out [" + (s.outItems.join(", ") || "0") + "], Stay [" + stayTxt + "] = आज " + s.totalAssigned + " (Avg: " + s.newMonthAvg + ")");
+}
+document.getElementById("summary-text").innerText = "जम्मा Out: " + totalOut + " | जम्मा Stay: " + totalStay + " | आजको जम्मा: " + (totalOut + totalStay);
+document.getElementById("result-section").style.display = "block";
+latestShareText = lines.join("\n");
+}
+function saveHistoryAndMonthly(staffList, totalOut, totalStay) {
+if (!isUnlocked || !currentBranch) return;
+var mKey = getCurrentMonthKey();
+var dKey = getTodayDateKey();
+var daily = {};
+for (var i = 0; i < staffList.length; i++) {
+daily[staffList[i].name] = staffList[i].totalAssigned;
+}
+var recId = "id_" + Date.now();
+var rec = { timestamp: Date.now(), dateStr: new Date().toLocaleString(), totalOut: totalOut, totalStay: totalStay, summaryText: latestShareText };
+var localObj = getStore("hotel_backup_" + currentBranch) || {};
+if (!localObj.monthlyDaily) localObj.monthlyDaily = {};
+if (!localObj.monthlyDaily[mKey]) localObj.monthlyDaily[mKey] = {};
+localObj.monthlyDaily[mKey][dKey] = daily;
+if (!localObj.history) localObj.history = {};
+localObj.history[recId] = rec;
+setStore("hotel_backup_" + currentBranch, localObj);
+currentMonthlyDailyLogs = localObj.monthlyDaily[mKey];
+renderHistory(localObj.history);
+pushCloudData(currentBranch, "monthlyDaily/" + mKey + "/" + dKey, daily);
+pushCloudData(currentBranch, "history/" + recId, rec);
+}
+function renderHistory(hist) {
+var box = document.getElementById("history-list");
+var keys = Object.keys(hist);
+if (keys.length === 0) {
+box.innerText = "कुनै रेकर्ड छैन।";
+return;
+}
+var arr = new Array();
+for (var i = 0; i < keys.length; i++) arr.push(hist[keys[i]]);
+arr.sort(function(a, b) { return b.timestamp - a.timestamp; });
+box.innerHTML = "";
+for (var j = 0; j < arr.length; j++) {
+var item = arr[j];
+var div = document.createElement("div");
+div.className = "history-card";
+var hdr = document.createElement("div");
+hdr.className = "history-header";
+var spDate = document.createElement("span");
+spDate.innerText = item.dateStr;
+var spCount = document.createElement("span");
+spCount.innerText = "Out: " + item.totalOut + " | Stay: " + item.totalStay;
+hdr.appendChild(spDate);
+hdr.appendChild(spCount);
+var pre = document.createElement("pre");
+pre.style.margin = "0";
+pre.style.fontFamily = "inherit";
+pre.style.fontSize = "13px";
+pre.style.whiteSpace = "pre-wrap";
+pre.style.color = "#334155";
+pre.innerText = item.summaryText;
+div.appendChild(hdr);
+div.appendChild(pre);
+box.appendChild(div);
+}
+}
+document.getElementById("btn-toggle-hist").addEventListener("click", function() {
+var el = document.getElementById("history-list");
+el.style.display = (el.style.display === "none") ? "block" : "none";
+});
+document.getElementById("btn-wa").addEventListener("click", function() {
+if (!latestShareText) return;
+window.open("wa.me" + encodeURIComponent(latestShareText), "_blank");
+});
+document.getElementById("btn-copy").addEventListener("click", function() {
+if (!latestShareText) return;
+if (navigator.clipboard) {
+navigator.clipboard.writeText(latestShareText).then(function() { alert("नतिजा Copy भयो!"); });
+} else {
+alert(latestShareText);
+}
+});
+})();
