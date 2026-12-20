@@ -31,7 +31,7 @@
         }
 
         .container {
-            max-width: 800px;
+            max-width: 820px;
             margin: 0 auto;
         }
 
@@ -71,12 +71,19 @@
             border-bottom: 1px solid var(--border);
             padding-bottom: 10px;
             margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
         .card-header h2 {
             margin: 0;
             font-size: 1.05rem;
             color: var(--primary);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 6px;
         }
 
         .btn {
@@ -97,8 +104,8 @@
         .btn-primary:hover { background: var(--primary-dark); }
         .btn-success { background: var(--secondary); color: white; }
         .btn-danger { background: var(--danger); color: white; padding: 6px 10px; }
-        .btn-warning { background: var(--warning); color: white; padding: 5px 8px; font-size: 0.78rem; }
         .btn-outline { background: white; border: 1px solid #d1d5db; color: var(--text); }
+        .btn-outline:hover { background: #f9fafb; }
 
         .row-item {
             display: flex;
@@ -192,6 +199,15 @@
         .badge-stay { background: #d1fae5; color: #065f46; }
         .badge-reduced { background: #fef3c7; color: #92400e; }
 
+        .reduce-select {
+            padding: 5px;
+            font-size: 0.82rem;
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+            background: white;
+            cursor: pointer;
+        }
+
         .action-buttons {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -232,14 +248,17 @@
 <div class="container">
     <header>
         <h1>🏨 Housekeeping Room Distribution</h1>
-        <p>OUT Room सबैलाई बराबर (±१) • STAY Room छानिएका Staff लाई मात्र</p>
+        <p>कम Room भएको Floor का Staff लाई १ कम • STAY Room छानिएका Staff लाई मात्र</p>
     </header>
 
     <!-- १. Floor Management -->
     <div class="card no-print">
         <div class="card-header">
             <h2>१. Floor Management (OUT / STAY)</h2>
-            <button class="btn btn-primary" onclick="addFloor()">+ Add Floor</button>
+            <div class="btn-group">
+                <button class="btn btn-outline" onclick="resetRooms()" title="नयाँ दिनको लागि सबै कोठा ० बनाउनुहोस्">🔄 Reset Rooms</button>
+                <button class="btn btn-primary" onclick="addFloor()">+ Add Floor</button>
+            </div>
         </div>
         <div id="floorList"></div>
     </div>
@@ -254,7 +273,7 @@
         
         <div style="margin-top: 15px;">
             <button class="btn btn-success" style="width: 100%; padding: 12px; font-size: 1rem;" onclick="calculateDistribution(true)">
-                🔄 Calculate / Distribute Rooms
+                ✅ Calculate / Distribute Rooms
             </button>
         </div>
     </div>
@@ -280,7 +299,7 @@
                         <th>OUT Rooms</th>
                         <th>STAY Rooms</th>
                         <th>Total</th>
-                        <th class="no-print">Adjust</th>
+                        <th class="no-print">Reduce OUT</th>
                     </tr>
                 </thead>
                 <tbody id="resultBody"></tbody>
@@ -300,45 +319,54 @@
 
 <script>
     let floors = [
-        { id: 1, name: '2nd Floor', out: 8, stay: 4 },
+        { id: 1, name: '2nd Floor', out: 5, stay: 4 },
         { id: 2, name: '3rd Floor', out: 10, stay: 5 },
-        { id: 3, name: '4th Floor', out: 7, stay: 3 }
+        { id: 3, name: '4th Floor', out: 8, stay: 3 }
     ];
 
     let staffs = [
-        { id: 1, name: 'Ram', floorId: 1, doStay: true, reduced: false },
-        { id: 2, name: 'Sita', floorId: 2, doStay: true, reduced: false },
-        { id: 3, name: 'Hari', floorId: 3, doStay: false, reduced: false },
-        { id: 4, name: 'Gita', floorId: 2, doStay: true, reduced: false }
+        { id: 1, name: 'Ram', floorId: 1, doStay: true, reduceCount: 0 },
+        { id: 2, name: 'Sita', floorId: 2, doStay: true, reduceCount: 0 },
+        { id: 3, name: 'Hari', floorId: 3, doStay: false, reduceCount: 0 },
+        { id: 4, name: 'Gita', floorId: 2, doStay: true, reduceCount: 0 }
     ];
 
     let lastDistributionText = "";
 
     window.onload = function() {
-        document.getElementById('dateDisplay').innerText = new Date().toLocaleDateString('en-GB');
-        loadData();
-        renderFloors();
-        renderStaffs();
-        calculateDistribution(false);
-    };
-
-    function showToast(msg) {
-        const toast = document.getElementById('toast');
-        toast.innerText = msg;
-        toast.style.display = 'block';
-        setTimeout(() => { toast.style.display = 'none'; }, 2000);
-    }
-
-    function saveData() {
-localStorage.setItem('hk_floors_v2', JSON.stringify(floors));
-localStorage.setItem('hk_staffs_v2', JSON.stringify(staffs));
+document.getElementById('dateDisplay').innerText = new Date().toLocaleDateString('en-GB');
+loadData();
+renderFloors();
+renderStaffs();
+calculateDistribution(false);
+};
+function showToast(msg) {
+const toast = document.getElementById('toast');
+toast.innerText = msg;
+toast.style.display = 'block';
+setTimeout(() => { toast.style.display = 'none'; }, 2000);
+}
+function saveData() {
+localStorage.setItem('hk_floors_v4', JSON.stringify(floors));
+localStorage.setItem('hk_staffs_v4', JSON.stringify(staffs));
 showToast('✅ Data Saved');
 }
 function loadData() {
-const savedFloors = localStorage.getItem('hk_floors_v2');
-const savedStaffs = localStorage.getItem('hk_staffs_v2');
+const savedFloors = localStorage.getItem('hk_floors_v4');
+const savedStaffs = localStorage.getItem('hk_staffs_v4');
 if (savedFloors) floors = JSON.parse(savedFloors);
 if (savedStaffs) staffs = JSON.parse(savedStaffs);
+}
+function resetRooms() {
+floors.forEach(f => {
+f.out = 0;
+f.stay = 0;
+});
+staffs.forEach(s => s.reduceCount = 0);
+renderFloors();
+calculateDistribution(false);
+saveData();
+showToast('🔄 All Rooms Reset to 0');
 }
 function addFloor() {
 const newId = floors.length > 0 ? Math.max(...floors.map(f => f.id)) + 1 : 1;
@@ -348,19 +376,17 @@ renderStaffs();
 saveData();
 }
 function removeFloor(id) {
-if (floors.length <= 1) {
-alert("कम्तीमा १ वटा Floor हुनुपर्छ!");
-return;
-}
+if (floors.length <= 1) return;
 floors = floors.filter(f => f.id !== id);
 staffs.forEach(s => {
 if (!floors.some(f => f.id === s.floorId)) {
-s.floorId = floors[0].id;
+s.floorId = floors.id;
 }
 });
 renderFloors();
 renderStaffs();
 saveData();
+calculateDistribution(false);
 }
 function updateFloor(id, field, value) {
 const floor = floors.find(f => f.id === id);
@@ -368,6 +394,7 @@ if (floor) {
 floor[field] = field === 'name' ? value : Math.max(0, parseInt(value) || 0);
 if (field === 'name') renderStaffs();
 saveData();
+calculateDistribution(false);
 }
 }
 function renderFloors() {
@@ -379,31 +406,31 @@ container.innerHTML += <div class="row-item"> <input type="text" class="floor-na
 }
 function addStaff() {
 const newId = staffs.length > 0 ? Math.max(...staffs.map(s => s.id)) + 1 : 1;
-const defaultFloor = floors.length > 0 ? floors[0].id : 1;
-staffs.push({ id: newId, name: Staff ${newId}, floorId: defaultFloor, doStay: true, reduced: false });
+const defaultFloor = floors.length > 0 ? floors.id : 1;
+staffs.push({ id: newId, name: Staff ${newId}, floorId: defaultFloor, doStay: true, reduceCount: 0 });
 renderStaffs();
 saveData();
+calculateDistribution(false);
 }
 function removeStaff(id) {
-if (staffs.length <= 1) {
-alert("कम्तीमा १ जना Staff हुनुपर्छ!");
-return;
-}
+if (staffs.length <= 1) return;
 staffs = staffs.filter(s => s.id !== id);
 renderStaffs();
 saveData();
+calculateDistribution(false);
 }
 function updateStaff(id, field, value) {
 const staff = staffs.find(s => s.id === id);
 if (staff) {
 staff[field] = field === 'floorId' ? parseInt(value) : value;
 saveData();
+calculateDistribution(false);
 }
 }
-function toggleReduceOut(id) {
+function setReduceOut(id, count) {
 const staff = staffs.find(s => s.id === id);
 if (staff) {
-staff.reduced = !staff.reduced;
+staff.reduceCount = parseInt(count) || 0;
 saveData();
 calculateDistribution(false);
 }
@@ -418,42 +445,63 @@ let floorOptions = floors.map(f =>
 container.innerHTML += `
 
 
-
 ${floorOptions}
 ✕
-
 `;
 });
 }
 function calculateDistribution(resetReduced = false) {
 if (resetReduced) {
-staffs.forEach(s => s.reduced = false);
+staffs.forEach(s => s.reduceCount = 0);
 }
 const totalOut = floors.reduce((sum, f) => sum + f.out, 0);
 const totalStay = floors.reduce((sum, f) => sum + f.stay, 0);
 const numStaff = staffs.length;
 document.getElementById('summaryBar').innerHTML = <span>Total OUT: ${totalOut}</span> <span>Total STAY: ${totalStay}</span> <span>Total Staff: ${numStaff}</span>;
 if (numStaff === 0) return;
-// 1. Equal OUT distribution (±1 difference allowed automatically)
-let baseOut = Math.floor(totalOut / numStaff);
-let remOut = totalOut % numStaff;
-let staffTargets = staffs.map((s, idx) => ({
+// 1. Sort staff by their home floor's OUT room count (Descending)
+// Staff on floors with MORE OUT rooms get the +1 extra room;
+// Staff on floors with FEWER OUT rooms naturally get 1 less room.
+let staffTargets = staffs.map((s, originalIdx) => {
+let homeFloor = floors.find(f => f.id === s.floorId);
+let floorOutCount = homeFloor ? homeFloor.out : 0;
+return {
 ...s,
-targetOut: baseOut + (idx < remOut ? 1 : 0),
+originalIdx,
+floorOutCount,
+targetOut: 0,
 targetStay: 0,
 assignedOut: {},
 assignedStay: {}
-}));
-// Apply "-5 OUT Room" logic & redistribute with ±1 tolerance
+};
+});
+let sortedForOut = [...staffTargets].sort((a, b) => {
+if (b.floorOutCount !== a.floorOutCount) {
+return b.floorOutCount - a.floorOutCount;
+}
+return a.originalIdx - b.originalIdx;
+});
+let baseOut = Math.floor(totalOut / numStaff);
+let remOut = totalOut % numStaff;
+sortedForOut.forEach((st, idx) => {
+st.targetOut = baseOut + (idx < remOut ? 1 : 0);
+});
+// Apply custom "-N OUT Room" logic & redistribute to others (prioritizing higher OUT floors)
 let reducedPool = 0;
-let nonReducedStaff = [];
-staffTargets.forEach(st => {
-if (st.reduced) {
-let deduction = Math.min(5, st.targetOut);
+let nonReducedStaff = sortedForOut.filter(st => st.reduceCount === 0);
+if (nonReducedStaff.length === 0) {
+staffs.forEach(s => s.reduceCount = 0);
+sortedForOut.forEach(st => st.reduceCount = 0);
+nonReducedStaff = sortedForOut;
+}
+sortedForOut.forEach(st => {
+if (st.reduceCount > 0) {
+let deduction = Math.min(st.reduceCount, st.targetOut);
+st.actualReduced = deduction;
 st.targetOut -= deduction;
 reducedPool += deduction;
 } else {
-nonReducedStaff.push(st);
+st.actualReduced = 0;
 }
 });
 if (reducedPool > 0 && nonReducedStaff.length > 0) {
@@ -462,13 +510,16 @@ let extraRem = reducedPool % nonReducedStaff.length;
 nonReducedStaff.forEach((st, idx) => {
 st.targetOut += extraEach + (idx < extraRem ? 1 : 0);
 });
-} else if (reducedPool > 0 && nonReducedStaff.length === 0) {
-alert("सबै Staff को Room घटाउन मिल्दैन! कम्तीमा १ जना बाँकी हुनुपर्छ।");
-staffs.forEach(s => s.reduced = false);
-return calculateDistribution(false);
 }
-// 2. Equal STAY distribution for selected staff (±1 difference allowed)
-let stayStaff = staffTargets.filter(st => st.doStay);
+// 2. Equal STAY distribution for selected staff (prioritizing higher STAY floors for +1)
+let stayStaff = [...staffTargets]
+.filter(st => st.doStay)
+.sort((a, b) => {
+let fA = floors.find(f => f.id === a.floorId)?.stay || 0;
+let fB = floors.find(f => f.id === b.floorId)?.stay || 0;
+if (fB !== fA) return fB - fA;
+return a.originalIdx - b.originalIdx;
+});
 if (stayStaff.length > 0) {
 let baseStay = Math.floor(totalStay / stayStaff.length);
 let remStay = totalStay % stayStaff.length;
@@ -493,7 +544,7 @@ st.remainingOutNeed = needed;
 staffTargets.forEach(st => {
 while (st.remainingOutNeed > 0) {
 remFloorOut.sort((a, b) => b.count - a.count);
-let topFloor = remFloorOut[0];
+let topFloor = remFloorOut;
 if (!topFloor || topFloor.count <= 0) break;
 let take = Math.min(st.remainingOutNeed, topFloor.count);
 st.assignedOut[topFloor.name] = (st.assignedOut[topFloor.name] || 0) + take;
@@ -515,10 +566,10 @@ st.remainingStayNeed = needed - take;
 st.remainingStayNeed = needed;
 }
 });
-staffTargets.forEach(st => {
+   staffTargets.forEach(st => {
 while (st.remainingStayNeed > 0) {
 remFloorStay.sort((a, b) => b.count - a.count);
-let topFloor = remFloorStay[0];
+let topFloor = remFloorStay;
 if (!topFloor || topFloor.count <= 0) break;
 let take = Math.min(st.remainingStayNeed, topFloor.count);
 st.assignedStay[topFloor.name] = (st.assignedStay[topFloor.name] || 0) + take;
@@ -529,8 +580,8 @@ st.remainingStayNeed -= take;
 // 5. Render Results
 const tbody = document.getElementById('resultBody');
 tbody.innerHTML = '';
-let shareLines = [];
-shareLines.push(🏨 Housekeeping Room Distribution (${new Date().toLocaleDateString('en-GB')}));
+let shareLines =;
+shareLines.push(🏨 *Housekeeping Room Distribution* (${new Date().toLocaleDateString('en-GB')}));
 shareLines.push(Total OUT: ${totalOut} | Total STAY: ${totalStay});
 shareLines.push(------------------------);
 staffTargets.forEach(st => {
@@ -545,22 +596,24 @@ let stayHtml = stayDetails.length > 0
 ? stayDetails.map(d => <span class="badge badge-stay">${d}</span>).join(' ') +  <b>(${st.targetStay})</b>
 : (st.doStay ? '0' : 'No Stay');
 let totalAssigned = st.targetOut + st.targetStay;
-let reducedBadge = st.reduced ? <br><span class="badge badge-reduced">-5 OUT Applied</span> : '';
-let btnLabel = st.reduced ? '↩️ Undo' : '➖ 5 OUT';
-let btnStyle = st.reduced ? 'background:#6b7280;' : '';
+let reducedBadge = st.actualReduced > 0 ? <br><span class="badge badge-reduced">-${st.actualReduced} OUT Applied</span> : '';
+let reduceOptions =.map(num =>
+<option value="${num}" ${st.reduceCount === num ? 'selected' : ''}>${num === 0 ? 'Normal (0)' : '-' + num + ' OUT'}</option>
+).join('');
 tbody.innerHTML += `
-\({st.name}</b><br><small style="color:#6b7280;">(\){homeFloorName})${reducedBadge}
-${outHtml}${stayHtml}${totalAssigned}`;
+
+${reducedBadge}
+${outHtml}
+${stayHtml}
+${totalAssigned}
+`;
 let outText = outDetails.length > 0 ? outDetails.join(', ') : '0';
 let stayText = stayDetails.length > 0 ? stayDetails.join(', ') : (st.doStay ? '0' : 'No Stay');
-shareLines.push(👤 ${st.name} (${homeFloorName}));
+shareLines.push(👤 *${st.name}* (${homeFloorName}));
 shareLines.push(   • OUT (${st.targetOut}): ${outText});
 shareLines.push(   • STAY (${st.targetStay}): ${stayText});
-shareLines.push(   • Total: ${totalAssigned});
+shareLines.push(   • Total: *${totalAssigned}*);
 });
-if (totalStay > 0 && stayStaff.length === 0) {
-tbody.innerHTML += <tr><td colspan="5" style="color:red; text-align:center;">⚠️ STAY Room छ तर कोही पनि Staff लाई 'STAY गर्ने' टिक लगाइएको छैन!</td></tr>;
-}
 lastDistributionText = shareLines.join('\n');
 saveData();
 }
@@ -572,9 +625,9 @@ showToast('📋 Result Copied!');
 }
 function shareWhatsApp() {
 if (!lastDistributionText) return;
-window.open(https://wa.me{encodeURIComponent(lastDistributionText)}, '_blank');
+window.open(https://whatsapp.com{encodeURIComponent(lastDistributionText)}, '_blank');
 }
 function shareLINE() {
 if (!lastDistributionText) return;
 window.open(https://line.me{encodeURIComponent(lastDistributionText)}, '_blank');
-}
+} 
