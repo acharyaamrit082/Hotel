@@ -34,7 +34,23 @@ const fillSel=(s,fl,v)=>{s.innerHTML='';s.add(new Option('छैन','-1',v=='-1
 const syncF=()=>{let fl=getF();qa('.sf').forEach(s=>fillSel(s,fl,s.value));calc()};
 function updS(sv){if(!$('stotal').value)return;let c=Math.min(50,Math.max(1,+$('stotal').value||1));$('scnt').innerText=c;let d=$('staffs'),fl=getF(),old=sv||qa('.s-row').map(r=>({n:r.querySelector('.sn').value,f:r.querySelector('.sf').value,mx:r.querySelector('.mx').value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'}));d.innerHTML='';for(let i=0;i<c;i++){let ns=old[i]?.ns||0,off=old[i]?.off||0,r=mk('div',{className:'row s-row'+(off?' is-off':'')});r.dataset.ns=ns?'1':'0';r.dataset.off=off?'1':'0';let ob=mk('button',{type:'button',className:'on-btn'+(off?' off':''),innerText:off?'OFF':'ON',onclick:()=>{let x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('is-off',x);ob.classList.toggle('off',x);ob.innerText=x?'OFF':'ON';delete r.dataset.co;delete r.dataset.cs;calc()}});let s=mk('select',{className:'sf',onchange:calc});fillSel(s,fl,old[i]?old[i].f:(i<fl.length?i:'-1'));let b=mk('button',{type:'button',className:'st-btn'+(ns?' no':''),innerText:ns?'No Stay':'Stay OK',onclick:()=>{let x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.innerText=x?'No Stay':'Stay OK';delete r.dataset.cs;calc()}});r.append(ob,mk('input',{className:'sn',value:old[i]?.n||'Staff '+(i+1),style:'flex:1.2',oninput:calc}),s,mk('input',{className:'mx',type:'number',min:0,placeholder:'Max',value:old[i]?.mx??'',onfocus:sel,oninput:()=>{delete r.dataset.co;delete r.dataset.cs;calc()}}),b);d.append(r)}calc()}
 const alloc=(st,tot,k,cap)=>{while(tot>0){let el=st.filter(s=>cap(s)>0).sort((a,b)=>(a.tO+a.tS)-(b.tO+b.tS));if(!el.length)break;el[0][k]++;tot--}};
-const dist=(fl,st,k,ck,tk)=>fl.forEach((f,fi)=>{let fs=st.filter(x=>x.fi===fi&&x[tk]>0);for(let a=1;f[k]>0&&fs.length&&a;){a=0;fs.forEach(s=>{if(f[k]>0&&s[ck]<s[tk])s.map[fi][k]++,s[ck]++,f[k]--,a=1})}while(f[k]>0){let nd=st.find(s=>s[ck]<s[tk]);if(!nd)break;let g=Math.min(f[k],nd[tk]-nd[ck]);nd.map[fi][k]+=g;nd[ck]+=g;f[k]-=g}});
+const dist=(fl,st,k,ck,tk)=>{
+  fl.forEach((f,fi)=>{
+    let fs=st.filter(x=>x.fi===fi&&x[tk]>0);
+    for(let a=1;f[k]>0&&fs.length&&a;){
+      a=0;
+      fs.forEach(s=>{if(f[k]>0&&s[ck]<s[tk])s.map[fi][k]++,s[ck]++,f[k]--,a=1});
+    }
+  });
+  fl.forEach((f,fi)=>{
+    while(f[k]>0){
+      let nd=st.filter(s=>s[ck]<s[tk]).sort((a,b)=>(a.fi<0?999:Math.abs(a.fi-fi))-(b.fi<0?999:Math.abs(b.fi-fi)))[0];
+      if(!nd)break;
+      let g=Math.min(f[k],nd[tk]-nd[ck]);
+      nd.map[fi][k]+=g;nd[ck]+=g;f[k]-=g;
+    }
+  });
+};
 function adj(r,tp,cur,d){let dk=tp=='o'?'co':'cs',ck=tp=='o'?'curO':'curS',rem=tp=='o'?remO:remS;if(d<0)cur>0&&(r.dataset[dk]=cur-1,calc(r,tp));else if(!(tp=='s'&&r.dataset.ns=='1')){if(rem>0)r.dataset[dk]=cur+1;else{let dn=qa('.s-row').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;dn.dataset[dk]=Math.max(0,(+dn.dataset[ck]||0)-1);r.dataset[dk]=cur+1}calc()}}
 const dfH=d=>d?`<span class="df ${d>0?'df-p':'df-m'}">${d>0?'+'+d:d}</span>`:'';
 function calc(fr,ptp){let fl=getF(),allSr=qa('.s-row');if(!fl.length||!allSr.length)return;try{localStorage.setItem(K,JSON.stringify({t:$('stotal').value,f:qa('.f-row').map(r=>({n:r.querySelector('.fn').value,o:r.querySelector('.fo').value,s:r.querySelector('.fs').value})),s:allSr.map(r=>({n:r.querySelector('.sn').value,f:r.querySelector('.sf').value,mx:r.querySelector('.mx').value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'}))}))}catch(e){}let sr=allSr.filter(r=>r.dataset.off!=='1');let tO=fl.reduce((a,b)=>a+b.o,0),tS=fl.reduce((a,b)=>a+b.s,0);
