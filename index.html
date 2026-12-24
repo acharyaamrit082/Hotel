@@ -119,7 +119,7 @@ const $=i=>document.getElementById(i),mk=(t,p={})=>Object.assign(document.create
 const qa=(s,p=document)=>[...p.querySelectorAll(s)],q=(s,p=document)=>p.querySelector(s);
 const bt=(c,t,f)=>mk('button',{type:'button',className:c,innerText:t,onclick:f});
 const LS=localStorage,SID=LS.getItem('rm_sid')||('u'+Math.random().toString(36).slice(2,8));LS.setItem('rm_sid',SID);
-let PIN='',BR_NM='',MY_NM='',LAST_TS=0,MSG_CNT=0,UNREAD=0,SYNC_TM=null,IS_SYNC=0,HIS_DATA={},ST={uE:1,uL:1,uF:1},curL='ja',tx='',rO=0,rS=0,rE=0,CALC_DONE=0,SC_TX='';
+let PIN='',BR_NM='',MY_NM='',LAST_TS=0,MSG_CNT=0,UNREAD=0,SYNC_TM=null,IS_SYNC=0,HIS_DATA={},ST={uE:1,uL:1,uF:1},curL='ja',tx='',rO=0,rS=0,rE=0,CALC_DONE=0,SC_TX='',LAST_RESULT=null;
 
 const tSc=id=>{['pinSc','box','msgBox','hisBox'].forEach(x=>$(x).style.display=x===id?(x=='msgBox'||x=='hisBox'?'flex':'block'):'none');if(id==='msgBox'){UNREAD=0;$('mBdg').style.display='none';$('mList').scrollTop=$('mList').scrollHeight}};
 const notifyUser=(s,t)=>{try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.1;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.15);navigator.vibrate&&navigator.vibrate([150,50,150])}catch(e){}if('Notification'in window&&Notification.permission==='granted')new Notification(`🏢 ${BR_NM} - 💬 ${s}`,{body:t})};
@@ -139,7 +139,9 @@ async function enterPin(auto){
 const outPin=()=>{PIN&&fetch(`${DB}/rooms/${PIN}/online/${SID}.json`,{method:'DELETE'}).catch(()=>{});clearInterval(SYNC_TM);PIN='';LS.removeItem('rm_pin');tSc('pinSc')};
 
 async function fetchHis(){if(!PIN)return HIS_DATA;try{let h=await(await fetch(`${DB}/rooms/${PIN}/history.json`)).json();HIS_DATA=h||{};let cut=new Date(Date.now()-30*864e5).toLocaleDateString('en-CA');Object.keys(HIS_DATA).forEach(dt=>{if(dt<cut){delete HIS_DATA[dt];fetch(`${DB}/rooms/${PIN}/history/${dt}.json`,{method:'DELETE'}).catch(()=>{})}})}catch(e){}return HIS_DATA}
-async function openHis(){tSc('hisBox');$('hList').innerHTML='Loading...';await fetchHis();let h='';Object.keys(HIS_DATA).sort().reverse().forEach(dt=>h+=`<div class="h-it" onclick="loadHis('${dt}')"><div><b>📅 ${dt}</b><div style="font-size:11px;color:#555;margin-top:2px">${HIS_DATA[dt].sum||''}</div></div><span style="color:#0040dd;font-weight:700;font-size:12px">Open →</span></div>`);$('hList').innerHTML=h||'कुनै History भेटिएन'}
+function renderHis(){let h='';Object.keys(HIS_DATA).sort().reverse().forEach(dt=>h+=`<div class="h-it" onclick="loadHis('${dt}')"><div><b>📅 ${dt}</b><div style="font-size:11px;color:#555;margin-top:2px">${HIS_DATA[dt].sum||''}</div></div><div class="row" style="margin:0"><span style="color:#0040dd;font-weight:700;font-size:12px">Open →</span><button type="button" class="r" style="padding:5px 7px;font-size:11px" onclick="event.stopPropagation();delHis('${dt}')">🗑️ Delete</button></div></div>`);$('hList').innerHTML=h||'कुनै History भेटिएन'}
+async function openHis(){tSc('hisBox');$('hList').innerHTML='Loading...';await fetchHis();renderHis()}
+async function delHis(dt){if(!PIN||!HIS_DATA[dt]||!confirm(`${dt} को History हटाउने हो?`))return;try{let r=await fetch(`${DB}/rooms/${PIN}/history/${dt}.json`,{method:'DELETE'});if(!r.ok)throw new Error(`HTTP ${r.status}`);delete HIS_DATA[dt];renderHis()}catch(e){alert('History हटाउन सकिएन। इन्टरनेट जाँच गरेर फेरि प्रयास गर्नुहोस्।')}}
 
 function getHistStats(){
   let m={};
@@ -237,7 +239,7 @@ const dst=(fl,st,k,ck,tk)=>{
 };
 
 function adj(r,tp,cur,d){let dk='c'+tp,ck='cur'+tp.toUpperCase(),rem=tp=='o'?rO:(tp=='s'?rS:rE);if(d<0){if(cur>0){r.dataset[dk]=cur-1;calc(1,0)}}else if(!((tp=='s'||tp=='e')&&r.dataset.ns=='1')){if(rem>0)r.dataset[dk]=cur+1;else{let dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;dn.dataset[dk]=Math.max(0,(+dn.dataset[ck]||0)-1);r.dataset[dk]=cur+1}calc(1,0)}}
-function runCalc(){qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));CALC_DONE=1;calc(1,1)}
+function runCalc(){qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));CALC_DONE=1;calc(1,0)}
 function ref(){qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));if(CALC_DONE)calc(1,0)}
 function rst(){if(!confirm('सबै कोठाको सङ्ख्या ० (Reset) गर्ने हो?'))return;qa('.fr').forEach(r=>{q('.fo',r).value=q('.fs',r).value=q('.fe',r).value=q('.flo',r).value=q('.fdd',r).value='';r.dataset.dd='';r.classList.remove('f-ok');q('.fchk',r).checked=false});$('hl').innerHTML='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));CALC_DONE=0;sD()}
 
@@ -279,14 +281,27 @@ function sD(sv=1,svHis=0,stRes=null){
   let st=qa('.sr').map((r,i)=>{let sr=stRes?.[i];return{n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1'?1:0,off:r.dataset.off==='1'?1:0,co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,resO:sr?(sr.curO+sr.hlp):0,resS:sr?sr.curS:0,resE:sr?sr.curE:0}});
   let hlp=qa('.hr').map(r=>({si:q('.hs',r).value,fi:q('.hf',r).value,c:q('.hc',r).value}));
   let p={dt:$('dt').value,lng:curL,uE:ST.uE,uL:ST.uL,uF:ST.uF,fls:fl,sts:st,hlp,done:CALC_DONE,sum:$('sum').innerText};
+  if(stRes)LAST_RESULT=p;
   if(sv){try{LS.setItem(K,JSON.stringify(p))}catch(e){}pushCloud(p,svHis)}
 }
 
-const shareText=async(text,title='Room Distribution')=>{
+const saveSharedHistory=async()=>{
+  if(!PIN||!LAST_RESULT?.dt)return;
+  try{
+    let r=await fetch(`${DB}/rooms/${PIN}/history/${LAST_RESULT.dt}.json`,{method:'PUT',body:JSON.stringify(LAST_RESULT)});
+    if(!r.ok)throw new Error(`HTTP ${r.status}`);
+    HIS_DATA[LAST_RESULT.dt]=LAST_RESULT;
+  }catch(e){
+    alert('Share भयो, तर History save गर्न सकिएन। इन्टरनेट जाँच गरेर फेरि प्रयास गर्नुहोस्।');
+  }
+};
+
+const shareText=async(text,title='Room Distribution',onShared=null)=>{
   if(!text)return;
   if(navigator.share){
     try{
       await navigator.share({title,text});
+      if(onShared)await onShared();
       return;
     }catch(e){
       if(e?.name==='AbortError')return;
@@ -308,7 +323,7 @@ const shareText=async(text,title='Room Distribution')=>{
     prompt('Copy this message:',text);
   }
 };
-const shr=()=>shareText(tx,`${BR_NM||L('title')} - ${$('dt').value}`);
+const shr=()=>shareText(tx,`${BR_NM||L('title')} - ${$('dt').value}`,saveSharedHistory);
 
 function applyData(d){if(!d)return;if(d.dt)$('dt').value=d.dt;if(d.lng&&d.lng!==curL)setL(d.lng,1);if(d.uE!==undefined)tT('uE','no-e','eb','Eco',d.uE);if(d.uL!==undefined)tT('uL','no-l','lb','LO',d.uL);if(d.uF!==undefined)tT('uF','','fb','⚖️ Fair',d.uF);if(d.fls?.length){$('fls').innerHTML='';d.fls.forEach(f=>addF(f.n,f.o,f.s,f.e,f.dd,f.lo,f.ok))}if(d.sts?.length){$('st').value=d.sts.length;updS(d.sts);qa('.sr').forEach((r,i)=>{let s=d.sts[i];if(s)['co','cs','ce'].forEach(k=>{if(s[k]!==undefined)r.dataset[k]=s[k]})})}$('hl').innerHTML='';if(d.hlp?.length)d.hlp.forEach(h=>addH(h.si,h.fi,h.c));CALC_DONE=d.done?1:0;CALC_DONE?calc(0,0):sD()}
 
