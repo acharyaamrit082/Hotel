@@ -157,7 +157,7 @@ function showScore(){
   if(!arr.length){$('hList').innerHTML='<div style="text-align:center;padding:20px;color:#666">रिपोर्टको लागि History डेटा छैन</div>';return}
   let lines=[`📊 30-Day Report (${BR_NM}) - ${days} Days`,'----------------'],rows=arr.map(x=>{let tot=x.o+x.s+x.e,avg=(tot/(x.d||1)).toFixed(1);lines.push(`${x.n} (${x.d}d): Tot:${tot} (O:${x.o} S:${x.s} E:${x.e}) Avg:${avg}`);return`<tr><td><b>${x.n}</b></td><td>${x.d}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td><b>${tot}</b> (${avg})</td></tr>`}).join('');
   SC_TX=lines.join('\n');
-  $('hList').innerHTML=`<div class="top" style="background:#fff;padding:8px;border-radius:8px;border:1px solid #ddd"><b>📊 30-Day Summary (${days} Days)</b><button type="button" class="g" style="padding:5px 9px;font-size:11px" onclick="navigator.clipboard?.writeText(SC_TX).then(()=>alert('Report Copied!'))">Copy Report</button></div><div style="background:#fff;border-radius:8px;overflow-x:auto"><table><thead><tr><th>Staff<th>Days<th>Out<th>Stay<th>Eco<th>Total (Avg)</thead><tbody>${rows}</tbody></table></div>`;
+  $('hList').innerHTML=`<div class="top" style="background:#fff;padding:8px;border-radius:8px;border:1px solid #ddd"><b>📊 30-Day Summary (${days} Days)</b><button type="button" class="g" style="padding:5px 9px;font-size:11px" onclick="shareText(SC_TX,'30-Day Report')">Share Report</button></div><div style="background:#fff;border-radius:8px;overflow-x:auto"><table><thead><tr><th>Staff<th>Days<th>Out<th>Stay<th>Eco<th>Total (Avg)</thead><tbody>${rows}</tbody></table></div>`;
 }
 
 const loadHis=dt=>{if(HIS_DATA[dt]){IS_SYNC=1;applyData(HIS_DATA[dt]);IS_SYNC=0;tSc('box')}},sndMsg=async()=>{let i=$('mIn'),t=i.value.trim();if(!t||!PIN)return;i.value='';await fetch(`${DB}/rooms/${PIN}/msgs.json`,{method:'POST',body:JSON.stringify({u:MY_NM,t,tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})})});pullCloud()},delMsg=async id=>{if(PIN&&id){await fetch(`${DB}/rooms/${PIN}/msgs/${id}.json`,{method:'DELETE'});pullCloud()}};
@@ -282,7 +282,33 @@ function sD(sv=1,svHis=0,stRes=null){
   if(sv){try{LS.setItem(K,JSON.stringify(p))}catch(e){}pushCloud(p,svHis)}
 }
 
-const shr=()=>{if(!tx)return;navigator.clipboard?.writeText(tx).then(()=>alert(L('cop')+'!\n\n'+tx))};
+const shareText=async(text,title='Room Distribution')=>{
+  if(!text)return;
+  if(navigator.share){
+    try{
+      await navigator.share({title,text});
+      return;
+    }catch(e){
+      if(e?.name==='AbortError')return;
+    }
+  }
+  try{
+    if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(text);
+      alert(L('cop')+'!');
+    }else{
+      let ta=mk('textarea',{value:text,style:'position:fixed;left:-9999px'});
+      document.body.append(ta);ta.select();
+      let ok=document.execCommand&&document.execCommand('copy');
+      ta.remove();
+      if(ok)alert(L('cop')+'!');
+      else prompt('Copy this message:',text);
+    }
+  }catch(e){
+    prompt('Copy this message:',text);
+  }
+};
+const shr=()=>shareText(tx,`${BR_NM||L('title')} - ${$('dt').value}`);
 
 function applyData(d){if(!d)return;if(d.dt)$('dt').value=d.dt;if(d.lng&&d.lng!==curL)setL(d.lng,1);if(d.uE!==undefined)tT('uE','no-e','eb','Eco',d.uE);if(d.uL!==undefined)tT('uL','no-l','lb','LO',d.uL);if(d.uF!==undefined)tT('uF','','fb','⚖️ Fair',d.uF);if(d.fls?.length){$('fls').innerHTML='';d.fls.forEach(f=>addF(f.n,f.o,f.s,f.e,f.dd,f.lo,f.ok))}if(d.sts?.length){$('st').value=d.sts.length;updS(d.sts);qa('.sr').forEach((r,i)=>{let s=d.sts[i];if(s)['co','cs','ce'].forEach(k=>{if(s[k]!==undefined)r.dataset[k]=s[k]})})}$('hl').innerHTML='';if(d.hlp?.length)d.hlp.forEach(h=>addH(h.si,h.fi,h.c));CALC_DONE=d.done?1:0;CALC_DONE?calc(0,0):sD()}
 
