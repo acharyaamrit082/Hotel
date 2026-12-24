@@ -49,21 +49,21 @@ th{background:#0040dd;color:#fff;font-size:12px}tr:nth-child(even){background:#f
 </style>
 
 <div id="pinSc">
-  <h2 style="margin-bottom:4px">🔐 Branch Login</h2>
-  <p style="font-size:12px;color:#666;margin-bottom:12px">Branch Name र 4-Digit PIN दुवै मिलेपछि मात्र खुल्छ</p>
-  <span class="lbl-s">1. Branch Name (जस्तै: Osaka)</span><input id="brNm" placeholder="Branch को नाम" style="width:100%;padding:9px;text-align:center">
-  <span class="lbl-s">2. Branch PIN (4-Digit Password)</span><input type="tel" id="pinIn" maxlength="4" placeholder="1234" style="width:100%;font-size:20px;letter-spacing:6px;text-align:center;padding:8px">
-  <span class="lbl-s">3. Your Name (आफ्नो नाम)</span><input id="myNm" placeholder="तपाईँको नाम" style="width:100%;margin-bottom:14px;padding:9px;text-align:center">
+  <h2 id="l_loginTitle" style="margin-bottom:4px">🔐 Branch Login</h2>
+  <p id="l_loginSub" style="font-size:12px;color:#666;margin-bottom:12px">Branch Name र 4-Digit PIN दुवै मिलेपछि मात्र खुल्छ</p>
+  <span class="lbl-s" id="l_lblBr">1. Branch Name</span><input id="brNm" placeholder="Osaka" style="width:100%;padding:9px;text-align:center">
+  <span class="lbl-s" id="l_lblPin">2. Branch PIN (4-Digit)</span><input type="tel" id="pinIn" maxlength="4" placeholder="1234" style="width:100%;font-size:20px;letter-spacing:6px;text-align:center;padding:8px">
+  <span class="lbl-s" id="l_lblNm">3. Your Name</span><input id="myNm" placeholder="Staff" style="width:100%;margin-bottom:14px;padding:9px;text-align:center">
   <button type="button" class="b" id="lgnBtn" style="width:100%;padding:11px" onclick="enterPin()">Open Dashboard</button>
 </div>
 <div id="msgBox">
   <div class="top" style="border-bottom:1px solid #eee;padding-bottom:6px"><div class="row" style="margin:0"><h2>💬 SMS</h2><span class="tag-b" id="mPinTag"></span></div><button type="button" class="r" style="padding:5px 10px;font-size:12px" onclick="tSc('box')">✕ Back</button></div>
   <div class="msg-list" id="mList"></div>
-  <div class="row" style="margin:0"><input id="mIn" placeholder="म्यासेज लेख्नुहोस्..." style="padding:9px" onkeydown="if(event.key==='Enter')sndMsg()"><button type="button" class="b" style="flex:.35;padding:9px" onclick="sndMsg()">Send</button></div>
+  <div class="row" style="margin:0"><input id="mIn" placeholder="..." style="padding:9px" onkeydown="if(event.key==='Enter')sndMsg()"><button type="button" class="b" style="flex:.35;padding:9px" onclick="sndMsg()">Send</button></div>
 </div>
 
 <div id="hisBox">
-  <div class="top" style="border-bottom:1px solid #eee;padding-bottom:6px"><div class="row" style="margin:0"><h2>📅 History & Report</h2><span class="tag-b" id="hPinTag"></span></div><div class="row" style="margin:0"><button type="button" class="p" style="padding:5px 8px;font-size:11px" onclick="showScore()">📊 30-Day Report</button><button type="button" class="ts" style="padding:5px 8px;font-size:11px" onclick="openHis()">📅 Daily</button><button type="button" class="r" style="padding:5px 9px;font-size:11px" onclick="tSc('box')">✕</button></div></div>
+  <div class="top" style="border-bottom:1px solid #eee;padding-bottom:6px"><div class="row" style="margin:0"><h2 id="l_hisTitle">📅 History & Report</h2><span class="tag-b" id="hPinTag"></span></div><div class="row" style="margin:0"><button type="button" class="p" style="padding:5px 8px;font-size:11px" onclick="showScore()">📊 30d</button><button type="button" class="ts" style="padding:5px 8px;font-size:11px" onclick="openHis()">📅 Daily</button><button type="button" class="r" style="padding:5px 9px;font-size:11px" onclick="tSc('box')">✕</button></div></div>
   <div class="msg-list" id="hList"></div>
 </div>
 
@@ -80,15 +80,15 @@ th{background:#0040dd;color:#fff;font-size:12px}tr:nth-child(even){background:#f
     </div>
   </div>
 
-  <div class="top" style="margin-bottom:5px"><span style="font-size:11px;color:#1e8e3e;font-weight:700;background:#e6f7ed;padding:2px 7px;border-radius:4px" id="syncSt">🟢 Online: 1</span><input type="date" id="dt" onchange="sD()" style="max-width:130px;font-size:12px;padding:4px"></div>
+  <div class="top" style="margin-bottom:5px"><span style="font-size:11px;color:#1e8e3e;font-weight:700;background:#e6f7ed;padding:2px 7px;border-radius:4px" id="syncSt">🟢 Online: 1</span><input type="date" id="dt" onchange="markDirty();sD()" style="max-width:130px;font-size:12px;padding:4px"></div>
 
-  <div class="c"><div class="row lb floor-head"><span style="flex:1.1" id="t_fl">F</span><span>Out</span><span id="t_stay">Stay Total</span><span class="ec">Eco</span><span class="lc" style="color:#d97706">LO</span><span id="t_ddh" style="color:#d97706">DD</span><span style="width:48px;text-align:right">✅</span></div><div id="fls"></div><div class="top" style="margin-top:4px"><button type="button" class="g" id="t_addf" onclick="addF();sD()">+ F追加</button><button type="button" class="rmv-toggle" id="rmvBtn" onclick="toggleRemove()">Remove: OFF</button></div></div>
+  <div class="c"><div class="row lb floor-head"><span style="flex:1.1" id="t_fl">F</span><span>Out</span><span id="t_stay">Stay Total</span><span class="ec">Eco</span><span class="lc" style="color:#d97706">LO</span><span id="t_ddh" style="color:#d97706">DD</span><span style="width:48px;text-align:right">✅</span></div><div id="fls"></div><div class="top" style="margin-top:4px"><button type="button" class="g" id="t_addf" onclick="addF();markDirty();sD()">+ F追加</button><button type="button" class="rmv-toggle" id="rmvBtn" onclick="toggleRemove()">Remove: OFF</button></div></div>
 
   <div class="c">
     <div class="top">
       <div class="row" style="margin:0">
         <b style="font-size:13px"><span id="t_stf">スタッフ</span> (<span id="sc">3</span>)</b>
-        <span id="sbx" style="display:none"><input type="number" id="st" value="3" min="1" max="50" oninput="updS();sD()" style="max-width:55px;padding:4px"></span>
+        <span id="sbx" style="display:none"><input type="number" id="st" value="3" min="1" max="50" oninput="markDirty();updS();sD()" style="max-width:55px;padding:4px"></span>
         <button type="button" class="ts" id="tb1" onclick="tS()">人数変更</button>
       </div>
       <span style="font-size:11px;color:#555" id="t_shdr">出勤 | F | 上限 | 連泊</span>
@@ -107,40 +107,68 @@ th{background:#0040dd;color:#fff;font-size:12px}tr:nth-child(even){background:#f
     <table><thead><tr><th id="th_s">スタッフ<th id="th_f">F<th id="th_d">部屋詳細<th id="th_t">合計 (O/S<span class="ec">/E</span>)</thead><tbody id="tb"></table>
   </div>
 
-  <div class="c" style="border-left:4px solid #28a745"><div class="top"><div class="sub" style="border:0;margin:0;padding:0" id="t_ht">ヘルプ (F Out減 & スタッフOut増)</div><button type="button" class="g" id="t_addh" style="padding:4px 8px;font-size:11px" onclick="addH();sD()">+ ヘルプ</button></div><div class="row lb" style="margin-top:4px"><span style="flex:1.3" id="t_hs">スタッフ</span><span style="flex:1" id="t_hf">F</span><span style="flex:.8" id="t_ho">Help Out</span><span style="width:28px"></span></div><div id="hl"></div></div>
+  <div class="c" style="border-left:4px solid #28a745"><div class="top"><div class="sub" style="border:0;margin:0;padding:0" id="t_ht">ヘルプ (F Out減 & スタッフOut増)</div><button type="button" class="g" id="t_addh" style="padding:4px 8px;font-size:11px" onclick="addH();markDirty();sD()">+ ヘルプ</button></div><div class="row lb" style="margin-top:4px"><span style="flex:1.3" id="t_hs">スタッフ</span><span style="flex:1" id="t_hf">F</span><span style="flex:.8" id="t_ho">Help Out</span><span style="width:28px"></span></div><div id="hl"></div></div>
 
   <button type="button" class="note-btn" id="noteBtn" onclick="let b=$('noteBox');b.style.display=b.style.display==='block'?'none':'block'">📖 Note / Guide ▼</button>
   <div class="note-box" id="noteBox"></div>
 </div>
 <script>
-const DB="https://"+"hotel-room-fb040-default-rtdb"+".firebaseio.com",MP="Hotel1998@",K="rm_os_v38";
+const DB="https://"+"hotel-room-fb040-default-rtdb"+".firebaseio.com",K="rm_os_v38";
 const $=i=>document.getElementById(i),mk=(t,p={})=>Object.assign(document.createElement(t),p);
 const qa=(s,p=document)=>[...p.querySelectorAll(s)],q=(s,p=document)=>p.querySelector(s);
 const bt=(c,t,f)=>mk('button',{type:'button',className:c,innerText:t,onclick:f});
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const LS=localStorage,SID=LS.getItem('rm_sid')||('u'+Math.random().toString(36).slice(2,8));LS.setItem('rm_sid',SID);
-let PIN='',BR_NM='',MY_NM='',LAST_TS=0,MSG_CNT=0,UNREAD=0,SYNC_TM=null,IS_SYNC=0,HIS_DATA={},ST={uE:1,uL:1},curL='ja',tx='',rO=0,rS=0,rE=0,CALC_DONE=0,SC_TX='',LAST_RESULT=null;
+let PIN='',BR_NM='',MY_NM='',LAST_TS=0,MSG_CNT=0,UNREAD=0,SYNC_TM=null,IS_SYNC=0,HIS_DATA={},ST={uE:1,uL:1},curL='ja',tx='',rO=0,rS=0,rE=0,CALC_DONE=0,SC_TX='',LAST_RESULT=null,DIRTY_UNTIL=0,IN_FLIGHT_DEL=new Set();
+
+const isEditing=()=>!!document.activeElement?.closest('#box')&&['INPUT','SELECT'].includes(document.activeElement.tagName);
+const markDirty=()=>{DIRTY_UNTIL=Date.now()+4000};
 
 const tSc=id=>{['pinSc','box','msgBox','hisBox'].forEach(x=>$(x).style.display=x===id?(x=='msgBox'||x=='hisBox'?'flex':'block'):'none');if(id==='msgBox'){UNREAD=0;$('mBdg').style.display='none';$('mList').scrollTop=$('mList').scrollHeight}};
-const notifyUser=(s,t)=>{try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.1;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.15);navigator.vibrate&&navigator.vibrate([150,50,150])}catch(e){}if('Notification'in window&&Notification.permission==='granted')new Notification(`🏢 ${BR_NM} - 💬 ${s}`,{body:t})};
+const notifyUser=(s,t)=>{try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.1;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.15);navigator.vibrate&&navigator.vibrate([150,50,150])}catch(e){}if('Notification'in window&&Notification.permission==='granted')new Notification(`${BR_NM} - 💬 ${s}`,{body:t})};
 
 async function enterPin(auto){
   let b=$('brNm').value.trim(),p=$('pinIn').value.trim(),n=$('myNm').value.trim()||'Staff';
-  if(!b)return!auto&&alert('कृपया पहिले Branch Name लेख्नुहोस्!');if(!/^\d{4}$/.test(p))return!auto&&alert('कृपया ४ अङ्कको Branch PIN हाल्नुहोस्!');
-  $('lgnBtn').innerText='Checking...';
+  if(!b)return!auto&&alert(L('needBranch'));if(!/^\d{4}$/.test(p))return!auto&&alert(L('needPin'));
+  $('lgnBtn').innerText='...';
   try{
-    let ex=await(await fetch(`${DB}/rooms/${p}/branch.json`)).json();
-    if(ex){if(ex.trim().toLowerCase()!==b.toLowerCase()){$('lgnBtn').innerText='Open Dashboard';return!auto&&alert('❌ Branch Name र PIN मिलेन!')}b=ex}
-    else{if(auto){$('lgnBtn').innerText='Open Dashboard';return}let cf=prompt('नयाँ Branch सिर्जना गर्न Confirmation Password हाल्नुहोस्:');if(cf!==MP){$('lgnBtn').innerText='Open Dashboard';return alert('❌ गलत Confirmation Password!')}if(!(await fetch(`${DB}/rooms/${p}.json`,{method:'PATCH',body:JSON.stringify({branch:b,secret:cf})})).ok){$('lgnBtn').innerText='Open Dashboard';return alert('❌ Server बाट अनुमति अस्वीकृत भयो!')}}
-  }catch(e){$('lgnBtn').innerText='Open Dashboard';return!auto&&alert('❌ इन्टरनेट वा सर्भर समस्या!')}
-  $('lgnBtn').innerText='Open Dashboard';if(!auto&&'Notification'in window&&Notification.permission==='default')Notification.requestPermission();
-  PIN=p;BR_NM=b;MY_NM=n;LS.setItem('rm_pin',p);LS.setItem('rm_br',b);LS.setItem('rm_nm',n);$('pinTag').innerText=$('mPinTag').innerText=$('hPinTag').innerText=`🏢 ${BR_NM}`;LAST_TS=MSG_CNT=UNREAD=0;tSc('box');pullCloud();clearInterval(SYNC_TM);SYNC_TM=setInterval(pullCloud,2500);
+    let ex=await(await fetch(`${DB}/rooms/${encodeURIComponent(p)}/branch.json`)).json();
+    if(ex){if(String(ex).trim().toLowerCase()!==b.toLowerCase()){$('lgnBtn').innerText=L('openDash');return!auto&&alert(L('pinMismatch'))}b=String(ex)}
+    else{
+      if(auto){$('lgnBtn').innerText=L('openDash');return}
+      if(!confirm(L('createBranchConfirm')))return $('lgnBtn').innerText=L('openDash');
+      let res=await fetch(`${DB}/rooms/${encodeURIComponent(p)}.json`,{method:'PATCH',body:JSON.stringify({branch:b})});
+      if(!res.ok){$('lgnBtn').innerText=L('openDash');return alert(L('serverDenied'))}
+    }
+  }catch(e){$('lgnBtn').innerText=L('openDash');return!auto&&alert(L('netErr'))}
+  $('lgnBtn').innerText=L('openDash');if(!auto&&'Notification'in window&&Notification.permission==='default')Notification.requestPermission();
+  PIN=p;BR_NM=b;MY_NM=n;LS.setItem('rm_pin',p);LS.setItem('rm_br',b);LS.setItem('rm_nm',n);
+  $('pinTag').innerText=$('mPinTag').innerText=$('hPinTag').innerText=`🏢 ${BR_NM}`;
+  LAST_TS=MSG_CNT=UNREAD=0;tSc('box');pullCloud();clearInterval(SYNC_TM);SYNC_TM=setInterval(pullCloud,2500);
 }
-const outPin=()=>{PIN&&fetch(`${DB}/rooms/${PIN}/online/${SID}.json`,{method:'DELETE'}).catch(()=>{});clearInterval(SYNC_TM);PIN='';LS.removeItem('rm_pin');tSc('pinSc')};
+const outPin=()=>{PIN&&fetch(`${DB}/rooms/${encodeURIComponent(PIN)}/online/${encodeURIComponent(SID)}.json`,{method:'DELETE'}).catch(()=>{});clearInterval(SYNC_TM);PIN='';LS.removeItem('rm_pin');tSc('pinSc')};
 
-async function fetchHis(){if(!PIN)return HIS_DATA;try{let h=await(await fetch(`${DB}/rooms/${PIN}/history.json`)).json();HIS_DATA=h||{};let cut=new Date(Date.now()-30*864e5).toLocaleDateString('en-CA');Object.keys(HIS_DATA).forEach(dt=>{if(dt<cut){delete HIS_DATA[dt];fetch(`${DB}/rooms/${PIN}/history/${dt}.json`,{method:'DELETE'}).catch(()=>{})}})}catch(e){}return HIS_DATA}
-function renderHis(){let h='';Object.keys(HIS_DATA).sort().reverse().forEach(dt=>h+=`<div class="h-it" onclick="loadHis('${dt}')"><div><b>📅 ${dt}</b><div style="font-size:11px;color:#555;margin-top:2px">${HIS_DATA[dt].sum||''}</div></div><div class="row" style="margin:0"><span style="color:#0040dd;font-weight:700;font-size:12px">Open →</span><button type="button" class="r" style="padding:5px 7px;font-size:11px" onclick="event.stopPropagation();delHis('${dt}')">🗑️ Delete</button></div></div>`);$('hList').innerHTML=h||'कुनै History भेटिएन'}
+async function fetchHis(){if(!PIN)return HIS_DATA;try{let h=await(await fetch(`${DB}/rooms/${encodeURIComponent(PIN)}/history.json`)).json();HIS_DATA=h||{};let cut=new Date(Date.now()-30*864e5).toLocaleDateString('en-CA');Object.keys(HIS_DATA).forEach(dt=>{if(dt<cut){delete HIS_DATA[dt];fetch(`${DB}/rooms/${encodeURIComponent(PIN)}/history/${encodeURIComponent(dt)}.json`,{method:'DELETE'}).catch(()=>{})}})}catch(e){}return HIS_DATA}
+function renderHis(){
+  let h='';
+  Object.keys(HIS_DATA).sort().reverse().forEach(dt=>{
+    if(IN_FLIGHT_DEL.has('his:'+dt))return;
+    h+=`<div class="h-it" onclick="loadHis(${JSON.stringify(dt)})"><div><b>📅 ${esc(dt)}</b><div style="font-size:11px;color:#555;margin-top:2px">${esc(HIS_DATA[dt]?.sum||'')}</div></div><div class="row" style="margin:0"><span style="color:#0040dd;font-weight:700;font-size:12px">Open →</span><button type="button" class="r" style="padding:5px 7px;font-size:11px" onclick="event.stopPropagation();delHis(${JSON.stringify(dt)})">🗑️</button></div></div>`;
+  });
+  $('hList').innerHTML=h||esc(L('noHis'));
+}
 async function openHis(){if(!PIN)return;let p=prompt(L('historyPinPrompt'));if(p===null)return;if(p.trim()!==PIN)return alert(L('historyPinInvalid'));tSc('hisBox');$('hList').innerHTML='Loading...';await fetchHis();renderHis()}
-async function delHis(dt){if(!PIN||!HIS_DATA[dt]||!confirm(`${dt} को History हटाउने हो?`))return;try{let r=await fetch(`${DB}/rooms/${PIN}/history/${dt}.json`,{method:'DELETE'});if(!r.ok)throw new Error(`HTTP ${r.status}`);delete HIS_DATA[dt];renderHis()}catch(e){alert('History हटाउन सकिएन। इन्टरनेट जाँच गरेर फेरि प्रयास गर्नुहोस्।')}}
+async function delHis(dt){
+  let key='his:'+dt;
+  if(!PIN||!HIS_DATA[dt]||IN_FLIGHT_DEL.has(key)||!confirm(L('delHisConfirm').replace('{dt}',dt)))return;
+  IN_FLIGHT_DEL.add(key);
+  try{
+    let r=await fetch(`${DB}/rooms/${encodeURIComponent(PIN)}/history/${encodeURIComponent(dt)}.json`,{method:'DELETE'});
+    if(!r.ok)throw new Error(`HTTP ${r.status}`);
+    delete HIS_DATA[dt];renderHis();
+  }catch(e){alert(L('delErr'))}
+  finally{IN_FLIGHT_DEL.delete(key)}
+}
 
 function getHistStats(){
   let m={};
@@ -152,7 +180,6 @@ function getHistStats(){
   }));
   return m;
 }
-
 function getRecentRoomTotals(){
   let date=$('dt').value,parts=date.split('-').map(Number);
   if(parts.length!==3||parts.some(n=>!n))return{};
@@ -171,43 +198,117 @@ function getRecentRoomTotals(){
   });
   return totals;
 }
-
 function showScore(){
   let m=getHistStats(),days=Object.keys(HIS_DATA||{}).length,arr=Object.values(m).sort((a,b)=>(b.o+b.s+b.e)-(a.o+a.s+a.e));
-  if(!arr.length){$('hList').innerHTML='<div style="text-align:center;padding:20px;color:#666">रिपोर्टको लागि History डेटा छैन</div>';return}
-  let lines=[`📊 30-Day Report (${BR_NM}) - ${days} Days`,'----------------'],rows=arr.map(x=>{let tot=x.o+x.s+x.e,avg=(tot/(x.d||1)).toFixed(1);lines.push(`${x.n} (${x.d}d): Tot:${tot} (O:${x.o} Non-Eco:${x.s} E:${x.e}) Avg:${avg}`);return`<tr><td><b>${x.n}</b></td><td>${x.d}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td><b>${tot}</b> (${avg})</td></tr>`}).join('');
+  if(!arr.length){$('hList').innerHTML=`<div style="text-align:center;padding:20px;color:#666">${esc(L('noHis'))}</div>`;return}
+  let lines=[`📊 30-Day Report (${BR_NM}) - ${days} Days`,'----------------'],rows=arr.map(x=>{let tot=x.o+x.s+x.e,avg=(tot/(x.d||1)).toFixed(1);lines.push(`${x.n} (${x.d}d): Tot:${tot} (O:${x.o} Non-Eco:${x.s} E:${x.e}) Avg:${avg}`);return`<tr><td><b>${esc(x.n)}</b></td><td>${x.d}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td><b>${tot}</b> (${avg})</td></tr>`}).join('');
   SC_TX=lines.join('\n');
-  $('hList').innerHTML=`<div class="top" style="background:#fff;padding:8px;border-radius:8px;border:1px solid #ddd"><b>📊 30-Day Summary (${days} Days)</b><button type="button" class="g" style="padding:5px 9px;font-size:11px" onclick="shareText(SC_TX,'30-Day Report')">Share Report</button></div><div style="background:#fff;border-radius:8px;overflow-x:auto"><table><thead><tr><th>Staff<th>Days<th>Out<th>Non-Eco Stay<th>Eco<th>Total (Avg)</thead><tbody>${rows}</tbody></table></div>`;
+  $('hList').innerHTML=`<div class="top" style="background:#fff;padding:8px;border-radius:8px;border:1px solid #ddd"><b>📊 30-Day Summary (${days} Days)</b><button type="button" class="g" style="padding:5px 9px;font-size:11px" onclick="shareText(SC_TX,'30-Day Report')">Share</button></div><div style="background:#fff;border-radius:8px;overflow-x:auto"><table><thead><tr><th>Staff<th>Days<th>Out<th>Non-Eco Stay<th>Eco<th>Total (Avg)</thead><tbody>${rows}</tbody></table></div>`;
 }
 
-const loadHis=dt=>{if(HIS_DATA[dt]){IS_SYNC=1;applyData(HIS_DATA[dt]);IS_SYNC=0;tSc('box')}},sndMsg=async()=>{let i=$('mIn'),t=i.value.trim();if(!t||!PIN)return;i.value='';await fetch(`${DB}/rooms/${PIN}/msgs.json`,{method:'POST',body:JSON.stringify({u:MY_NM,t,tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})})});pullCloud()},delMsg=async id=>{if(PIN&&id){await fetch(`${DB}/rooms/${PIN}/msgs/${id}.json`,{method:'DELETE'});pullCloud()}};
-const pushCloud=p=>{if(PIN&&!IS_SYNC){LAST_TS=Date.now();p.ts=LAST_TS;fetch(`${DB}/rooms/${PIN}/data.json`,{method:'PUT',body:JSON.stringify(p)}).catch(()=>{})}};
-
-async function pullCloud(){if(!PIN)return;try{let now=Date.now();await fetch(`${DB}/rooms/${PIN}/online/${SID}.json`,{method:'PUT',body:JSON.stringify({n:MY_NM,t:now})});let all=await(await fetch(`${DB}/rooms/${PIN}.json`)).json();if(all?.online){let act=[];Object.entries(all.online).forEach(([k,v])=>now-v.t<12e3?act.push(v.n):(now-v.t>3e4&&fetch(`${DB}/rooms/${PIN}/online/${k}.json`,{method:'DELETE'}).catch(()=>{})));$('syncSt').innerText=`🟢 Online: ${act.length} (${act.join(', ')})`}if(all?.history)HIS_DATA=all.history;if(all?.data?.ts>LAST_TS){IS_SYNC=1;LAST_TS=all.data.ts;applyData(all.data);IS_SYNC=0}if(all?.msgs){let ent=Object.entries(all.msgs);$('mList').innerHTML=ent.map(([id,m])=>{let me=m.u===MY_NM;return`<div class="m-row ${me?'m-me':'m-oth'}"><div class="m-hdr"><span>${me?'You':m.u}</span><span>${m.tm||''}${me?`<span class="m-del" onclick="delMsg('${id}')">×</span>`:''}</span></div><div>${m.t}</div></div>`}).join('');if(ent.length>MSG_CNT){let lm=ent[ent.length-1][1];if($('msgBox').style.display!=='flex'&&MSG_CNT>0&&lm.u!==MY_NM){UNREAD+=(ent.length-MSG_CNT);$('mBdg').innerText=UNREAD;$('mBdg').style.display='inline-block';notifyUser(lm.u,lm.t)}MSG_CNT=ent.length;$('mList').scrollTop=$('mList').scrollHeight}}else{$('mList').innerHTML='';MSG_CNT=0}}catch(e){}}
-window.addEventListener('beforeunload',()=>PIN&&fetch(`${DB}/rooms/${PIN}/online/${SID}.json`,{method:'DELETE',keepalive:true}));
-const NOTES={
-  ne:`<b>📖 एप चलाउने तरिका (User Guide):</b><br>• <b>🔐 लगइन र सिङ्क:</b> एउटै Branch Name र PIN हालेर खोल्दा सबै स्टाफको मोबाइलमा डेटा Live Sync हुन्छ।<br>• <b>🏢 F (Floor) विवरण:</b> प्रत्येक F को Out, कुल Stay, Eco, LO र DD हाल्नुहोस्। Eco कुल Stay भित्र पर्छ; Non-Eco Stay = कुल Stay - Eco। काम सकिएपछि ✅ थिच्दा floor हरियो हुन्छ।<br>• <b>➖ DD र ➕ Help:</b> DD ले Non-Eco Stay घटाउँछ; Help ले floor को Out घटाएर मद्दत गर्ने staff को Out मा जोड्छ।<br>• <b>👷 Staff:</b> बिदामा हुनेलाई <b>OFF</b>, कोठा सीमा राख्न <b>Max</b>, र Stay/Eco नदिन <b>No Stay</b> छान्नुहोस्।<br>• <b>📍 Floor बाँडफाँड:</b> Out, Non-Eco Stay र Eco अलग-अलग सकेसम्म बराबर बाँडिन्छन्। पहिले सबै home-floor staff लाई प्राथमिकता दिइन्छ; बाँकी कोठा कम floor घुम्ने गरी बाँडिन्छ। +1 कोठा पछिल्ला ३० दिनको Out+Non-Eco Stay+Eco जम्मा कम भएको staff लाई पहिले दिइन्छ; एउटै दिन धेरै प्रकारमा +1 नदोहोरियोस् र सोही प्रकारको कम कोठा पाएकोलाई पनि हेरिन्छ। आजको History record हिसाबमा समावेश हुँदैन।<br>• <b>✏️ +/- र Share:</b> नतिजा हातैले सच्याउन र Share बाट अर्को app मा पठाउन सकिन्छ। History मा नतिजा Share सफल भएपछि मात्र save हुन्छ।<br>• <b>📅 History / Report / SMS:</b> History खोल्न PIN चाहिन्छ; Daily record खोल्न/हटाउन, 30-Day Report हेर्न र staff बीच SMS गर्न मिल्छ।`,
-  ja:`<b>📖 アプリの使い方と主な機能 (ガイド):</b><br>• <b>🔐 ログインと同期:</b> 同じBranch名とPINで入ると全員の画面がリアルタイム同期されます。<br>• <b>🏢 F (フロア) 入力:</b> 各FのOut・Stay合計・Eco・LO・DDを入力します。EcoはStay合計に含まれ、Non-Eco Stay = Stay合計 - Ecoです。完了したら✅を押すと緑色になります。<br>• <b>➖ DD と ➕ ヘルプ:</b> DDはNon-Eco Stayから減算され、ヘルプはFのOutを減らし担当スタッフのOutに加算します。<br>• <b>👷 スタッフ:</b> 休みは<b>OFF</b>、上限は<b>Max</b>、Stay/Ecoなしは<b>No Stay</b>を設定します。<br>• <b>📍 フロア割り当て:</b> Out・Non-Eco Stay・Ecoを別々にできるだけ均等に配分します。担当フロアのスタッフ全員を先に優先し、残りは訪問フロア数を抑えて配分します。+1室は直近30日間のOut+Non-Eco Stay+Eco累計が少ないスタッフを優先します。同じ日に複数種類の+1が重ならないようにし、当日の記録は履歴集計から除外します。<br>• <b>✏️ +/- と 共有:</b> 結果を手動調整して共有できます。Historyへの保存は、共有が正常に完了した後だけ行われます。<br>• <b>📅 履歴・30日レポート・SMS:</b> History閲覧にはPINが必要です。日次記録の閲覧/削除、30日レポート、チャットを利用できます。`,
-  en:`<b>📖 App User Guide & Features:</b><br>• <b>🔐 Login & Live Sync:</b> Enter the same Branch Name & PIN to sync data across devices.<br>• <b>🏢 Floor Setup:</b> Enter Out, Total Stay, Eco, LO and DD. Eco is included in Total Stay; Non-Eco Stay = Total Stay - Eco. Tap ✅ to mark a floor complete.<br>• <b>➖ DD & ➕ Help:</b> DD deducts from Non-Eco Stay; Help deducts from a floor's Out and adds it to the helping staff's Out.<br>• <b>👷 Staff:</b> Use <b>OFF</b> for absent staff, <b>Max</b> for a room limit, and <b>No Stay</b> to exclude staff from Stay/Eco.<br>• <b>📍 Allocation:</b> Out, Non-Eco Stay and Eco are split separately as evenly as possible. All home-floor staff are prioritized first; remaining rooms minimize floor visits. Any +1 remainder goes first to staff with the fewest Out+Non-Eco Stay+Eco rooms over the previous 30 days. Extra rooms are spread across categories when possible, and the selected date's record is excluded from its own history calculation.<br>• <b>✏️ +/- & Share:</b> Adjust and share results. History is saved only after sharing succeeds to another app.<br>• <b>📅 History / Report / SMS:</b> PIN is required to view History. Open/delete daily records, view the 30-day report, and message staff.`
+const loadHis=dt=>{if(HIS_DATA[dt]){IS_SYNC=1;applyData(HIS_DATA[dt]);IS_SYNC=0;tSc('box')}};
+const sndMsg=async()=>{let i=$('mIn'),t=i.value.trim();if(!t||!PIN)return;i.value='';await fetch(`${DB}/rooms/${encodeURIComponent(PIN)}/msgs.json`,{method:'POST',body:JSON.stringify({u:MY_NM,t,tm:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})})});pullCloud()};
+const delMsg=async id=>{
+  let key='msg:'+id;
+  if(!PIN||!id||IN_FLIGHT_DEL.has(key))return;
+  IN_FLIGHT_DEL.add(key);
+  try{
+    let r=await fetch(`${DB}/rooms/${encodeURIComponent(PIN)}/msgs/${encodeURIComponent(id)}.json`,{method:'DELETE'});
+    if(!r.ok)throw new Error(`HTTP ${r.status}`);
+    await pullCloud();
+  }catch(e){alert(L('delErr'))}
+  finally{IN_FLIGHT_DEL.delete(key)}
 };
+const pushCloud=p=>{if(PIN&&!IS_SYNC){LAST_TS=Date.now();p.ts=LAST_TS;fetch(`${DB}/rooms/${encodeURIComponent(PIN)}/data.json`,{method:'PUT',body:JSON.stringify(p)}).catch(()=>{})}};
 
+async function pullCloud(){
+  if(!PIN)return;
+  try{
+    let now=Date.now();
+    await fetch(`${DB}/rooms/${encodeURIComponent(PIN)}/online/${encodeURIComponent(SID)}.json`,{method:'PUT',body:JSON.stringify({n:MY_NM,t:now})});
+    let all=await(await fetch(`${DB}/rooms/${encodeURIComponent(PIN)}.json`)).json();
+    if(all?.online){
+      let act=[];
+      Object.entries(all.online).forEach(([k,v])=>now-v.t<12e3?act.push(v.n):(now-v.t>3e4&&fetch(`${DB}/rooms/${encodeURIComponent(PIN)}/online/${encodeURIComponent(k)}.json`,{method:'DELETE'}).catch(()=>{})));
+      $('syncSt').innerText=`🟢 Online: ${act.length} (${act.join(', ')})`;
+    }
+    if(all?.history){HIS_DATA=all.history;if($('hisBox').style.display==='flex')renderHis()}
+    if(all?.data?.ts>LAST_TS && !isEditing() && now>DIRTY_UNTIL){
+      IS_SYNC=1;LAST_TS=all.data.ts;applyData(all.data);IS_SYNC=0;
+    }
+    if(all?.msgs){
+      let ent=Object.entries(all.msgs).filter(([id])=>!IN_FLIGHT_DEL.has('msg:'+id));
+      $('mList').innerHTML=ent.map(([id,m])=>{
+        let me=m.u===MY_NM;
+        return`<div class="m-row ${me?'m-me':'m-oth'}"><div class="m-hdr"><span>${me?'You':esc(m.u)}</span><span>${esc(m.tm||'')}${me?`<span class="m-del" onclick="delMsg(${JSON.stringify(id)})">×</span>`:''}</span></div><div>${esc(m.t)}</div></div>`;
+      }).join('');
+      if(ent.length>MSG_CNT){
+        let lm=ent[ent.length-1][1];
+        if($('msgBox').style.display!=='flex'&&MSG_CNT>0&&lm.u!==MY_NM){UNREAD+=(ent.length-MSG_CNT);$('mBdg').innerText=UNREAD;$('mBdg').style.display='inline-block';notifyUser(lm.u,lm.t)}
+        MSG_CNT=ent.length;$('mList').scrollTop=$('mList').scrollHeight;
+      }else MSG_CNT=ent.length;
+    }else{$('mList').innerHTML='';MSG_CNT=0}
+  }catch(e){}
+}
+window.addEventListener('beforeunload',()=>PIN&&fetch(`${DB}/rooms/${encodeURIComponent(PIN)}/online/${encodeURIComponent(SID)}.json`,{method:'DELETE',keepalive:true}));
+
+const NOTES={
+  ne:`<b>📖 एप चलाउने तरिका:</b> Branch Name र PIN बाट Live Sync हुन्छ। Eco कुल Stay भित्र पर्छ। Floor हटाउँदा स्टाफ/Help को floor स्वतः मिलाइन्छ।`,
+  ja:`<b>📖 使い方:</b> Branch名とPINで同期します。EcoはStay合計に含まれます。フロア削除時はスタッフ/ヘルプの担当も自動調整されます。`,
+  en:`<b>📖 Guide:</b> Syncs by Branch & PIN. Eco is included in Total Stay. Removing a floor safely remaps staff/help assignments.`
+};
 const I18N={
-  ja:{title:'客室割り当て',fl:'F',stayTotal:'Stay合計',nonEcoStay:'Non-Eco Stay',nonEcoShort:'🅢',ddh:'DD',addf:'+ F追加',stf:'スタッフ',edit:'人数変更',done:'完了',shdr:'出勤 | F | 上限 | 連泊',calc:'計算する',rst:'部屋リセット',ref:'再配分',shr:'共有',cop:'コピー完了',th_d:'部屋詳細',th_t:'合計',ht:'ヘルプ (F Out減 & スタッフOut増)',addh:'+ ヘルプ',ho:'Help Out',none:'なし',sok:'Stay可',sno:'Stay不可',tot:'合計',rem:'残り部屋',wait:'「計算する」を押してください',nbtn:'📖 Note / 使い方 ▼',rmv:'削除',historyPinPrompt:'履歴を見るにはBranch PINを入力してください:',historyPinInvalid:'Branch PINが正しくありません。'},
-  ne:{title:'Room Distribution',fl:'F',stayTotal:'कुल Stay',nonEcoStay:'Non-Eco Stay',nonEcoShort:'🅢',ddh:'DD',addf:'+ F थप्नुहोस्',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | F | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',shr:'Share',cop:'Copied',th_d:'कोठा विवरण',th_t:'जम्मा',ht:'Staff Help (F Out बाट घट्ने & Staff Out मा +)',addh:'+ Help',ho:'Help Out',none:'छैन',sok:'Stay OK',sno:'No Stay',tot:'कुल',rem:'बाँकी कोठा',wait:'कोठा बाँड्न Calculate थिच्नुहोस्',nbtn:'📖 Note / चलाउने तरिका ▼',rmv:'हटाउने',historyPinPrompt:'History हेर्न Branch PIN हाल्नुहोस्:',historyPinInvalid:'Branch PIN मिलेन।'},
-  en:{title:'Room Distribution',fl:'F',stayTotal:'Stay Total',nonEcoStay:'Non-Eco Stay',nonEcoShort:'🅢',ddh:'DD',addf:'+ Add F',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | F | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',shr:'Share',cop:'Copied',th_d:'Room Details',th_t:'Total',ht:'Staff Help (Deduct F Out & + Staff Out)',addh:'+ Help',ho:'Help Out',none:'None',sok:'Stay OK',sno:'No Stay',tot:'Total',rem:'Remaining',wait:'Press Calculate to distribute',nbtn:'📖 Note / User Guide ▼',rmv:'Remove',historyPinPrompt:'Enter the Branch PIN to view History:',historyPinInvalid:'Incorrect Branch PIN.'}
+  ja:{title:'客室割り当て',fl:'F',stayTotal:'Stay合計',nonEcoStay:'Non-Eco Stay',nonEcoShort:'🅢',ddh:'DD',addf:'+ F追加',stf:'スタッフ',edit:'人数変更',done:'完了',shdr:'出勤 | F | 上限 | 連泊',calc:'計算する',rst:'部屋リセット',ref:'再配分',shr:'共有',cop:'コピー完了',th_d:'部屋詳細',th_t:'合計',ht:'ヘルプ (F Out減 & スタッフOut増)',addh:'+ ヘルプ',ho:'Help Out',none:'なし',sok:'Stay可',sno:'Stay不可',tot:'合計',rem:'残り部屋',wait:'「計算する」を押してください',nbtn:'📖 Note / 使い方 ▼',rmv:'削除',historyPinPrompt:'履歴を見るにはBranch PINを入力してください:',historyPinInvalid:'Branch PINが正しくありません。',openDash:'ダッシュボードを開く',needBranch:'Branch名を入力してください。',needPin:'4桁のPINを入力してください。',pinMismatch:'Branch名とPINが一致しません。',createBranchConfirm:'新しいBranchを作成しますか？',serverDenied:'サーバーで拒否されました。',netErr:'通信エラーが発生しました。',delHisConfirm:'{dt} の履歴を削除しますか？',delErr:'削除できませんでした。',noHis:'履歴データがありません。',loginTitle:'🔐 Branch ログイン',loginSub:'Branch名と4桁PINで入室',lblBr:'1. Branch 名',lblPin:'2. Branch PIN (4桁)',lblNm:'3. あなたの名前',hisTitle:'📅 履歴とレポート'},
+  ne:{title:'Room Distribution',fl:'F',stayTotal:'कुल Stay',nonEcoStay:'Non-Eco Stay',nonEcoShort:'🅢',ddh:'DD',addf:'+ F थप्नुहोस्',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | F | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',shr:'Share',cop:'Copied',th_d:'कोठा विवरण',th_t:'जम्मा',ht:'Staff Help',addh:'+ Help',ho:'Help Out',none:'छैन',sok:'Stay OK',sno:'No Stay',tot:'कुल',rem:'बाँकी कोठा',wait:'Calculate थिच्नुहोस्',nbtn:'📖 Note ▼',rmv:'हटाउने',historyPinPrompt:'History हेर्न Branch PIN हाल्नुहोस्:',historyPinInvalid:'Branch PIN मिलेन।',openDash:'Open Dashboard',needBranch:'कृपया Branch Name लेख्नुहोस्।',needPin:'कृपया ४ अङ्कको PIN हाल्नुहोस्।',pinMismatch:'Branch Name र PIN मिलेन।',createBranchConfirm:'नयाँ Branch सिर्जना गर्ने हो?',serverDenied:'सर्भरबाट अनुमति अस्वीकृत भयो।',netErr:'इन्टरनेट वा सर्भर समस्या।',delHisConfirm:'{dt} को History हटाउने हो?',delErr:'हटाउन सकिएन।',noHis:'कुनै History भेटिएन।',loginTitle:'🔐 Branch Login',loginSub:'Branch Name र 4-Digit PIN मिलेपछि मात्र खुल्छ',lblBr:'1. Branch Name',lblPin:'2. Branch PIN (4-Digit)',lblNm:'3. Your Name',hisTitle:'📅 History & Report'},
+  en:{title:'Room Distribution',fl:'F',stayTotal:'Stay Total',nonEcoStay:'Non-Eco Stay',nonEcoShort:'🅢',ddh:'DD',addf:'+ Add F',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | F | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',shr:'Share',cop:'Copied',th_d:'Room Details',th_t:'Total',ht:'Staff Help',addh:'+ Help',ho:'Help Out',none:'None',sok:'Stay OK',sno:'No Stay',tot:'Total',rem:'Remaining',wait:'Press Calculate',nbtn:'📖 Note ▼',rmv:'Remove',historyPinPrompt:'Enter Branch PIN to view History:',historyPinInvalid:'Incorrect Branch PIN.',openDash:'Open Dashboard',needBranch:'Enter Branch Name.',needPin:'Enter 4-digit PIN.',pinMismatch:'Branch Name and PIN do not match.',createBranchConfirm:'Create a new Branch?',serverDenied:'Denied by server.',netErr:'Network error.',delHisConfirm:'Delete history for {dt}?',delErr:'Failed to delete.',noHis:'No history found.',loginTitle:'🔐 Branch Login',loginSub:'Requires Branch Name & 4-Digit PIN',lblBr:'1. Branch Name',lblPin:'2. Branch PIN (4-Digit)',lblNm:'3. Your Name',hisTitle:'📅 History & Report'}
 },L=k=>I18N[curL][k]||I18N.ja[k];
 
-function setL(l,sk){curL=I18N[l]?l:'ja';$('lng').value=curL;$('t_title').innerText=L('title');$('t_fl').innerText=$('t_ddh').innerText=$('th_f').innerText=L('fl');$('t_stay').innerText=L('stayTotal');$('t_ddh').innerText=L('ddh');$('t_addf').innerText=L('addf');$('t_stf').innerText=$('t_hs').innerText=$('th_s').innerText=L('stf');$('tb1').innerText=$('sbx').style.display==='none'?L('edit'):L('done');$('t_shdr').innerText=L('shdr');$('t_calc').innerText=L('calc');$('t_rst').innerText=L('rst');$('t_ref').innerText=L('ref');$('bs').innerText=L('shr');$('th_d').innerText=L('th_d');$('th_t').innerHTML=`${L('th_t')} (O/NE<span class="ec">/E</span>)`;$('t_ht').innerText=L('ht');$('t_addh').innerText=L('addh');$('t_ho').innerText=L('ho');$('noteBtn').innerText=L('nbtn');$('rmvBtn').innerText=$('box').classList.contains('remove-mode')?`${L('rmv')}: ON`:`${L('rmv')}: OFF`;$('noteBox').innerHTML=NOTES[curL];qa('.sb').forEach(b=>b.innerText=b.classList.contains('no')?L('sno'):L('sok'));if(!sk){sA(0);CALC_DONE?calc(1):sD()}}
+function setL(l,sk){
+  curL=I18N[l]?l:'ja';$('lng').value=curL;
+  ['loginTitle','loginSub','lblBr','lblPin','lblNm','hisTitle'].forEach(k=>{if($('l_'+k))$('l_'+k).innerText=L(k)});
+  $('lgnBtn').innerText=L('openDash');
+  $('t_title').innerText=L('title');$('t_fl').innerText=$('t_ddh').innerText=$('th_f').innerText=L('fl');$('t_stay').innerText=L('stayTotal');$('t_addf').innerText=L('addf');$('t_stf').innerText=$('t_hs').innerText=$('th_s').innerText=L('stf');$('tb1').innerText=$('sbx').style.display==='none'?L('edit'):L('done');$('t_shdr').innerText=L('shdr');$('t_calc').innerText=L('calc');$('t_rst').innerText=L('rst');$('t_ref').innerText=L('ref');$('bs').innerText=L('shr');$('th_d').innerText=L('th_d');$('th_t').innerHTML=`${L('th_t')} (O/NE<span class="ec">/E</span>)`;$('t_ht').innerText=L('ht');$('t_addh').innerText=L('addh');$('t_ho').innerText=L('ho');$('noteBtn').innerText=L('nbtn');$('rmvBtn').innerText=$('box').classList.contains('remove-mode')?`${L('rmv')}: ON`:`${L('rmv')}: OFF`;$('noteBox').innerHTML=NOTES[curL];
+  qa('.sb').forEach(b=>b.innerText=b.classList.contains('no')?L('sno'):L('sok'));
+  if(!sk){sA(0);CALC_DONE?calc(1):sD()}
+}
 
-const nxt=e=>{if(e.key==='Enter'){e.preventDefault();let a=qa('#fls input[type="number"]').filter(x=>x.offsetParent),i=a.indexOf(e.target);i>-1&&i<a.length-1?a[i+1].focus():e.target.blur()}},ni=(c,v,s,f)=>mk('input',{className:c,type:'number',inputMode:'numeric',enterKeyHint:'next',min:0,value:v,style:s||'',onfocus:e=>e.target.select(),oninput:f,onkeydown:nxt});
-const tT=(k,cl,bi,lb,v)=>{ST[k]=v!==undefined?+v:+!ST[k];cl&&$('box').classList.toggle(cl,!ST[k]);$(bi).classList.toggle('off',!ST[k]);$(bi).innerText=`${lb}: ${ST[k]?'ON':'OFF'}`;v===undefined&&(CALC_DONE?calc(1):sD())};
-const tS=()=>{let b=$('sbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tb1').innerText=h?L('done'):L('edit');h&&$('st').focus()},tAdj=()=>{$('resBox').classList.toggle('show-all-adj');$('bAdj').style.background=$('resBox').classList.contains('show-all-adj')?'#0040dd':'#6c757d'};
-
+const nxt=e=>{if(e.key==='Enter'){e.preventDefault();let a=qa('#fls input[type="number"]').filter(x=>x.offsetParent),i=a.indexOf(e.target);i>-1&&i<a.length-1?a[i+1].focus():e.target.blur()}};
+const ni=(c,v,s,f)=>mk('input',{className:c,type:'number',inputMode:'numeric',enterKeyHint:'next',min:0,value:v,style:s||'',onfocus:e=>e.target.select(),oninput:e=>{markDirty();f&&f(e)},onkeydown:nxt});
+const tT=(k,cl,bi,lb,v)=>{ST[k]=v!==undefined?+v:+!ST[k];cl&&$('box').classList.toggle(cl,!ST[k]);$(bi).classList.toggle('off',!ST[k]);$(bi).innerText=`${lb}: ${ST[k]?'ON':'OFF'}`;v===undefined&&(markDirty(),CALC_DONE?calc(1):sD())};
+const tS=()=>{let b=$('sbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tb1').innerText=h?L('done'):L('edit');h&&$('st').focus()};
+const tAdj=()=>{$('resBox').classList.toggle('show-all-adj');$('bAdj').style.background=$('resBox').classList.contains('show-all-adj')?'#0040dd':'#6c757d'};
 const toggleRemove=()=>{let on=$('box').classList.toggle('remove-mode');$('rmvBtn').innerText=`${L('rmv')}: ${on?'ON':'OFF'}`};
-const addF=(n='',o='',s='',e='',dd='',lo='',ok=0)=>{let f=$('fls'),r=mk('div',{className:'row fr'+(ok?' f-ok':'')});r.dataset.dd=dd;let ck=mk('input',{type:'checkbox',className:'fchk',checked:!!ok,onchange:()=>{r.classList.toggle('f-ok',ck.checked);sD()}});let ddInput=ni('fdd',dd==0?'':(dd||''),'border-color:#f59e0b',e=>{r.dataset.dd=e.target.value===''?'':Math.max(0,+e.target.value||0);sD()});r.append(mk('input',{className:'fn',value:n||(f.children.length+2)+'F',style:'flex:1.1',oninput:()=>sA(1)}),...[o,s,e,lo].map((v,i)=>ni(['fo','fs','fe ec','flo lc'][i],v==0?'':v,i===3?'border-color:#f59e0b':'',()=>sD())),ddInput,ck,bt('rmv r','X',()=>f.children.length>1&&(r.remove(),sA(1))));f.append(r)};
-const addH=(si='0',fi='0',c=1)=>{let r=mk('div',{className:'row hr'});r.append(mk('select',{className:'hs',style:'flex:1.3',onchange:()=>sD()}),mk('select',{className:'hf',style:'flex:1',onchange:()=>sD()}),ni('hc',c,'flex:.8',()=>sD()),bt('r','X',()=>{r.remove();sD()}));$('hl').append(r);sHO(r,si,fi)};
+
+function remapFloorRefs(removedIdx){
+  qa('.sr').forEach(r=>{
+    let s=q('.sf',r),v=+s.value;
+    if(v===removedIdx)s.value='-1';
+    else if(v>removedIdx)s.value=String(v-1);
+  });
+  qa('.hr').forEach(r=>{
+    let s=q('.hf',r),v=+s.value;
+    if(v===removedIdx)s.value='0';
+    else if(v>removedIdx)s.value=String(v-1);
+  });
+}
+
+const addF=(n='',o='',s='',e='',dd='',lo='',ok=0)=>{
+  let f=$('fls'),r=mk('div',{className:'row fr'+(ok?' f-ok':'')});r.dataset.dd=dd;
+  let ck=mk('input',{type:'checkbox',className:'fchk',checked:!!ok,onchange:()=>{markDirty();r.classList.toggle('f-ok',ck.checked);sD()}});
+  let ddInput=ni('fdd',dd==0?'':(dd||''),'border-color:#f59e0b',e=>{r.dataset.dd=e.target.value===''?'':Math.max(0,+e.target.value||0);sD()});
+  let fn=mk('input',{className:'fn',value:n||(f.children.length+2)+'F',style:'flex:1.1',oninput:()=>{markDirty();sA(1)}});
+  let rmBtn=bt('rmv r','X',()=>{
+    let rows=qa('.fr','#fls');if(rows.length<=1)return;
+    let idx=rows.indexOf(r);r.remove();remapFloorRefs(idx);markDirty();sA(1);
+  });
+  r.append(fn,...[o,s,e,lo].map((v,i)=>ni(['fo','fs','fe ec','flo lc'][i],v==0?'':v,i===3?'border-color:#f59e0b':'',()=>sD())),ddInput,ck,rmBtn);
+  f.append(r);
+};
+const addH=(si='0',fi='0',c=1)=>{let r=mk('div',{className:'row hr'});r.append(mk('select',{className:'hs',style:'flex:1.3',onchange:()=>{markDirty();sD()}}),mk('select',{className:'hf',style:'flex:1',onchange:()=>{markDirty();sD()}}),ni('hc',c,'flex:.8',()=>sD()),bt('r','X',()=>{r.remove();markDirty();sD()}));$('hl').append(r);sHO(r,si,fi)};
 const sHO=(r,ds,df)=>{let fl=qa('.fr').map((x,i)=>q('.fn',x).value.trim()||(i+2)+'F'),st=qa('.sr').map((x,i)=>q('.sn',x).value.trim()||'Staff '+(i+1));[['.hs',st,ds],['.hf',fl,df]].forEach(([c,a,d])=>{let s=q(c,r),v=d!==undefined?d:s.value;s.innerHTML='';a.forEach((m,x)=>s.add(new Option(m,x,v==x,v==x)))})};
-const sA=sv=>{let fl=gRF();qa('.sf').forEach(s=>fS(s,fl,s.value));qa('.hr').forEach(r=>sHO(r));sv&&sD()},gRF=()=>qa('.fr').map((r,i)=>{let stayTotal=Math.max(0,+q('.fs',r).value||0),eco=ST.uE?Math.max(0,+q('.fe',r).value||0):0;if(eco>stayTotal){eco=stayTotal;q('.fe',r).value=eco}return{name:q('.fn',r).value.trim()||(i+2)+'F',rO:Math.max(0,+q('.fo',r).value||0),rS:stayTotal-eco,e:eco,dd:Math.max(0,+r.dataset.dd||0),lo:ST.uL?Math.max(0,+q('.flo',r).value||0):0,ok:q('.fchk',r)?.checked?1:0}}),fS=(s,fl,v)=>{s.innerHTML='';s.add(new Option(L('none'),'-1',v=='-1',v=='-1'));fl.forEach((x,j)=>s.add(new Option(x.name,j,v==j,v==j)))};
+const sA=sv=>{let fl=gRF();qa('.sf').forEach(s=>fS(s,fl,s.value));qa('.hr').forEach(r=>sHO(r));sv&&sD()};
+const gRF=()=>qa('.fr').map((r,i)=>{let stayTotal=Math.max(0,+q('.fs',r).value||0),eco=ST.uE?Math.max(0,+q('.fe',r).value||0):0;if(eco>stayTotal){eco=stayTotal;q('.fe',r).value=eco}return{name:q('.fn',r).value.trim()||(i+2)+'F',rO:Math.max(0,+q('.fo',r).value||0),rS:stayTotal-eco,e:eco,dd:Math.max(0,+r.dataset.dd||0),lo:ST.uL?Math.max(0,+q('.flo',r).value||0):0,ok:q('.fchk',r)?.checked?1:0}});
+const fS=(s,fl,v)=>{s.innerHTML='';s.add(new Option(L('none'),'-1',v=='-1',v=='-1'));fl.forEach((x,j)=>s.add(new Option(x.name,j,v==j,v==j)))};
 
 function updS(sv){
   if(!$('st').value)return;let c=Math.min(50,Math.max(1,+$('st').value||1));$('sc').innerText=c;
@@ -216,25 +317,21 @@ function updS(sv){
   for(let i=0;i<c;i++){
     let ns=old[i]?.ns||0,off=old[i]?.off||0,r=mk('div',{className:'row sr'+(off?' off-r':'')});
     r.dataset.ns=ns?'1':'0';r.dataset.off=off?'1':'0';
-    let ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{let x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.innerText=x?'OFF':'ON';['co','cs','ce'].forEach(k=>delete r.dataset[k]);sD()});
-    let s=mk('select',{className:'sf',onchange:()=>sD()});fS(s,fl,old[i]?old[i].f:(i<fl.length?i:'-1'));
-    let b=bt('sb'+(ns?' no':''),ns?L('sno'):L('sok'),()=>{let x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.innerText=x?L('sno'):L('sok');delete r.dataset.cs;delete r.dataset.ce;sD()});
-    r.append(ob,mk('input',{className:'sn',value:old[i]?.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>sA(1)}),s,ni('mx',old[i]?.mx??'','',()=>{['co','cs','ce'].forEach(k=>delete r.dataset[k]);sD()}),b);
-    q('.mx',r).placeholder='Max';d.append(r);
+    let ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{markDirty();let x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.innerText=x?'OFF':'ON';['co','cs','ce'].forEach(k=>delete r.dataset[k]);sD()});
+    let s=mk('select',{className:'sf',onchange:()=>{markDirty();sD()}});fS(s,fl,old[i]?old[i].f:(i<fl.length?i:'-1'));
+    let b=bt('sb'+(ns?' no':''),ns?L('sno'):L('sok'),()=>{markDirty();let x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.innerText=x?L('sno'):L('sok');delete r.dataset.cs;delete r.dataset.ce;sD()});
+    let nm=mk('input',{className:'sn',value:old[i]?.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>{markDirty();sA(1)}});
+    let mx=ni('mx',old[i]?.mx??'','',()=>{['co','cs','ce'].forEach(k=>delete r.dataset[k]);sD()});
+    mx.placeholder='Max';
+    r.append(ob,nm,s,mx,b);d.append(r);
   }
   qa('.hr').forEach(r=>sHO(r));
 }
-const roomCapacity=(s,fixedKey)=>{
-  let locks=[['co','tO'],['cs','tS'],['ce','tE']],current=locks.findIndex(([key])=>key===fixedKey);
-  let reserved=locks.reduce((sum,[key,target],i)=>sum+(i>current&&s[key]!==undefined?s[target]:0),0);
-  return Math.max(0,s.mx-s.curO-s.curS-s.curE-reserved);
-};
+
+const roomCapacity=(s,fixedKey)=>{let locks=[['co','tO'],['cs','tS'],['ce','tE']],current=locks.findIndex(([key])=>key===fixedKey);let reserved=locks.reduce((sum,[key,target],i)=>sum+(i>current&&s[key]!==undefined?s[target]:0),0);return Math.max(0,s.mx-s.curO-s.curS-s.curE-reserved)};
 const allocateCategory=(fl,st,k,ck,tk,fixedKey,history)=>{
-  let eligible=st.filter(s=>!s.ns||k==='o');
-  let fixed=eligible.filter(s=>s[fixedKey]!==undefined);
-  let automatic=eligible.filter(s=>s[fixedKey]===undefined);
-  let fixedTotal=fixed.reduce((sum,s)=>sum+s[tk],0);
-  let targetable=Math.max(0,fl.reduce((sum,f)=>sum+f[k],0)-fixedTotal);
+  let eligible=st.filter(s=>!s.ns||k==='o'),fixed=eligible.filter(s=>s[fixedKey]!==undefined),automatic=eligible.filter(s=>s[fixedKey]===undefined);
+  let fixedTotal=fixed.reduce((sum,s)=>sum+s[tk],0),targetable=Math.max(0,fl.reduce((sum,f)=>sum+f[k],0)-fixedTotal);
   let base=automatic.length?Math.floor(targetable/automatic.length):0,remainder=automatic.length?targetable%automatic.length:0;
   automatic.forEach(s=>{s[tk]=base});
   for(let extra=0;extra<remainder;extra++){
@@ -247,48 +344,25 @@ const allocateCategory=(fl,st,k,ck,tk,fixedKey,history)=>{
       return ac-bc||a.idx-b.idx;
     })[0];
     if(!next)break;
-    next[tk]++;next.extraAssigned=(next.extraAssigned||0)+1;
-    next.extraAssignedToday=(next.extraAssignedToday||0)+1;
+    next[tk]++;next.extraAssigned=(next.extraAssigned||0)+1;next.extraAssignedToday=(next.extraAssignedToday||0)+1;
   }
   let workers=[...fixed,...automatic].sort((a,b)=>a.idx-b.idx);
-
-  // Complete every assigned-floor quota before floating or out-of-floor staff
-  // can take rooms from those floors.
-  workers.forEach(s=>{
-    if(s.fi<0||s[tk]<=0)return;
-    let f=fl[s.fi],room=f?.[k]||0,cap=roomCapacity(s,fixedKey);
-    let amount=Math.min(room,s[tk],cap);
-    if(amount){
-      s.map[s.fi][k]+=amount;s[ck]+=amount;f[k]-=amount;
-    }
-  });
-
+  workers.forEach(s=>{if(s.fi<0||s[tk]<=0)return;let f=fl[s.fi],room=f?.[k]||0,cap=roomCapacity(s,fixedKey);let amount=Math.min(room,s[tk],cap);if(amount){s.map[s.fi][k]+=amount;s[ck]+=amount;f[k]-=amount}});
   while(workers.some(s=>s[ck]<s[tk]&&roomCapacity(s,fixedKey)>0)){
-    let candidates=workers.filter(s=>s[ck]<s[tk]&&roomCapacity(s,fixedKey)>0).sort((a,b)=>{
-      let visits=s=>s.map.reduce((sum,m)=>sum+(m[k]>0?1:0),0);
-      return visits(a)-visits(b)||(b[tk]-b[ck])-(a[tk]-a[ck])||a.idx-b.idx;
-    });
-    let s=candidates[0];
-    let options=fl.map((f,fi)=>({f,fi})).filter(x=>x.f[k]>0).sort((a,b)=>{
-      let ahome=s.fi>=0&&a.fi===s.fi,bhome=s.fi>=0&&b.fi===s.fi;
-      if(ahome!==bhome)return ahome?-1:1;
-      let av=s.map[a.fi][k]>0,bv=s.map[b.fi][k]>0;
-      if(av!==bv)return av?-1:1;
-      return a.fi-b.fi||b.f[k]-a.f[k];
-    });
+    let candidates=workers.filter(s=>s[ck]<s[tk]&&roomCapacity(s,fixedKey)>0).sort((a,b)=>{let visits=s=>s.map.reduce((sum,m)=>sum+(m[k]>0?1:0),0);return visits(a)-visits(b)||(b[tk]-b[ck])-(a[tk]-a[ck])||a.idx-b.idx});
+    let s=candidates[0],options=fl.map((f,fi)=>({f,fi})).filter(x=>x.f[k]>0).sort((a,b)=>{let ahome=s.fi>=0&&a.fi===s.fi,bhome=s.fi>=0&&b.fi===s.fi;if(ahome!==bhome)return ahome?-1:1;let av=s.map[a.fi][k]>0,bv=s.map[b.fi][k]>0;if(av!==bv)return av?-1:1;return a.fi-b.fi||b.f[k]-a.f[k]});
     if(!options.length)break;
-    let {f,fi}=options[0],cap=roomCapacity(s,fixedKey);
-    let amount=Math.min(f[k],s[tk]-s[ck],cap);
+    let {f,fi}=options[0],cap=roomCapacity(s,fixedKey),amount=Math.min(f[k],s[tk]-s[ck],cap);
     if(!amount)break;
     s.map[fi][k]+=amount;s[ck]+=amount;f[k]-=amount;
   }
   automatic.forEach(s=>{delete s.extraAssigned});
 };
 
-function adj(r,tp,cur,d){let dk='c'+tp,ck='cur'+tp.toUpperCase(),rem=tp=='o'?rO:(tp=='s'?rS:rE);if(d<0){if(cur>0){r.dataset[dk]=cur-1;calc(1)}}else if(!((tp=='s'||tp=='e')&&r.dataset.ns=='1')){if(rem>0)r.dataset[dk]=cur+1;else{let dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;dn.dataset[dk]=Math.max(0,(+dn.dataset[ck]||0)-1);r.dataset[dk]=cur+1}calc(1)}}
-function runCalc(){qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));CALC_DONE=1;calc(1)}
-function ref(){qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));if(CALC_DONE)calc(1)}
-function rst(){if(!confirm('सबै कोठाको सङ्ख्या ० (Reset) गर्ने हो?'))return;qa('.fr').forEach(r=>{q('.fo',r).value=q('.fs',r).value=q('.fe',r).value=q('.flo',r).value=q('.fdd',r).value='';r.dataset.dd='';r.classList.remove('f-ok');q('.fchk',r).checked=false});$('hl').innerHTML='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));CALC_DONE=0;sD()}
+function adj(r,tp,cur,d){markDirty();let dk='c'+tp,ck='cur'+tp.toUpperCase(),rem=tp=='o'?rO:(tp=='s'?rS:rE);if(d<0){if(cur>0){r.dataset[dk]=cur-1;calc(1)}}else if(!((tp=='s'||tp=='e')&&r.dataset.ns=='1')){if(rem>0)r.dataset[dk]=cur+1;else{let dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;dn.dataset[dk]=Math.max(0,(+dn.dataset[ck]||0)-1);r.dataset[dk]=cur+1}calc(1)}}
+function runCalc(){markDirty();qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));CALC_DONE=1;calc(1)}
+function ref(){markDirty();qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));if(CALC_DONE)calc(1)}
+function rst(){if(!confirm('Reset?'))return;markDirty();qa('.fr').forEach(r=>{q('.fo',r).value=q('.fs',r).value=q('.fe',r).value=q('.flo',r).value=q('.fdd',r).value='';r.dataset.dd='';r.classList.remove('f-ok');q('.fchk',r).checked=false});$('hl').innerHTML='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));CALC_DONE=0;sD()}
 
 function calc(sv){
   let fl=gRF(),hlp=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:Math.max(0,+q('.hc',r).value||0)})),hMap={};
@@ -297,8 +371,7 @@ function calc(sv){
   let st=qa('.sr').map((r,idx)=>{let nm=q('.sn',r).value.trim()||'Staff '+(idx+1);return{el:r,idx,n:nm,fi:+q('.sf',r).value,mx:q('.mx',r).value===''?999:Math.max(0,+q('.mx',r).value||0),ns:r.dataset.ns==='1',off:r.dataset.off==='1',co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,hlp:hMap[idx]||0,tO:0,tS:0,tE:0,curO:0,curS:0,curE:0,extraAssignedToday:0,map:fl.map(()=>({o:0,s:0,e:0}))}});
   let act=st.filter(s=>!s.off),totO=fl.reduce((a,b)=>a+b.o,0),totS=fl.reduce((a,b)=>a+b.s,0),totE=fl.reduce((a,b)=>a+b.e,0),fO=totO,fS=totS,fE=totE;
   act.forEach(s=>{if(s.co!==undefined){let g=Math.min(fO,+s.co,s.mx);s.tO=g;fO-=g}if(s.cs!==undefined&&!s.ns){let g=Math.min(fS,+s.cs,Math.max(0,s.mx-s.tO));s.tS=g;fS-=g}if(s.ce!==undefined&&!s.ns){let g=Math.min(fE,+s.ce,Math.max(0,s.mx-s.tO-s.tS));s.tE=g;fE-=g}});
-  let wFl=fl.map(f=>({o:f.o,s:f.s,e:f.e}));
-  let historyTotals=getRecentRoomTotals();
+  let wFl=fl.map(f=>({o:f.o,s:f.s,e:f.e})),historyTotals=getRecentRoomTotals();
   allocateCategory(wFl,act,'o','curO','tO','co',historyTotals);
   allocateCategory(wFl,act,'s','curS','tS','cs',historyTotals);
   allocateCategory(wFl,act,'e','curE','tE','ce',historyTotals);
@@ -309,10 +382,10 @@ function calc(sv){
   act.forEach(s=>{
     s.el.curO=s.curO;s.el.curS=s.curS;s.el.curE=s.curE;
     let dList=[],fList=[];
-    s.map.forEach((m,fi)=>{if(m.o+m.s+m.e>0){fList.push(fl[fi].name);let p=[];if(m.o)p.push(`O:${m.o}`);if(m.s)p.push(`${L('nonEcoShort')}:${m.s}`);if(m.e&&ST.uE)p.push(`E:${m.e}`);dList.push(`<span class="tg">${fl[fi].name} (${p.join(' ')})</span>`)}});
+    s.map.forEach((m,fi)=>{if(m.o+m.s+m.e>0){fList.push(fl[fi].name);let p=[];if(m.o)p.push(`O:${m.o}`);if(m.s)p.push(`${L('nonEcoShort')}:${m.s}`);if(m.e&&ST.uE)p.push(`E:${m.e}`);dList.push(`<span class="tg">${esc(fl[fi].name)} (${esc(p.join(' '))})</span>`)}});
     if(s.hlp)dList.push(`<span class="tg" style="background:#e6f7ed;color:#1e8e3e">+Help O:${s.hlp}</span>`);
-    let tr=mk('tr'),mkAdj=(tp,val)=>`<span class="ar"><span class="val-tap" onclick="this.parentElement.classList.toggle('open')">${tp==='s'?L('nonEcoShort'):tp.toUpperCase()}: <b>${val}</b></span><span class="adj-grp"><button type="button" class="aj am" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${val},-1)">-</button><button type="button" class="aj ap" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${val},1)">+</button></span></span>`,totStaff=s.curO+s.hlp+s.curS+s.curE;
-    tr.innerHTML=`<td><b>${s.n}</b>${s.mx<999?`<div style="font-size:10px;color:#666">Max:${s.mx}</div>`:''}</td><td>${fList.join(', ')||'-'}</td><td>${dList.join('')||'-'}</td><td><b>${totStaff}</b><div style="margin-top:3px">${mkAdj('o',s.curO)} ${mkAdj('s',s.curS)}${ST.uE?' '+mkAdj('e',s.curE):''}</div></td>`;
+    let tr=mk('tr'),mkAdj=(tp,val)=>`<span class="ar"><span class="val-tap" onclick="this.parentElement.classList.toggle('open')">${esc(tp==='s'?L('nonEcoShort'):tp.toUpperCase())}: <b>${val}</b></span><span class="adj-grp"><button type="button" class="aj am" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${val},-1)">-</button><button type="button" class="aj ap" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${val},1)">+</button></span></span>`,totStaff=s.curO+s.hlp+s.curS+s.curE;
+    tr.innerHTML=`<td><b>${esc(s.n)}</b>${s.mx<999?`<div style="font-size:10px;color:#666">Max:${s.mx}</div>`:''}</td><td>${esc(fList.join(', ')||'-')}</td><td>${dList.join('')||'-'}</td><td><b>${totStaff}</b><div style="margin-top:3px">${mkAdj('o',s.curO)} ${mkAdj('s',s.curS)}${ST.uE?' '+mkAdj('e',s.curE):''}</div></td>`;
     tb.append(tr);lines.push(`${s.n}: ${totStaff} (O:${s.curO+s.hlp} ${L('nonEcoShort')}:${s.curS}${ST.uE?' E:'+s.curE:''}) [${fList.join(',')||'-'}]`);
   });
   let diffs=[['curO',true],['curS',false],['curE',false]].map(([k,includeNoStay])=>{let group=act.filter(s=>includeNoStay||!s.ns);return group.length?Math.max(...group.map(s=>s[k]))-Math.min(...group.map(s=>s[k])):0}),diff=Math.max(...diffs),score=Math.max(0,Math.round(100-(diff*12)));
@@ -323,7 +396,7 @@ function calc(sv){
 }
 
 function sD(sv=1,stRes=null){
-  if(!CALC_DONE){$('tb').innerHTML=`<tr><td colspan="4" style="text-align:center;color:#666;padding:16px">${L('wait')}</td></tr>`;$('sum').innerText='';$('fairBadge').innerHTML='';$('rm').style.display='none'}
+  if(!CALC_DONE){$('tb').innerHTML=`<tr><td colspan="4" style="text-align:center;color:#666;padding:16px">${esc(L('wait'))}</td></tr>`;$('sum').innerText='';$('fairBadge').innerHTML='';$('rm').style.display='none'}
   let fl=qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:r.dataset.dd||'',lo:q('.flo',r).value,ok:q('.fchk',r)?.checked?1:0}));
   let st=qa('.sr').map((r,i)=>{let sr=stRes?.[i];return{n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1'?1:0,off:r.dataset.off==='1'?1:0,co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,resO:sr?(sr.curO+sr.hlp):0,resS:sr?sr.curS:0,resE:sr?sr.curE:0,resStay:sr?sr.curS+sr.curE:0}});
   let hlp=qa('.hr').map(r=>({si:q('.hs',r).value,fi:q('.hf',r).value,c:q('.hc',r).value}));
@@ -335,40 +408,19 @@ function sD(sv=1,stRes=null){
 const saveSharedHistory=async()=>{
   if(!PIN||!LAST_RESULT?.dt)return;
   try{
-    let r=await fetch(`${DB}/rooms/${PIN}/history/${LAST_RESULT.dt}.json`,{method:'PUT',body:JSON.stringify(LAST_RESULT)});
+    let r=await fetch(`${DB}/rooms/${encodeURIComponent(PIN)}/history/${encodeURIComponent(LAST_RESULT.dt)}.json`,{method:'PUT',body:JSON.stringify(LAST_RESULT)});
     if(!r.ok)throw new Error(`HTTP ${r.status}`);
     HIS_DATA[LAST_RESULT.dt]=LAST_RESULT;
-  }catch(e){
-    alert('Share भयो, तर History save गर्न सकिएन। इन्टरनेट जाँच गरेर फेरि प्रयास गर्नुहोस्।');
-  }
+  }catch(e){alert(L('delErr'))}
 };
 
 const shareText=async(text,title='Room Distribution',onShared=null)=>{
   if(!text)return;
-  if(navigator.share){
-    try{
-      await navigator.share({title,text});
-      if(onShared)await onShared();
-      return;
-    }catch(e){
-      if(e?.name==='AbortError')return;
-    }
-  }
+  if(navigator.share){try{await navigator.share({title,text});if(onShared)await onShared();return}catch(e){if(e?.name==='AbortError')return}}
   try{
-    if(navigator.clipboard?.writeText){
-      await navigator.clipboard.writeText(text);
-      alert(L('cop')+'!');
-    }else{
-      let ta=mk('textarea',{value:text,style:'position:fixed;left:-9999px'});
-      document.body.append(ta);ta.select();
-      let ok=document.execCommand&&document.execCommand('copy');
-      ta.remove();
-      if(ok)alert(L('cop')+'!');
-      else prompt('Copy this message:',text);
-    }
-  }catch(e){
-    prompt('Copy this message:',text);
-  }
+    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);alert(L('cop')+'!')}
+    else{let ta=mk('textarea',{value:text,style:'position:fixed;left:-9999px'});document.body.append(ta);ta.select();let ok=document.execCommand&&document.execCommand('copy');ta.remove();if(ok)alert(L('cop')+'!');else prompt('Copy:',text)}
+  }catch(e){prompt('Copy:',text)}
 };
 const shr=()=>shareText(tx,`${BR_NM||L('title')} - ${$('dt').value}`,saveSharedHistory);
 
