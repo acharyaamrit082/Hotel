@@ -73,7 +73,6 @@ th{background:#0040dd;color:#fff;font-size:12px}tr:nth-child(even){background:#f
     <div class="row" style="margin:0">
       <button type="button" class="p" style="padding:4px 7px;font-size:11px" onclick="tSc('msgBox')">💬 SMS<span class="bdg" id="mBdg">0</span></button>
       <select id="lng" class="lng" onchange="setL(this.value)"><option value="ja">日本語</option><option value="ne">नेपाली</option><option value="en">English</option></select>
-      <button type="button" class="ft" id="fb" onclick="tT('uF','','fb','⚖️ Fair')">⚖️ Fair: ON</button>
       <button type="button" class="et" id="eb" onclick="tT('uE','no-e','eb','Eco')">Eco: ON</button>
       <button type="button" class="lt" id="lb" onclick="tT('uL','no-l','lb','LO')">LO: ON</button>
       <button type="button" class="r" style="padding:4px 6px;font-size:11px" onclick="outPin()">Exit</button>
@@ -168,9 +167,9 @@ const pushCloud=(p,svHis)=>{if(PIN&&!IS_SYNC){LAST_TS=Date.now();p.ts=LAST_TS;fe
 async function pullCloud(){if(!PIN)return;try{let now=Date.now();await fetch(`${DB}/rooms/${PIN}/online/${SID}.json`,{method:'PUT',body:JSON.stringify({n:MY_NM,t:now})});let all=await(await fetch(`${DB}/rooms/${PIN}.json`)).json();if(all?.online){let act=[];Object.entries(all.online).forEach(([k,v])=>now-v.t<12e3?act.push(v.n):(now-v.t>3e4&&fetch(`${DB}/rooms/${PIN}/online/${k}.json`,{method:'DELETE'}).catch(()=>{})));$('syncSt').innerText=`🟢 Online: ${act.length} (${act.join(', ')})`}if(all?.history)HIS_DATA=all.history;if(all?.data?.ts>LAST_TS){IS_SYNC=1;LAST_TS=all.data.ts;applyData(all.data);IS_SYNC=0}if(all?.msgs){let ent=Object.entries(all.msgs);$('mList').innerHTML=ent.map(([id,m])=>{let me=m.u===MY_NM;return`<div class="m-row ${me?'m-me':'m-oth'}"><div class="m-hdr"><span>${me?'You':m.u}</span><span>${m.tm||''}${me?`<span class="m-del" onclick="delMsg('${id}')">×</span>`:''}</span></div><div>${m.t}</div></div>`}).join('');if(ent.length>MSG_CNT){let lm=ent[ent.length-1][1];if($('msgBox').style.display!=='flex'&&MSG_CNT>0&&lm.u!==MY_NM){UNREAD+=(ent.length-MSG_CNT);$('mBdg').innerText=UNREAD;$('mBdg').style.display='inline-block';notifyUser(lm.u,lm.t)}MSG_CNT=ent.length;$('mList').scrollTop=$('mList').scrollHeight}}else{$('mList').innerHTML='';MSG_CNT=0}}catch(e){}}
 window.addEventListener('beforeunload',()=>PIN&&fetch(`${DB}/rooms/${PIN}/online/${SID}.json`,{method:'DELETE',keepalive:true}));
 const NOTES={
-  ne:`<b>📖 एप चलाउने तरिका (User Guide):</b><br>• <b>🔐 लगइन र सिङ्क:</b> एउटै Branch Name र PIN हालेर खोल्दा सबै स्टाफको मोबाइलमा डेटा तुरुन्तै Live Sync हुन्छ।<br>• <b>🏢 F (Floor) विवरण:</b> प्रत्येक F को Out, Stay, Eco, LO हाल्नुहोस्। काम सकिएपछि छेउको <b>✅ चेकबक्स</b> थिच्दा लाइन हरियो हुन्छ।<br>• <b>➖ DD र ➕ Help:</b> DD ले Stay घटाउँछ; Help ले F को Out घटाएर मद्दत गर्ने स्टाफको Out मा जोड्छ।<br>• <b>👷 स्टाफ र 🔄 Rotate:</b> बिदाको स्टाफलाई <b>OFF</b>, कोठा सीमा राख्न <b>Max</b>, र Stay नदिनेलाई <b>No Stay</b> थिच्नुहोस्। <b>🔄 Rotate</b> ले सबैको F पालैपालो साट्छ।<br>• <b>📍 Floor बाँडफाँड:</b> F तोकिएको स्टाफले पहिले आफ्नो F को कोठा बाँकी नहुन्जेल भर्छ; बाँकी भागका लागि नजिकको वा कम फ्लोर चाहिने विकल्प रोज्छ। F नतोकिएको स्टाफ पनि सबैभन्दा कम फ्लोरभन्दा बढी जान नपर्ने गरी बाँकी कोठा बाँड्छ।<br>• <b>⚖️ Fair: ON (निष्पक्ष बाँडफाँड):</b> विगत ३० दिनको दैनिक औसत (Daily Average) हेरेर हिजो कम कोठा पाएको स्टाफलाई आज पहिले बढी कोठा दिन्छ। Out र Stay प्रत्येक १ point, Eco ०.५ point मिलाएर मेहनत बराबर पार्छ।<br>• <b>✏️ +/- र Share:</b> नतिजा आएपछि <b>+/-</b> बाट कोठा सच्याउन र <b>Share</b> बाट कपी गरेर पठाउन सकिन्छ।<br>• <b>📅 History / Report / SMS:</b> History खोल्न प्रत्येक पटक Branch PIN हाल्नुहोस्; ३० दिनको दैनिक रेकर्ड, स्टाफको औसत रिपोर्ट र स्टाफबीच SMS गर्न मिल्छ।`,
-  ja:`<b>📖 アプリの使い方と主な機能 (ガイド):</b><br>• <b>🔐 ログインと同期:</b> 同じBranch名とPINで入ると全員の画面がリアルタイム同期されます。<br>• <b>🏢 F (フロア) 入力:</b> 各FのOut・Stay・Eco・LOを入力し、完了したら右の<b>✅チェック</b>を押すと緑色になります。<br>• <b>➖ DD と ➕ ヘルプ:</b> DDはStayから減算され、ヘルプはFのOutを減らし担当スタッフのOutに加算します。<br>• <b>👷 スタッフと 🔄 Rotate:</b> 休みは<b>OFF</b>、上限は<b>Max</b>、連泊なしは<b>No Stay</b>を設定。<b>🔄 Rotate</b>で担当Fを順番に入れ替えます。<br>• <b>📍 フロア割り当て:</b> 担当フロアがあるスタッフはまず自分のフロアを優先し、不足分は最も近いフロアまたは移動フロア数が少ないフロアから補います。担当フロアがないスタッフも必要フロア数を最小にします。<br>• <b>⚖️ Fair: ON (公平配分):</b> 過去30日の1日平均を見て少ないスタッフを優先し、月間の作業量を均等化します（Out:1 / Stay:1 / Eco:0.5で負荷計算）。<br>• <b>✏️ +/- と 共有:</b> 計算後に<b>+/-</b>で微調整し、<b>共有</b>ボタンでLINE等にコピーできます。<br>• <b>📅 履歴・30日レポート・SMS:</b> 履歴を開くたびにBranch PINの入力が必要です。過去30日の記録、スタッフ別平均レポート、アプリ内チャットを利用できます。`,
-  en:`<b>📖 App User Guide & Features:</b><br>• <b>🔐 Login & Live Sync:</b> Enter the same Branch Name & PIN to sync data in real time across all devices.<br>• <b>🏢 F (Floor) Setup:</b> Enter Out, Stay, Eco & LO for each F. Tap <b>✅ checkbox</b> to highlight completed floors in green.<br>• <b>➖ DD & ➕ Help:</b> DD deducts from Stay; Help deducts from Floor Out and adds to the helping staff's Out.<br>• <b>👷 Staff & 🔄 Rotate:</b> Set absent staff to <b>OFF</b>, set limits in <b>Max</b>, or toggle <b>No Stay</b>. Tap <b>🔄 Rotate</b> to shift floors fairly.<br>• <b>📍 Floor Assignment:</b> Staff with an assigned floor fill it first, then use the nearest floor or the fewest additional floors needed to complete their share. Staff without a floor also receive rooms while minimizing the number of floors they must visit.<br>• <b>⚖️ Fair: ON (Equal Balance):</b> Checks 30-day daily average and prioritizes staff with fewer rooms so monthly workload stays equal (Out=1, Stay=1, Eco=0.5 weight).<br>• <b>✏️ +/- & Share:</b> Adjust numbers manually with <b>+/-</b> and copy the final list via <b>Share</b>.<br>• <b>📅 History / 30-Day Report / SMS:</b> Enter the Branch PIN each time you open History. View 30-day logs, staff averages, and send team SMS inside the app.`
+  ne:`<b>📖 एप चलाउने तरिका (User Guide):</b><br>• <b>🔐 लगइन र सिङ्क:</b> एउटै Branch Name र PIN हालेर खोल्दा सबै स्टाफको मोबाइलमा डेटा तुरुन्तै Live Sync हुन्छ।<br>• <b>🏢 F (Floor) विवरण:</b> प्रत्येक F को Out, Stay, Eco, LO हाल्नुहोस्। काम सकिएपछि छेउको <b>✅ चेकबक्स</b> थिच्दा लाइन हरियो हुन्छ।<br>• <b>➖ DD र ➕ Help:</b> DD ले Stay घटाउँछ; Help ले F को Out घटाएर मद्दत गर्ने स्टाफको Out मा जोड्छ।<br>• <b>👷 स्टाफ र 🔄 Rotate:</b> बिदाको स्टाफलाई <b>OFF</b>, कोठा सीमा राख्न <b>Max</b>, र Stay नदिनेलाई <b>No Stay</b> थिच्नुहोस्। <b>🔄 Rotate</b> ले सबैको F पालैपालो साट्छ।<br>• <b>📍 Floor बाँडफाँड:</b> प्रत्येक Out, Stay र Eco कोठा उपस्थित र योग्य स्टाफमा सकेसम्म बराबर बाँडिन्छ (प्रत्येक प्रकारमा बढीमा १ कोठाको फरक)। पहिले आफ्नै Floor तोकिएका सबै स्टाफको कोटा भरिन्छ; त्यसपछि बाँकी कोठा कमभन्दा कम Floor भ्रमण हुने गरी बाँडिन्छ।<br>• <b>✏️ +/- र Share:</b> नतिजा आएपछि <b>+/-</b> बाट कोठा सच्याउन र <b>Share</b> बाट कपी गरेर पठाउन सकिन्छ।<br>• <b>📅 History / Report / SMS:</b> History खोल्न प्रत्येक पटक Branch PIN हाल्नुहोस्; ३० दिनको दैनिक रेकर्ड, स्टाफको औसत रिपोर्ट र स्टाफबीच SMS गर्न मिल्छ।`,
+  ja:`<b>📖 アプリの使い方と主な機能 (ガイド):</b><br>• <b>🔐 ログインと同期:</b> 同じBranch名とPINで入ると全員の画面がリアルタイム同期されます。<br>• <b>🏢 F (フロア) 入力:</b> 各FのOut・Stay・Eco・LOを入力し、完了したら右の<b>✅チェック</b>を押すと緑色になります。<br>• <b>➖ DD と ➕ ヘルプ:</b> DDはStayから減算され、ヘルプはFのOutを減らし担当スタッフのOutに加算します。<br>• <b>👷 スタッフと 🔄 Rotate:</b> 休みは<b>OFF</b>、上限は<b>Max</b>、連泊なしは<b>No Stay</b>を設定。<b>🔄 Rotate</b>で担当Fを順番に入れ替えます。<br>• <b>📍 フロア割り当て:</b> Out・Stay・Ecoをそれぞれ対象スタッフにできるだけ均等に配分します（各種類の差は最大1室）。担当フロアのスタッフ全員を先に優先し、その後、訪問フロア数が最小になるよう残りを配分します。<br>• <b>✏️ +/- と 共有:</b> 計算後に<b>+/-</b>で微調整し、<b>共有</b>ボタンでLINE等にコピーできます。<br>• <b>📅 履歴・30日レポート・SMS:</b> 履歴を開くたびにBranch PINの入力が必要です。過去30日の記録、スタッフ別平均レポート、アプリ内チャットを利用できます。`,
+  en:`<b>📖 App User Guide & Features:</b><br>• <b>🔐 Login & Live Sync:</b> Enter the same Branch Name & PIN to sync data in real time across all devices.<br>• <b>🏢 F (Floor) Setup:</b> Enter Out, Stay, Eco & LO for each F. Tap <b>✅ checkbox</b> to highlight completed floors in green.<br>• <b>➖ DD & ➕ Help:</b> DD deducts from Stay; Help deducts from Floor Out and adds to the helping staff's Out.<br>• <b>👷 Staff & 🔄 Rotate:</b> Set absent staff to <b>OFF</b>, set limits in <b>Max</b>, or toggle <b>No Stay</b>. Tap <b>🔄 Rotate</b> to shift floors fairly.<br>• <b>📍 Floor Assignment:</b> Out, Stay, and Eco are divided as evenly as possible among eligible staff (at most one room apart per type). All staff assigned to a floor receive priority for that floor before other or floating staff; remaining rooms are allocated to minimize each person's floor visits.<br>• <b>✏️ +/- & Share:</b> Adjust numbers manually with <b>+/-</b> and copy the final list via <b>Share</b>.<br>• <b>📅 History / 30-Day Report / SMS:</b> Enter the Branch PIN each time you open History. View 30-day logs, staff averages, and send team SMS inside the app.`
 };
 
 const I18N={
@@ -208,34 +207,55 @@ function updS(sv){
 }
 function rotFl(){let act=qa('.sr').filter(r=>r.dataset.off!=='1');if(act.length<2||!qa('.fr').length)return;let vals=act.map(r=>q('.sf',r).value);vals.unshift(vals.pop());act.forEach((r,i)=>q('.sf',r).value=vals[i]);['co','cs','ce'].forEach(k=>act.forEach(r=>delete r.dataset[k]));CALC_DONE?calc(1,0):sD()}
 
-const pts=s=>s.tO+s.tS+s.tE*0.5+(ST.uF?s.histAvg*0.35:0);
-const alc=(st,tot,k,cap,avg=0)=>{while(tot>0){let el=st.filter(s=>cap(s)>0).sort((a,b)=>{let ta=pts(a),tb=pts(b);if(k==='tE'&&avg>0){let ua=ta<avg?0:1,ub=tb<avg?0:1;if(ua!==ub)return ua-ub}return ta-tb});if(!el.length)break;el[0][k]++;tot--}};
-const dst=(fl,st,k,ck,tk)=>{
-  st.forEach(s=>{
-    if(s[ck]>=s[tk])return;
-    let floors=fl.map((f,fi)=>({f,fi,d:s.fi<0?0:(fi===s.fi?0:Math.abs(fi-s.fi))}))
-      .sort((a,b)=>a.d-b.d||a.fi-b.fi);
-    for(let i=0;i<floors.length&&s[ck]<s[tk];i++){
-      let x=floors[i];
-      if(x.f[k]>0){
-        let g=Math.min(x.f[k],s[tk]-s[ck]);
-        s.map[x.fi][k]+=g;s[ck]+=g;x.f[k]-=g;
-      }
+const equalTargets=(total,count)=>{
+  if(!count)return[];
+  let base=Math.floor(total/count),extra=total%count;
+  return Array.from({length:count},(_,i)=>base+(i<extra?1:0));
+};
+const roomCapacity=(s,fixedKey)=>{
+  let locks=[['co','tO'],['cs','tS'],['ce','tE']],current=locks.findIndex(([key])=>key===fixedKey);
+  let reserved=locks.reduce((sum,[key,target],i)=>sum+(i>current&&s[key]!==undefined?s[target]:0),0);
+  return Math.max(0,s.mx-s.curO-s.curS-s.curE-reserved);
+};
+const allocateCategory=(fl,st,k,ck,tk,fixedKey)=>{
+  let eligible=st.filter(s=>!s.ns||k==='o');
+  let fixed=eligible.filter(s=>s[fixedKey]!==undefined);
+  let automatic=eligible.filter(s=>s[fixedKey]===undefined);
+  let fixedTotal=fixed.reduce((sum,s)=>sum+s[tk],0);
+  let targets=equalTargets(Math.max(0,fl.reduce((sum,f)=>sum+f[k],0)-fixedTotal),automatic.length);
+  automatic.forEach((s,i)=>{s[tk]=targets[i]});
+  let workers=[...fixed,...automatic].sort((a,b)=>a.idx-b.idx);
+
+  // Complete every assigned-floor quota before floating or out-of-floor staff
+  // can take rooms from those floors.
+  workers.forEach(s=>{
+    if(s.fi<0||s[tk]<=0)return;
+    let f=fl[s.fi],room=f?.[k]||0,cap=roomCapacity(s,fixedKey);
+    let amount=Math.min(room,s[tk],cap);
+    if(amount){
+      s.map[s.fi][k]+=amount;s[ck]+=amount;f[k]-=amount;
     }
   });
-  fl.forEach((f,fi)=>{
-    while(f[k]>0){
-      let nd=st.filter(s=>s[ck]<s[tk]).sort((a,b)=>{
-        let da=a.fi<0?999:Math.abs(a.fi-fi),db=b.fi<0?999:Math.abs(b.fi-fi);
-        if(da!==db)return da-db;
-        let ra=a[tk]-a[ck],rb=b[tk]-b[ck];
-        return rb-ra;
-      })[0];
-      if(!nd)break;
-      let g=Math.min(f[k],nd[tk]-nd[ck]);
-      nd.map[fi][k]+=g;nd[ck]+=g;f[k]-=g;
-    }
-  });
+
+  while(workers.some(s=>s[ck]<s[tk]&&roomCapacity(s,fixedKey)>0)){
+    let candidates=workers.filter(s=>s[ck]<s[tk]&&roomCapacity(s,fixedKey)>0).sort((a,b)=>{
+      let visits=s=>s.map.reduce((sum,m)=>sum+(m[k]>0?1:0),0);
+      return visits(a)-visits(b)||(b[tk]-b[ck])-(a[tk]-a[ck])||a.idx-b.idx;
+    });
+    let s=candidates[0];
+    let options=fl.map((f,fi)=>({f,fi})).filter(x=>x.f[k]>0).sort((a,b)=>{
+      let ahome=s.fi>=0&&a.fi===s.fi,bhome=s.fi>=0&&b.fi===s.fi;
+      if(ahome!==bhome)return ahome?-1:1;
+      let av=s.map[a.fi][k]>0,bv=s.map[b.fi][k]>0;
+      if(av!==bv)return av?-1:1;
+      return a.fi-b.fi||b.f[k]-a.f[k];
+    });
+    if(!options.length)break;
+    let {f,fi}=options[0],cap=roomCapacity(s,fixedKey);
+    let amount=Math.min(f[k],s[tk]-s[ck],cap);
+    if(!amount)break;
+    s.map[fi][k]+=amount;s[ck]+=amount;f[k]-=amount;
+  }
 };
 
 function adj(r,tp,cur,d){let dk='c'+tp,ck='cur'+tp.toUpperCase(),rem=tp=='o'?rO:(tp=='s'?rS:rE);if(d<0){if(cur>0){r.dataset[dk]=cur-1;calc(1,0)}}else if(!((tp=='s'||tp=='e')&&r.dataset.ns=='1')){if(rem>0)r.dataset[dk]=cur+1;else{let dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;dn.dataset[dk]=Math.max(0,(+dn.dataset[ck]||0)-1);r.dataset[dk]=cur+1}calc(1,0)}}
@@ -247,15 +267,13 @@ function calc(sv,svHis){
   let fl=gRF(),hlp=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:Math.max(0,+q('.hc',r).value||0)})),hMap={};
   fl.forEach(f=>{f.o=Math.max(0,f.rO-f.lo);f.s=Math.max(0,f.rS-f.dd)});
   hlp.forEach(h=>{if(fl[h.fi]&&h.c>0){let g=Math.min(fl[h.fi].o,h.c);fl[h.fi].o-=g;hMap[h.si]=(hMap[h.si]||0)+g}});
-  let hStats=getHistStats(),st=qa('.sr').map((r,idx)=>{let nm=q('.sn',r).value.trim()||'Staff '+(idx+1),hs=hStats[nm.toLowerCase()];return{el:r,idx,n:nm,fi:+q('.sf',r).value,mx:q('.mx',r).value===''?999:Math.max(0,+q('.mx',r).value||0),ns:r.dataset.ns==='1',off:r.dataset.off==='1',co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,hlp:hMap[idx]||0,histAvg:hs?(hs.pts/hs.d):0,tO:0,tS:0,tE:0,curO:0,curS:0,curE:0,map:fl.map(()=>({o:0,s:0,e:0}))}});
+  let st=qa('.sr').map((r,idx)=>{let nm=q('.sn',r).value.trim()||'Staff '+(idx+1);return{el:r,idx,n:nm,fi:+q('.sf',r).value,mx:q('.mx',r).value===''?999:Math.max(0,+q('.mx',r).value||0),ns:r.dataset.ns==='1',off:r.dataset.off==='1',co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,hlp:hMap[idx]||0,tO:0,tS:0,tE:0,curO:0,curS:0,curE:0,map:fl.map(()=>({o:0,s:0,e:0}))}});
   let act=st.filter(s=>!s.off),totO=fl.reduce((a,b)=>a+b.o,0),totS=fl.reduce((a,b)=>a+b.s,0),totE=fl.reduce((a,b)=>a+b.e,0),fO=totO,fS=totS,fE=totE;
   act.forEach(s=>{if(s.co!==undefined){let g=Math.min(fO,+s.co,s.mx);s.tO=g;fO-=g}if(s.cs!==undefined&&!s.ns){let g=Math.min(fS,+s.cs,Math.max(0,s.mx-s.tO));s.tS=g;fS-=g}if(s.ce!==undefined&&!s.ns){let g=Math.min(fE,+s.ce,Math.max(0,s.mx-s.tO-s.tS));s.tE=g;fE-=g}});
-  alc(act.filter(s=>s.co===undefined),fO,'tO',s=>Math.max(0,s.mx-s.tO-s.tS-s.tE));
-  alc(act.filter(s=>s.cs===undefined&&!s.ns),fS,'tS',s=>Math.max(0,s.mx-s.tO-s.tS-s.tE));
-  let avgTot=act.length?(totO+totS+totE)/act.length:0;
-  alc(act.filter(s=>s.ce===undefined&&!s.ns),fE,'tE',s=>Math.max(0,s.mx-s.tO-s.tS-s.tE),avgTot);
   let wFl=fl.map(f=>({o:f.o,s:f.s,e:f.e}));
-  dst(wFl,act,'o','curO','tO');dst(wFl,act,'s','curS','tS');dst(wFl,act,'e','curE','tE');
+  allocateCategory(wFl,act,'o','curO','tO','co');
+  allocateCategory(wFl,act,'s','curS','tS','cs');
+  allocateCategory(wFl,act,'e','curE','tE','ce');
   rO=wFl.reduce((a,b)=>a+b.o,0);rS=wFl.reduce((a,b)=>a+b.s,0);rE=wFl.reduce((a,b)=>a+b.e,0);
   let tb=$('tb');tb.innerHTML='';
   let lines=[`📅 ${$('dt').value} (${BR_NM})`,`${L('tot')}: Out ${totO} | Stay ${totS}${ST.uE?' | Eco '+totE:''}`,'----------------'];
@@ -268,8 +286,8 @@ function calc(sv,svHis){
     tr.innerHTML=`<td><b>${s.n}</b>${s.mx<999?`<div style="font-size:10px;color:#666">Max:${s.mx}</div>`:''}</td><td>${fList.join(', ')||'-'}</td><td>${dList.join('')||'-'}</td><td><b>${totStaff}</b><div style="margin-top:3px">${mkAdj('o',s.curO)} ${mkAdj('s',s.curS)}${ST.uE?' '+mkAdj('e',s.curE):''}</div></td>`;
     tb.append(tr);lines.push(`${s.n}: ${totStaff} (O:${s.curO+s.hlp} S:${s.curS}${ST.uE?' E:'+s.curE:''}) [${fList.join(',')||'-'}]`);
   });
-  let tots=act.map(s=>s.curO+s.hlp+s.curS+s.curE);
-  if(tots.length>1){let diff=Math.max(...tots)-Math.min(...tots),score=Math.max(0,Math.round(100-(diff*12)));$('fairBadge').innerHTML=diff<=1?`<span class="fair-ok">⚖️ Fairness: ${score}%</span>`:`<span class="fair-wn">⚠️ Fairness: ${score}% (Diff: ${diff})</span>`}else $('fairBadge').innerHTML='';
+  let diffs=[['curO',true],['curS',false],['curE',false]].map(([k,includeNoStay])=>{let group=act.filter(s=>includeNoStay||!s.ns);return group.length?Math.max(...group.map(s=>s[k]))-Math.min(...group.map(s=>s[k])):0}),diff=Math.max(...diffs),score=Math.max(0,Math.round(100-(diff*12)));
+  $('fairBadge').innerHTML=act.length>1?(diff<=1?`<span class="fair-ok">⚖️ Fairness: ${score}%</span>`:`<span class="fair-wn">⚠️ Fairness: ${score}% (Diff: ${diff})</span>`):'';
   $('sum').innerText=`${L('tot')}: Out ${totO} | Stay ${totS}${ST.uE?' | Eco '+totE:''}`;
   let rm=$('rm');if(rO+rS+rE>0){rm.style.display='block';rm.innerText=`⚠️ ${L('rem')}: Out ${rO}, Stay ${rS}${ST.uE?', Eco '+rE:''}`}else rm.style.display='none';
   tx=lines.join('\n');sD(sv,svHis,st);
@@ -325,7 +343,7 @@ const shareText=async(text,title='Room Distribution',onShared=null)=>{
 };
 const shr=()=>shareText(tx,`${BR_NM||L('title')} - ${$('dt').value}`,saveSharedHistory);
 
-function applyData(d){if(!d)return;if(d.dt)$('dt').value=d.dt;if(d.lng&&d.lng!==curL)setL(d.lng,1);if(d.uE!==undefined)tT('uE','no-e','eb','Eco',d.uE);if(d.uL!==undefined)tT('uL','no-l','lb','LO',d.uL);if(d.uF!==undefined)tT('uF','','fb','⚖️ Fair',d.uF);if(d.fls?.length){$('fls').innerHTML='';d.fls.forEach(f=>addF(f.n,f.o,f.s,f.e,f.dd,f.lo,f.ok))}if(d.sts?.length){$('st').value=d.sts.length;updS(d.sts);qa('.sr').forEach((r,i)=>{let s=d.sts[i];if(s)['co','cs','ce'].forEach(k=>{if(s[k]!==undefined)r.dataset[k]=s[k]})})}$('hl').innerHTML='';if(d.hlp?.length)d.hlp.forEach(h=>addH(h.si,h.fi,h.c));CALC_DONE=d.done?1:0;CALC_DONE?calc(0,0):sD()}
+function applyData(d){if(!d)return;if(d.dt)$('dt').value=d.dt;if(d.lng&&d.lng!==curL)setL(d.lng,1);if(d.uE!==undefined)tT('uE','no-e','eb','Eco',d.uE);if(d.uL!==undefined)tT('uL','no-l','lb','LO',d.uL);if(d.fls?.length){$('fls').innerHTML='';d.fls.forEach(f=>addF(f.n,f.o,f.s,f.e,f.dd,f.lo,f.ok))}if(d.sts?.length){$('st').value=d.sts.length;updS(d.sts);qa('.sr').forEach((r,i)=>{let s=d.sts[i];if(s)['co','cs','ce'].forEach(k=>{if(s[k]!==undefined)r.dataset[k]=s[k]})})}$('hl').innerHTML='';if(d.hlp?.length)d.hlp.forEach(h=>addH(h.si,h.fi,h.c));CALC_DONE=d.done?1:0;CALC_DONE?calc(0,0):sD()}
 
 window.addEventListener('DOMContentLoaded',()=>{$('dt').value=new Date().toLocaleDateString('en-CA');$('noteBox').innerHTML=NOTES[curL];let sv=null;try{sv=JSON.parse(LS.getItem(K))}catch(e){}if(sv?.fls?.length)applyData(sv);else{addF('2F');addF('3F');addF('4F');updS();sD()}let lp=LS.getItem('rm_pin'),lb=LS.getItem('rm_br'),ln=LS.getItem('rm_nm');if(lb)$('brNm').value=lb;if(ln)$('myNm').value=ln;if(lp&&lb){$('pinIn').value=lp;enterPin(1)}});
 </script>
