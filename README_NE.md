@@ -1,21 +1,5 @@
-# होटल कोठा बाँडफाँड
+# होटल कोठा बाँडफाँड वेब एप
 
-## Excel प्रणाली
+वेब एप चलाउन `index.html` लाई HTTPS static hosting मा राखेर ब्राउजरबाट खोल्नुहोस्। एउटै Branch Name र PIN प्रयोग गर्दा धेरै उपकरणबीच डेटा सिङ्क हुन्छ।
 
-1. निर्भरताहरू स्थापना गर्नुहोस्:
-   ```bash
-   pip install -r requirements.txt
-   ```
-2. नमूना Excel तयार गर्नुहोस्:
-   ```bash
-   python room_allocator.py --create-template
-   ```
-3. `input_data.xlsx` मा `Floors` र `Staff` sheet भर्नुहोस्।
-   - `Floors`: Floor, Out, Stay, Eco
-   - `Staff`: Name, Floor, Active
-   - Home floor नचाहिने Staff को Floor खाली छोड्नुहोस्।
-4. बाँडफाँड चलाउनुहोस्:
-   ```bash
-   python room_allocator.py
-   ```
-5. नतिजा `output_allocation.xlsx` मा प्राप्त हुन्छ।
+एपमा Out, Stay र Eco कोठा बाँडफाँड, फ्लोर तथा स्टाफ व्यवस्थापन, ३०-दिने History आधारित अतिरिक्त कोठाको fairness, History/Report, परिणाम Share र staff messaging उपलब्ध छन्। History हेर्न Branch PIN चाहिन्छ, र आजको परिणाम अर्को एपमा Share सफल भएपछि मात्र सुरक्षित हुन्छ। नेपाली, जापानी र अंग्रेजी भाषा उपलब्ध छन्।
