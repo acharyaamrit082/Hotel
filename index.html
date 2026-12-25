@@ -65,7 +65,6 @@ th{background:#0040dd;color:#fff}
 </head>
 <body>
 <div class="box" id="box">
-  <!-- BRANCH LOGIN + ADMIN PANEL -->
   <div class="c" id="loginBox" style="border-left:4px solid #0040dd">
     <div class="top" style="margin-bottom:6px">
       <div class="sub" style="border:0;margin:0;padding:0">Branch Login</div>
@@ -86,7 +85,6 @@ th{background:#0040dd;color:#fff}
     <div style="font-size:11px;color:#666">Dropdown बाट Branch छान्नुहोस् र PIN हाल्नुहोस्। Staff ले नयाँ branch बनाउन सक्दैन।</div>
     <div id="loginErr" class="err"></div>
 
-    <!-- ADMIN PANEL: CREATE + RENAME + RESET PIN + DELETE -->
     <div class="c" id="adminCreateBox" style="margin-top:10px;border-left:4px solid #5856d6;background:#fff">
       <div class="sub">Admin Panel (Master PIN Required)</div>
       <div class="row">
@@ -116,7 +114,6 @@ th{background:#0040dd;color:#fff}
     </div>
   </div>
 
-  <!-- MAIN APP -->
   <div id="appBox">
     <div class="top">
       <div class="row" style="margin:0">
@@ -218,7 +215,6 @@ th{background:#0040dd;color:#fff}
       <div id="hl"></div>
     </div>
 
-    <!-- COLLAPSIBLE HISTORY + CSV REPORT -->
     <div class="c" style="border-left:4px solid #0ea5e9">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0" id="t_hist_title">保存履歴 (History)</div>
@@ -236,9 +232,7 @@ th{background:#0040dd;color:#fff}
 </div>
 
 <script>
-// === FIREBASE REALTIME DATABASE CONFIG ===
 const RTDB_URL = 'https://hotel-room-fb040-default-rtdb.firebaseio.com';
-// यहाँ 'YOUR_NEW_PIN' को ठाउँमा आफ्नो नयाँ Admin Master PIN राख्नुहोस्:
 const ADMIN_MASTER_PIN = '1998';
 const SESSION_K = 'rm_rtdb_pro_session_v1';
 const CACHE_PREFIX = 'rm_rtdb_pro_cache_';
@@ -516,7 +510,10 @@ function loadState(d){
   $('dt').value=d.date||new Date().toLocaleDateString('en-CA');
   $('fls').innerHTML='';
   (d.f?.length?d.f:[{n:'Floor 1',o:'',s:'',e:'',dd:'',lo:''}]).forEach(x=>addF(x.n,x.o,x.s,x.e||'',x.dd||'',x.lo||''));
-  $('st').value=d.t||3; updS(d.s,true);
+  const staffList=Array.isArray(d.s)&&d.s.length?d.s:defaultState().s;
+  const staffCount=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));
+  $('st').value=staffCount;
+  updS(staffList,true);
   $('hl').innerHTML=''; (d.h||[]).forEach(x=>addH(x.s,x.f,x.c,x.tp||'o',true));
   calc(null,null,false);
 }
@@ -581,11 +578,16 @@ function alc(st,tot,k,cap,opts={}){
     const eligible=st.filter(s=>cap(s)>0);if(!eligible.length)break;
     let pool=eligible;if(extraTracker){const fresh=eligible.filter(s=>!(extraTracker.get(s)?.size));if(fresh.length)pool=fresh}
     const chosen=pool.slice().sort((a,b)=>{
+      if(k==='tE'){
+        if(a.tE!==b.tE)return a.tE-b.tE;
+        const ta=pts(a),tb=pts(b);
+        if(avg>0){const ua=ta<avg?0:1,ub=tb<avg?0:1;if(ua!==ub)return ua-ub}
+        return ta-tb;
+      }
       if(k==='tS'&&avgO>0){const ao=a.tO>avgO?1:0,bo=b.tO>avgO?1:0;if(ao!==bo)return ao-bo}
       if(k==='tO'){const as=(a.tS>(a.bS??0)||(avgS>0&&a.tS>avgS))?1:0,bs=(b.tS>(b.bS??0)||(avgS>0&&b.tS>avgS))?1:0;if(as!==bs)return as-bs}
-      if(k==='tE'){const ap=((a.tS>(a.bS??0)||(avgS>0&&a.tS>avgS))?1:0)+((a.tO>(a.bO??0)||(avgO>0&&a.tO>avgO))?1:0),bp=((b.tS>(b.bS??0)||(avgS>0&&b.tS>avgS))?1:0)+((b.tO>(b.bO??0)||(avgO>0&&b.tO>avgO))?1:0);if(ap!==bp)return ap-bp}
       if(extraTracker){const ca=extraTracker.get(a)?.size||0,cb=extraTracker.get(b)?.size||0;if(ca!==cb)return ca-cb}
-      const ta=pts(a),tb=pts(b);if(k==='tE'&&avg>0){const ua=ta<avg?0:1,ub=tb<avg?0:1;if(ua!==ub)return ua-ub}return ta-tb;
+      return pts(a)-pts(b);
     })[0];
     chosen[k]++;if(extraTracker){if(!extraTracker.has(chosen))extraTracker.set(chosen,new Set());extraTracker.get(chosen).add(k)}tot--;
   }
@@ -709,6 +711,11 @@ function renderHist(){
   });
 }
 
+function csvSafe(v){
+  const s=String(v??'');
+  const safe=/^[=+\-@\t\r]/.test(s)?"'"+s:s;
+  return `"${safe.replace(/"/g,'""')}"`;
+}
 function exportCsvReport(){
   if(!histCache.length){alert(L('noHist'));return}
   const rows=[['Date','SavedAt','By','Staff','Out','Stay','Eco','Total']];
@@ -717,7 +724,7 @@ function exportCsvReport(){
     if(!list.length){rows.push([item.date||'',item.savedAt||'',item.by||'','Summary',0,0,0,0]);return}
     list.forEach(s=>rows.push([item.date||'',item.savedAt||'',item.by||'',s.name,s.o||0,s.s||0,s.e||0,s.tot||0]));
   });
-  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const csv=rows.map(r=>r.map(csvSafe).join(',')).join('\n');
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);
   const a=mk('a',{href:url,download:`${session?.branchKey||'branch'}_report.csv`});
