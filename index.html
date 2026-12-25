@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Room Distribution (Firebase RTDB Sync)</title>
+<title>Room Distribution (Fast Live Sync)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e}
@@ -102,7 +102,7 @@ th{background:#0040dd;color:#fff}
       <div class="row" style="margin:0">
         <h2 id="t_title">客室割り当て</h2>
         <span class="badge" id="branchBadge">-</span>
-        <span id="syncStatus" style="font-size:11px;color:#1e8e3e;font-weight:600">Synced</span>
+        <span id="syncStatus" style="font-size:11px;color:#1e8e3e;font-weight:600">Connecting...</span>
       </div>
       <div class="row" style="margin:0">
         <select id="lng" class="lng" onchange="setL(this.value)">
@@ -208,9 +208,10 @@ th{background:#0040dd;color:#fff}
 <script>
 // === FIREBASE REALTIME DATABASE CONFIG ===
 const RTDB_URL = 'https://hotel-room-fb040-default-rtdb.firebaseio.com';
-// Change this to your secret Admin Master PIN before deploying
+// यहाँ 'YOUR_NEW_PIN' को ठाउँमा आफ्नो नयाँ Admin Master PIN राख्नुहोस्:
 const ADMIN_MASTER_PIN = '1998';
 const SESSION_K = 'rm_rtdb_session_v1';
+const CACHE_PREFIX = 'rm_rtdb_cache_';
 
 const $=id=>document.getElementById(id);
 const mk=(t,p={})=>Object.assign(document.createElement(t),p);
@@ -225,7 +226,7 @@ const I18N={
 };
 
 let curL='ja', tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false, isSaved=false;
-let session=null, histCache=[], pushTimer=null, pollTimer=null, lastUpdatedAt='', isApplyingRemote=false;
+let session=null, histCache=[], pushTimer=null, sse=null, lastUpdatedAt='', lastPushedJson='', isApplyingRemote=false;
 const L=k=>I18N[curL][k]||I18N.ja[k];
 
 function rtdbUrl(path){
@@ -248,6 +249,39 @@ async function sha256Hex(str){
 function toggleAdminCreate(){
   $('adminCreateBox').classList.toggle('show');
   $('adminMsg').textContent='';
+}
+
+function stopLiveStream(){
+  if(sse){sse.close();sse=null}
+}
+
+function startLiveStream(){
+  if(!session)return;
+  stopLiveStream();
+  const url=rtdbUrl(`branch_rooms/${encodeURIComponent(session.branchKey)}`);
+  sse=new EventSource(url);
+
+  const handleEvent=(event)=>{
+    try{
+      const msg=JSON.parse(event.data);
+      if(!msg||!msg.data)return;
+      if(msg.path==='/'){
+        applyRemoteRow(msg.data);
+      }else if(msg.path==='/state'){
+        applyRemoteRow({
+          branch_name:session.branchName,
+          pin_hash:session.pinHash,
+          state:msg.data,
+          history:histCache,
+          updated_at:String(Date.now())
+        });
+      }
+    }catch(_){}
+  };
+
+  sse.addEventListener('put',handleEvent);
+  sse.addEventListener('patch',handleEvent);
+  sse.onerror=()=>{$('syncStatus').textContent='Reconnecting...'};
 }
 
 async function loadBranchList(selectKey=''){
@@ -325,27 +359,31 @@ function enterApp(row){
   $('appBox').classList.add('show');
   $('branchBadge').textContent=`Branch: ${session.branchName}`;
   applyRemoteRow(row);
-  clearInterval(pollTimer);
-  pollTimer=setInterval(()=>pullCloud(false),3000);
+  startLiveStream();
 }
 
 function logoutBranch(){
-  clearInterval(pollTimer); clearTimeout(pushTimer);
-  session=null; localStorage.removeItem(SESSION_K);
+  stopLiveStream(); clearTimeout(pushTimer);
+  session=null; lastUpdatedAt=''; lastPushedJson='';
+  localStorage.removeItem(SESSION_K);
   $('appBox').classList.remove('show'); $('loginBox').style.display='block';
   loadBranchList();
 }
 
 function applyRemoteRow(row){
   if(!row)return;
+  if(row.pin_hash && session && row.pin_hash!==session.pinHash){logoutBranch();return}
   if(row.updated_at && row.updated_at===lastUpdatedAt)return;
-  lastUpdatedAt=row.updated_at||'';
-  histCache=Array.isArray(row.history)?row.history:[];
+  lastUpdatedAt=row.updated_at||String(Date.now());
+  if(Array.isArray(row.history))histCache=row.history;
+  const nextState=row.state||defaultState();
+  lastPushedJson=JSON.stringify(nextState);
+  try{if(session)localStorage.setItem(CACHE_PREFIX+session.branchKey,JSON.stringify(row))}catch(_){}
   isApplyingRemote=true;
-  loadState(row.state||defaultState());
+  loadState(nextState);
   renderHist();
   isApplyingRemote=false;
-  $('syncStatus').textContent='Synced '+new Date().toLocaleTimeString();
+  $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
 }
 
 async function pullCloud(manual){
@@ -365,22 +403,26 @@ function scheduleCloudPush(){
   if(hasCalc){isSaved=false;syncShareState()}
   $('syncStatus').textContent='Saving...';
   clearTimeout(pushTimer);
-  pushTimer=setTimeout(pushCloud,350);
+  pushTimer=setTimeout(()=>pushCloud(null),350);
 }
 
 async function pushCloud(nextHistory=null){
   if(!session)return;
+  const snap=snapshotState();
+  const snapJson=JSON.stringify(snap);
+  if(snapJson===lastPushedJson && nextHistory===null){
+    $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
+    return;
+  }
   const now=new Date().toISOString();
   const nextHist=nextHistory!==null?nextHistory:histCache;
-  const payload={
-    state:snapshotState(),
-    history:nextHist,
-    updated_at:now
-  };
+  const payload={state:snap,history:nextHist,updated_at:now};
   try{
     await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`,'PATCH',payload);
+    lastPushedJson=snapJson;
     histCache=nextHist;
     lastUpdatedAt=now;
+    try{localStorage.setItem(CACHE_PREFIX+session.branchKey,JSON.stringify({branch_name:session.branchName,pin_hash:session.pinHash,...payload}))}catch(_){}
     $('syncStatus').textContent='Saved '+new Date().toLocaleTimeString();
   }catch(e){
     $('syncStatus').textContent='Save failed';
@@ -588,6 +630,8 @@ const shr=()=>{if(!isSaved||!tx){syncShareState();return}if(navigator.share)navi
 const ref=()=>{actKey='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true)};
 const rst=()=>{actKey='';hasCalc=false;isSaved=false;tx='';$('resBox').classList.remove('show');qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true);syncShareState()};
 
+window.addEventListener('beforeunload', stopLiveStream);
+
 window.onload=()=>{
   loadBranchList();
   try{
@@ -595,7 +639,13 @@ window.onload=()=>{
     if(saved?.branchKey&&saved?.pinHash){
       session=saved; $('loginBox').style.display='none'; $('appBox').classList.add('show');
       $('branchBadge').textContent=`Branch: ${session.branchName}`;
-      pullCloud(true); pollTimer=setInterval(()=>pullCloud(false),3000);
+      // Instant local cache load before live stream connects
+      try{
+        const cached=JSON.parse(localStorage.getItem(CACHE_PREFIX+session.branchKey)||'null');
+        if(cached)applyRemoteRow(cached);
+      }catch(_){}
+      pullCloud(true);
+      startLiveStream();
     }
   }catch(e){}
 };
