@@ -1,4 +1,3 @@
-Welcome😍
 <!DOCTYPE html><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Room Distribution Pro</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
@@ -32,6 +31,7 @@ th{background:#0040dd;color:#fff;font-size:12px}tr:nth-child(even){background:#f
 .fchk{width:20px;height:20px;flex:0 0 20px;accent-color:#28a745;cursor:pointer}
 .ok-b{background:#e6f7ed;color:#1e8e3e;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700}
 .wn-b{background:#fff3cd;color:#856404;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700}
+.fdd{border-color:#f59e0b}
 @media print{body{background:#fff;padding:0}.no-print{display:none!important}.box{box-shadow:none;max-width:100%;padding:0}}
 </style>
 
@@ -221,12 +221,13 @@ const tAdj=()=>{$('resBox').classList.toggle('show-all-adj');$('bAdj').style.bac
 const toggleRemove=()=>{let on=$('box').classList.toggle('remove-mode');$('rmvBtn').innerText=`${L('rmv')}: ${on?'ON':'OFF'}`};
 
 const addF=(n='',o='',s='',e='',dd='',lo='',ok=0)=>{
-  let f=$('fls'),r=mk('div',{className:'row fr'+(ok?' f-ok':'')});r.dataset.dd=dd;
+  let f=$('fls'),r=mk('div',{className:'row fr'+(ok?' f-ok':'')});
   let ck=mk('input',{type:'checkbox',className:'fchk',checked:!!ok,onchange:()=>{markDirty();r.classList.toggle('f-ok',ck.checked);sD()}});
+  let ddIn=ni('fdd',dd==0?'':dd,()=>sD());
   r.append(
     mk('input',{className:'fn',value:n||(f.children.length+2)+'F',style:'flex:1.1',oninput:()=>{markDirty();sA(1)}}),
     ...[o,s,e,lo].map((v,i)=>ni(['fo','fs','fe ec','flo lc'][i],v==0?'':v,()=>sD())),
-    ni('fdd',dd==0?'':dd,e=>{r.dataset.dd=e.target.value===''?'':Math.max(0,+e.target.value||0);sD()}),ck,
+    ddIn,ck,
     bt('rmv r','X',()=>{let rs=qa('.fr','#fls');if(rs.length<=1)return;saveUndo();let i=rs.indexOf(r);r.remove();qa('.sr').forEach(x=>{let s=q('.sf',x),v=+s.value;if(v===i)s.value='-1';else if(v>i)s.value=String(v-1)});qa('.hr').forEach(x=>{let s=q('.hf',x),v=+s.value;if(v===i)s.value='0';else if(v>i)s.value=String(v-1)});markDirty();sA(1)})
   );f.append(r);
 };
@@ -238,7 +239,7 @@ const sA=sv=>{let fl=gRF();qa('.sf').forEach(s=>fS(s,fl,s.value));qa('.hr').forE
 function gRF(){
   let ws=[],rs=qa('.fr').map((r,i)=>{
     let name=q('.fn',r).value.trim()||(i+2)+'F',rO=Math.max(0,+q('.fo',r).value||0),st=Math.max(0,+q('.fs',r).value||0);
-    let e=ST.uE?Math.max(0,+q('.fe',r).value||0):0,dd=Math.max(0,+r.dataset.dd||0),lo=ST.uL?Math.max(0,+q('.flo',r).value||0):0;
+    let e=ST.uE?Math.max(0,+q('.fe',r).value||0):0,dd=Math.max(0,+q('.fdd',r).value||0),lo=ST.uL?Math.max(0,+q('.flo',r).value||0):0;
     if(e>st){ws.push(`${name}: Eco>Stay`);e=st}let rS=st-e;
     if(dd>rS)ws.push(`${name}: DD>NE`);if(lo>rO)ws.push(`${name}: LO>Out`);
     return{name,rO,rS,e,dd,lo,ok:q('.fchk',r)?.checked?1:0};
@@ -288,7 +289,7 @@ function adj(r,tp,cur,d){
 }
 const runCalc=()=>{markDirty();qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));DONE=1;calc(1)};
 const ref=()=>{markDirty();qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));DONE&&calc(1)};
-const rst=()=>{if(!confirm('Reset?'))return;saveUndo();markDirty();qa('.fr').forEach(r=>{qa('input[type=number]',r).forEach(i=>i.value='');r.dataset.dd='';r.classList.remove('f-ok');q('.fchk',r).checked=false});$('hl').innerHTML='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));DONE=0;sD()};
+const rst=()=>{if(!confirm('Reset?'))return;saveUndo();markDirty();qa('.fr').forEach(r=>{qa('input[type=number]',r).forEach(i=>i.value='');r.classList.remove('f-ok');q('.fchk',r).checked=false});$('hl').innerHTML='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));DONE=0;sD()};
 
 function calc(sv){
   let fl=gRF(),hlp=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:Math.max(0,+q('.hc',r).value||0)})),hMap={};
@@ -316,7 +317,7 @@ function calc(sv){
   tx=lines.join('\n');sD(sv,st);
 }
 
-const snap=res=>({dt:$('dt').value,lng:curL,uE:ST.uE,uL:ST.uL,fls:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:r.dataset.dd||'',lo:q('.flo',r).value,ok:q('.fchk',r)?.checked?1:0})),sts:qa('.sr').map((r,i)=>{let sr=res?.[i];return{n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1'?1:0,off:r.dataset.off==='1'?1:0,co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,resO:sr?sr.curO+sr.hlp:0,resS:sr?sr.curS:0,resE:sr?sr.curE:0,resH:sr?sr.hlp:0}}),hlp:qa('.hr').map(r=>({si:q('.hs',r).value,fi:q('.hf',r).value,c:q('.hc',r).value})),done:DONE,sum:$('sum').innerText});
+const snap=res=>({dt:$('dt').value,lng:curL,uE:ST.uE,uL:ST.uL,fls:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,ok:q('.fchk',r)?.checked?1:0})),sts:qa('.sr').map((r,i)=>{let sr=res?.[i];return{n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1'?1:0,off:r.dataset.off==='1'?1:0,co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,resO:sr?sr.curO+sr.hlp:0,resS:sr?sr.curS:0,resE:sr?sr.curE:0,resH:sr?sr.hlp:0}}),hlp:qa('.hr').map(r=>({si:q('.hs',r).value,fi:q('.hf',r).value,c:q('.hc',r).value})),done:DONE,sum:$('sum').innerText});
 function sD(sv=1,res=null){if(!DONE){$('tb').innerHTML=`<tr><td colspan="4" style="text-align:center;color:#666;padding:14px">${L('wait')}</td></tr>`;$('sum').innerText=$('fairBadge').innerHTML='';$('rm').style.display='none'}let p=snap(res);if(res)LAST_RES=p;if(sv){try{LS.setItem(K,JSON.stringify(p))}catch(e){}pushCloud(p)}}
 
 async function saveHis(msg){if(!PIN||!LAST_RES?.dt)return;try{if((await api(`/history/${encodeURIComponent(LAST_RES.dt)}`,'PUT',LAST_RES)).ok){HIS[LAST_RES.dt]=LAST_RES;msg&&alert(L('saved'))}}catch(e){alert('Save failed')}}
@@ -327,4 +328,3 @@ function applyData(d){if(!d)return;if(d.dt)$('dt').value=d.dt;if(d.lng&&d.lng!==
 
 window.addEventListener('DOMContentLoaded',()=>{$('dt').value=new Date().toLocaleDateString('en-CA');let sv=null;try{sv=JSON.parse(LS.getItem(K))}catch(e){}if(sv?.fls?.length)applyData(sv);else{addF('2F');addF('3F');addF('4F');updS();sD()}let lp=LS.getItem('rm_pin'),lb=LS.getItem('rm_br'),ln=LS.getItem('rm_nm');if(lb)$('brNm').value=lb;if(ln)$('myNm').value=ln;if(lp&&lb){$('pinIn').value=lp;enterPin(1)}});
 </script>
-```
