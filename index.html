@@ -22,8 +22,7 @@ th{background:#0040dd;color:#fff;font-size:12px}tr:nth-child(even){background:#f
 .h-list{flex:1;overflow-y:auto;background:#f2f4f8;border:1px solid #dce1eb;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .h-it{background:#fff;border:1px solid #dce1eb;border-radius:8px;padding:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
 .fchk{width:20px;height:20px;flex:0 0 20px;accent-color:#28a745;cursor:pointer}
-.wk{font-size:14px;line-height:1.4;color:#1c1c1e;margin-bottom:4px}
-.st-nm{font-size:16px;font-weight:700;display:block;margin-bottom:2px}
+.wk{font-size:14px;line-height:1.4;color:#1c1c1e;margin-bottom:4px}.st-nm{font-size:16px;font-weight:700;display:block;margin-bottom:2px}
 .ar .val-tap{display:block;margin:3px 0;font-size:13px;font-weight:700;min-width:62px}
 .ok-b{background:#e6f7ed;color:#1e8e3e;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700}
 .wn-b{background:#fff3cd;color:#856404;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700}
@@ -96,7 +95,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&
 const SID=LS.getItem('rm_sid')||('u'+Math.random().toString(36).slice(2,8));LS.setItem('rm_sid',SID);
 const api=(p,m='GET',b)=>fetch(`${DB}/rooms/${encodeURIComponent(PIN)}${p}.json`,m==='GET'?undefined:{method:m,body:b===undefined?undefined:JSON.stringify(b)});
 
-let PIN='',BR='',MN='',LT=0,TM=null,SY=0,HIS={},ST={uE:1,uL:1},CL='ne',tx='',rO=0,rS=0,rE=0,DN=0,STX='',LR=null,UN=null,DR=0,DL=new Set();
+let PIN='',BR='',MN='',LT=0,TM=null,SY=0,HIS={},ST={uE:1,uL:1},CL='ne',tx='',remR={o:0,s:0,e:0},DN=0,STX='',LR=null,UN=null,DR=0,DL=new Set();
 const I={
   ne:['Room Distribution','Stay','+ F','Staff','Edit','Done','Calculate','Reset','कोठा विवरण','Total','Staff Help (Out / Stay)','छैन','Stay OK','No Stay','कुल','बाँकी','Calculate थिच्नुहोस्','Remove','Copied','Saved!','History छैन','Branch र 4-Digit PIN मिलेन','नयाँ Branch बनाउने हो?','History PIN हाल्नुहोस्:'],
   ja:['客室割り当て','Stay','+ F','スタッフ','人数','完了','計算する','リセット','詳細','Total','ヘルプ (Out / Stay)','なし','Stay可','Stay不可','合計','残り','計算するを押してください','削除','コピー完了','保存完了','履歴なし','Branch名とPINが不一致','新規Branchを作成しますか？','Branch PINを入力:'],
@@ -105,8 +104,8 @@ const I={
 
 const markD=()=>DR=Date.now()+4000,isEd=()=>!!document.activeElement?.closest('#box')&&['INPUT','SELECT'].includes(document.activeElement.tagName);
 const tSc=id=>['pinSc','box','hisBox'].forEach(x=>$(x).style.display=x===id?(x==='hisBox'?'flex':'block'):'none');
-const saveU=()=>{UN=snap();$('undoBtn').style.display='inline-block'},undoLast=()=>{if(!UN)return;SY=1;applyData(UN);SY=0;UN=null;$('undoBtn').style.display='none';sD()};
-const met=s=>{let o=+s.resO||0,st=+s.resS||0,e=+s.resE||0,ho=+s.resHO||0,hs=+s.resHS||0,orig=o+st+e,help=ho+hs;return{o,st,e,ho,hs,orig,help,rem:Math.max(0,orig-help),resp:Math.max(orig,help),so:Math.min(o+ho,st+hs)}};
+const saveU=()=>{UN=snap();$('undoBtn').style.display='inline-block'},undoLast=()=>{if(!UN)return;SY=1;applyData(UN);SY=0;UN=null;LR=null;$('undoBtn').style.display='none';sD()};
+const met=s=>{let o=+s.resO||0,st=+s.resS||0,e=+s.resE||0,ho=+s.resHO||0,hs=+s.resHS||0,orig=o+st+e,help=ho+hs;return{o,st,e,ho,hs,orig,help,rem:Math.max(0,orig-help),resp:Math.max(orig,help)}};
 
 function setL(l,sk){
   CL=I[l]?l:'ne';$('lng').value=CL;
@@ -131,10 +130,10 @@ async function delHis(dt){if(!PIN||DL.has(dt)||!confirm(`Delete ${dt}?`))return;
 const loadHis=dt=>{if(HIS[dt]){SY=1;applyData(HIS[dt]);SY=0;tSc('box')}};
 
 function showScore(){
-  let m={};Object.values(HIS||{}).forEach(d=>d?.sts?.forEach(s=>{if(s.off||!s.n)return;let k=s.n.trim().toLowerCase(),c=met(s);m[k]=m[k]||{n:s.n,d:0,o:0,s:0,e:0,h:0,rem:0,resp:0,so:0};m[k].d++;m[k].o+=c.o;m[k].s+=c.st;m[k].e+=c.e;m[k].h+=c.help;m[k].rem+=c.rem;m[k].resp+=c.resp;m[k].so+=c.so}));
+  let m={};Object.values(HIS||{}).forEach(d=>d?.sts?.forEach(s=>{if(s.off||!s.n)return;let k=s.n.trim().toLowerCase(),c=met(s);m[k]=m[k]||{n:s.n,d:0,o:0,s:0,e:0,h:0,rem:0,resp:0};m[k].d++;m[k].o+=c.o;m[k].s+=c.st;m[k].e+=c.e;m[k].h+=c.help;m[k].rem+=c.rem;m[k].resp+=c.resp}));
   let arr=Object.values(m).sort((a,b)=>b.resp-a.resp);if(!arr.length)return $('hList').innerHTML=esc(L('noHis'));
-  STX=[`📊 30d Report (${BR})`,...arr.map(x=>`${x.n} (${x.d}d): Resp:${x.resp} Orig:${x.o+x.s+x.e} Help:${x.h} Rem:${x.rem} StayOut:${x.so}`)].join('\n');
-  $('hList').innerHTML=`<div class="top"><b>📊 30-Day Report</b><button type="button" class="g" onclick="shrT(STX)">Share</button></div><table><thead><tr><th>Staff<th>D<th>Out<th>Stay<th>Eco<th>Help<th>Rem<th>StayOut<th>Resp (Avg)</thead><tbody>${arr.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${x.d}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td>${x.h}</td><td>${x.rem}</td><td>${x.so}</td><td><b>${x.resp}</b> (${(x.resp/(x.d||1)).toFixed(1)})</td></tr>`).join('')}</tbody></table>`;
+  STX=[`📊 30d Report (${BR})`,...arr.map(x=>`${x.n} (${x.d}d): Resp:${x.resp} Orig:${x.o+x.s+x.e} Help:${x.h} Rem:${x.rem}`)].join('\n');
+  $('hList').innerHTML=`<div class="top"><b>📊 30-Day Report</b><button type="button" class="g" onclick="shrT(STX)">Share</button></div><table><thead><tr><th>Staff<th>D<th>Out<th>Stay<th>Eco<th>Help<th>Rem<th>Resp (Avg)</thead><tbody>${arr.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${x.d}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td>${x.h}</td><td>${x.rem}</td><td><b>${x.resp}</b> (${(x.resp/(x.d||1)).toFixed(1)})</td></tr>`).join('')}</tbody></table>`;
 }
 function getHT(){let dt=$('dt').value,p=dt.split('-').map(Number);if(p.length!==3||p.some(n=>!n))return{};let c=new Date(p[0],p[1]-1,p[2]);c.setDate(c.getDate()-30);let ck=c.toLocaleDateString('en-CA'),t={};Object.entries(HIS||{}).forEach(([d,r])=>{if(d<ck||d>=dt)return;r?.sts?.forEach(s=>{if(s.off||!s.n)return;let k=s.n.trim().toLowerCase(),c=met(s);t[k]=t[k]||{total:0,o:0,s:0,e:0};t[k].o+=c.o;t[k].s+=c.st;t[k].e+=c.e;t[k].total+=c.resp})});return t}
 
@@ -180,11 +179,18 @@ function alloc(fl,st,k,ck,tk,fk,ht){
   au.forEach(s=>delete s.ex);
 }
 function adj(r,tp,cur,d){
-  markD();let dk='c'+tp,ck='cur'+tp.toUpperCase(),rem=tp==='o'?rO:(tp==='s'?rS:rE),mx=q('.mx',r).value===''?999:Math.max(0,+q('.mx',r).value||0);
-  if(d<0){if(cur>0){r.dataset[dk]=cur-1;calc(1)}}else if(!((tp==='s'||tp==='e')&&r.dataset.ns==='1')){if((+r.curO||0)+(+r.curS||0)+(+r.curE||0)>=mx)return alert(`Max (${mx})`);if(rem>0)r.dataset[dk]=cur+1;else{let dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;dn.dataset[dk]=Math.max(0,(+dn.dataset[ck]||0)-1);r.dataset[dk]=cur+1}calc(1)}
+  markD();let dk='c'+tp,ck='cur'+tp.toUpperCase(),rem=remR[tp]||0,mx=q('.mx',r).value===''?999:Math.max(0,+q('.mx',r).value||0);
+  let sum=(+r.dataset.co||0)+(+r.dataset.cs||0)+(+r.dataset.ce||0);
+  if(d<0){if(cur>0){r.dataset[dk]=cur-1;calc(1)}}
+  else if(!((tp==='s'||tp==='e')&&r.dataset.ns==='1')){
+    if(sum>=mx)return alert(`Max (${mx})`);
+    if(rem>0)r.dataset[dk]=cur+1;
+    else{let dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[dk]||0)>0).sort((a,b)=>(+b.dataset[dk]||0)-(+a.dataset[dk]||0))[0];if(!dn)return;dn.dataset[dk]=Math.max(0,(+dn.dataset[dk]||0)-1);r.dataset[dk]=cur+1}
+    calc(1);
+  }
 }
 const runCalc=()=>{markD();qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));DN=1;calc(1)},ref=()=>{markD();qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));DN&&calc(1)};
-const rst=()=>{if(!confirm('Reset?'))return;saveU();markD();qa('.fr').forEach(r=>{qa('input[type=number]',r).forEach(i=>i.value='');r.classList.remove('f-ok');q('.fchk',r).checked=false});$('hl').innerHTML='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));DN=0;sD()};
+const rst=()=>{if(!confirm('Reset?'))return;saveU();markD();qa('.fr').forEach(r=>{qa('input[type=number]',r).forEach(i=>i.value='');r.classList.remove('f-ok');q('.fchk',r).checked=false});$('hl').innerHTML='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));DN=0;LR=null;sD()};
 
 function calc(sv){
   let fl=gRF(),hlp=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,tp:q('.htp',r).value||'o',c:Math.max(0,+q('.hc',r).value||0)})),hO={},hS={};
@@ -194,33 +200,33 @@ function calc(sv){
   let act=st.filter(s=>!s.off),totO=fl.reduce((a,b)=>a+b.o,0),totS=fl.reduce((a,b)=>a+b.s,0),totE=fl.reduce((a,b)=>a+b.e,0),fO=totO,fS=totS,fE=totE;
   act.forEach(s=>{if(s.co!==undefined){let g=Math.min(fO,+s.co,s.mx);s.tO=g;fO-=g}if(s.cs!==undefined&&!s.ns){let g=Math.min(fS,+s.cs,Math.max(0,s.mx-s.tO));s.tS=g;fS-=g}if(s.ce!==undefined&&!s.ns){let g=Math.min(fE,+s.ce,Math.max(0,s.mx-s.tO-s.tS));s.tE=g;fE-=g}});
   let wFl=fl.map(f=>({o:f.o,s:f.s,e:f.e})),ht=getHT();alloc(wFl,act,'o','curO','tO','co',ht);alloc(wFl,act,'s','curS','tS','cs',ht);alloc(wFl,act,'e','curE','tE','ce',ht);
-  rO=wFl.reduce((a,b)=>a+b.o,0);rS=wFl.reduce((a,b)=>a+b.s,0);rE=wFl.reduce((a,b)=>a+b.e,0);
+  remR={o:wFl.reduce((a,b)=>a+b.o,0),s:wFl.reduce((a,b)=>a+b.s,0),e:wFl.reduce((a,b)=>a+b.e,0)};
   let stayLbl=`${L('stay')} ${totS+totE}${ST.uE?` (Stay:${totS} Eco:${totE})`:''}`,lines=[`📅 ${$('dt').value} (${BR})`,`Out ${totO} | ${stayLbl}`,'---'];
   $('tb').innerHTML=act.map(s=>{
-    s.el.curO=s.curO;s.el.curS=s.curS;s.el.curE=s.curE;let dL=[],fL=new Set(),fHO={},fHS={};
+    s.el.dataset.co=s.curO;s.el.dataset.cs=s.curS;s.el.dataset.ce=s.curE;
+    let dL=[],fL=new Set(),fHO={},fHS={},detTxt=[];
     s.hByF.forEach(h=>{if(h.c<=0||!fl[h.fi])return;if(h.tp==='s')fHS[h.fi]=(fHS[h.fi]||0)+h.c;else fHO[h.fi]=(fHO[h.fi]||0)+h.c});
     fl.forEach((f,fi)=>{
-      let m=s.map[fi],ho=fHO[fi]||0,hs=fHS[fi]||0,oV=m.o+ho,sV=m.s+hs,eV=ST.uE?m.e:0;
+      let m=s.map[fi],oV=m.o+(fHO[fi]||0),sV=m.s+(fHS[fi]||0),eV=ST.uE?m.e:0;
       if(oV+sV+eV>0){
-        fL.add(f.name);let p=[];
-        if(oV)p.push(`${oV} out`);if(sV)p.push(`${sV} stay`);if(eV)p.push(`${eV} eco`);
-        dL.push(`<span class="tg">${esc(f.name)} [ ${esc(p.join(' , '))} ]</span>`);
+        fL.add(f.name);let p=[];if(oV)p.push(`${oV} out`);if(sV)p.push(`${sV} stay`);if(eV)p.push(`${eV} eco`);
+        let line=`${f.name} [ ${p.join(' , ')} ]`;detTxt.push(line);dL.push(`<span class="tg">${esc(line)}</span>`);
       }
     });
     let totOut=s.curO+s.hO,totStay=s.curS+s.hS,totEco=ST.uE?s.curE:0,totAll=totOut+totStay+totEco;
     let mkA=(tp,v,lbl)=>`<span class="ar"><span class="val-tap" onclick="this.parentElement.classList.toggle('open')">${lbl} - <b>${v}</b></span><span class="adj-grp"><button type="button" class="aj am" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${v},-1)">-</button><button type="button" class="aj ap" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${v},1)">+</button></span></span>`;
-    lines.push(`${s.n}\nTotal= ${totAll}\nOut - ${totOut}\nStay - ${totStay}${ST.uE?`\nEco - ${totEco}`:''}\n`);
+    lines.push(`${s.n}\n${detTxt.join(' ')}\nTotal= ${totAll}\nOut - ${totOut}\nStay - ${totStay}${ST.uE?`\nEco - ${totEco}`:''}\n`);
     return`<tr><td><b class="st-nm">${esc(s.n)}</b>${s.mx<999?`<div style="font-size:10px;color:#666">Max:${s.mx}</div>`:''}</td><td>${esc([...fL].join(', ')||'-')}</td><td>${dL.join('')||'-'}</td><td><div class="wk"><b>Total= ${totAll}</b></div><div>${mkA('o',s.curO,'Out')}${mkA('s',s.curS,'Stay')}${ST.uE?mkA('e',s.curE,'Eco'):''}</div></td></tr>`;
   }).join('');
   let diff=Math.max(...[['curO',1],['curS',0],['curE',0]].map(([k,i])=>{let g=act.filter(s=>i||!s.ns);return g.length?Math.max(...g.map(s=>s[k]))-Math.min(...g.map(s=>s[k])):0})),sc=Math.max(0,100-diff*12);
   $('fairBadge').innerHTML=act.length>1?`<span class="${diff<=1?'ok-b':'wn-b'}">${diff<=1?'⚖️':'⚠️'} Fair: ${sc}%</span>`:'';$('sum').innerText=`${L('tot')}: Out ${totO} | ${stayLbl}`;
-  let rm=$('rm');rm.style.display=rO+rS+rE>0?'block':'none';rm.innerText=`⚠️ ${L('rem')}: Out:${rO} Stay:${rS} Eco:${rE}`;tx=lines.join('\n');sD(sv,st);
+  let remSum=remR.o+remR.s+remR.e;$('rm').style.display=remSum?'block':'none';$('rm').innerText=`⚠️ ${L('rem')}: Out:${remR.o} Stay:${remR.s} Eco:${remR.e}`;tx=lines.join('\n');sD(sv,st);
 }
 const snap=res=>({dt:$('dt').value,lng:CL,uE:ST.uE,uL:ST.uL,fls:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,ok:q('.fchk',r)?.checked?1:0})),sts:qa('.sr').map((r,i)=>{let sr=res?.[i];return{n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1'?1:0,off:r.dataset.off==='1'?1:0,co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,resO:sr?sr.curO:0,resS:sr?sr.curS:0,resE:sr?sr.curE:0,resHO:sr?sr.hO:0,resHS:sr?sr.hS:0}}),hlp:qa('.hr').map(r=>({si:q('.hs',r).value,fi:q('.hf',r).value,tp:q('.htp',r).value,c:q('.hc',r).value})),done:DN,sum:$('sum').innerText});
 function sD(sv=1,res=null){if(!DN){$('tb').innerHTML=`<tr><td colspan="4" style="text-align:center;color:#666;padding:14px">${L('wait')}</td></tr>`;$('sum').innerText=$('fairBadge').innerHTML='';$('rm').style.display='none'}let p=snap(res);if(res)LR=p;if(sv){try{LS.setItem(K,JSON.stringify(p))}catch(e){}pushC(p)}}
 async function saveHis(m){if(!PIN||!LR?.dt)return;try{if((await api(`/history/${encodeURIComponent(LR.dt)}`,'PUT',LR)).ok){HIS[LR.dt]=LR;m&&alert(L('saved'))}}catch(e){alert('Save failed')}}
 async function shrT(t,cb){if(!t)return;if(navigator.share){try{await navigator.share({title:BR,text:t});cb&&await cb();return}catch(e){if(e?.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);cb&&await cb();alert(L('cop'))}catch(e){prompt('Copy:',t)}}
-const shr=()=>shrT(tx,()=>saveHis(0)),expCSV=()=>{if(!LR?.sts?.length)return;let r=[['Date','Branch','Staff','Original Workload','Help Completed','Own Floor Remaining','Total Responsibility','Out','Stay','Eco','Help Out','Help Stay','Stay Out'],...LR.sts.filter(s=>!s.off).map(s=>{let c=met(s);return[LR.dt,BR,s.n,c.orig,c.help,c.rem,c.resp,c.o,c.st,c.e,c.ho,c.hs,c.so]})];mk('a',{href:URL.createObjectURL(new Blob([r.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'})),download:`rooms-${LR.dt}.csv`}).click()};
+const shr=()=>shrT(tx,()=>saveHis(0)),expCSV=()=>{if(!LR?.sts?.length)return;let r=[['Date','Branch','Staff','Original','Help','Remaining','Responsibility','Out','Stay','Eco','Help Out','Help Stay'],...LR.sts.filter(s=>!s.off).map(s=>{let c=met(s);return[LR.dt,BR,s.n,c.orig,c.help,c.rem,c.resp,c.o,c.st,c.e,c.ho,c.hs]})];mk('a',{href:URL.createObjectURL(new Blob([r.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'})),download:`rooms-${LR.dt}.csv`}).click()};
 function applyData(d){if(!d)return;if(d.dt)$('dt').value=d.dt;if(d.lng&&d.lng!==CL)setL(d.lng,1);if(d.uE!==undefined)tT('uE','no-e','eb','Eco',d.uE);if(d.uL!==undefined)tT('uL','no-l','lb','LO',d.uL);if(d.fls?.length){$('fls').innerHTML='';d.fls.forEach(f=>addF(f.n,f.o,f.s,f.e,f.dd,f.lo,f.ok))}if(d.sts?.length){$('st').value=d.sts.length;updS(d.sts);qa('.sr').forEach((r,i)=>['co','cs','ce'].forEach(k=>{if(d.sts[i]?.[k]!==undefined)r.dataset[k]=d.sts[i][k]}))}$('hl').innerHTML='';d.hlp?.forEach(h=>addH(h.si,h.fi,h.c,h.tp||'o'));DN=d.done?1:0;DN?calc(0):sD()}
 
 window.addEventListener('DOMContentLoaded',()=>{$('dt').value=new Date().toLocaleDateString('en-CA');let sv=null;try{sv=JSON.parse(LS.getItem(K))}catch(e){}if(sv?.fls?.length)applyData(sv);else{addF('2F');addF('3F');addF('4F');updS();sD()}let lp=LS.getItem('rm_pin'),lb=LS.getItem('rm_br'),ln=LS.getItem('rm_nm');if(lb)$('brNm').value=lb;if(ln)$('myNm').value=ln;if(lp&&lb){$('pinIn').value=lp;enterPin(1)}});
