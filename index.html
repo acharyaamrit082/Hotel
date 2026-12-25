@@ -12,7 +12,7 @@ body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e}
 .top,.ar{justify-content:space-between;flex-wrap:wrap}
 h2{color:#0040dd;margin:0;font-size:17px}
 .c{background:#f9f9fb;border:1px solid #e5e5ea;padding:8px;border-radius:8px;margin-bottom:8px}
-input,select{padding:7px 6px;border:1px solid #ccc;border-radius:6px;font-size:14px;flex:1;min-width:34px;background:#fff}
+input,select{padding:7px 5px;border:1px solid #ccc;border-radius:6px;font-size:14px;flex:1;min-width:30px;background:#fff}
 button{padding:8px 9px;border:0;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;color:#fff}
 .g,.sb,.ap,.ob{background:#34c759}
 .r,.sb.no,.am,.ob.off{background:#ff3b30}
@@ -44,7 +44,13 @@ th{background:#0040dd;color:#fff}
 .val-tap{cursor:pointer;padding:2px 5px;border-radius:4px;border:1px dashed transparent;display:inline-block}
 .val-tap:hover,.ar.open .val-tap{background:#eef4ff;border-color:#0040dd}
 .lng{padding:4px 6px;font-size:12px;font-weight:600;border-radius:5px;border:1px solid #0040dd;color:#0040dd;background:#eef4ff;max-width:92px}
-.htp{max-width:64px;font-weight:700;text-align:center}
+.htp{max-width:60px;font-weight:700;text-align:center}
+/* Remove button hidden by default */
+.del-btn{display:none}
+.show-del .del-btn{display:inline-block}
+/* Result box hidden until Calculate clicked */
+#resBox{display:none}
+#resBox.show{display:block}
 </style>
 </head>
 <body>
@@ -63,13 +69,19 @@ th{background:#0040dd;color:#fff}
     </div>
   </div>
 
-  <div class="c">
+  <div class="c" id="flCard">
+    <div class="top" style="margin-bottom:4px">
+      <span style="font-size:12px;font-weight:700;color:#555" id="t_fl_hdr">フロア入力</span>
+      <button type="button" class="ts" id="bDelF" onclick="tDel('flCard','bDelF')">Edit</button>
+    </div>
     <div class="row lb">
       <span style="flex:1.4" id="t_fl">フロア</span>
-      <span>Out</span><span>Stay</span>
+      <span>Out</span>
+      <span>Stay</span>
       <span class="ec">Eco</span>
       <span class="lc" style="color:#d97706">LO</span>
-      <span style="width:28px"></span>
+      <span style="color:#ff3b30">DD</span>
+      <span class="del-btn" style="width:28px"></span>
     </div>
     <div id="fls"></div>
     <button type="button" class="g" id="t_addf" onclick="addF()">+ フロア追加</button>
@@ -88,7 +100,7 @@ th{background:#0040dd;color:#fff}
   </div>
 
   <div class="row">
-    <button type="button" class="b" id="t_calc" onclick="calc()">計算する</button>
+    <button type="button" class="b" id="t_calc" onclick="showCalc()">計算する</button>
     <button type="button" class="o" id="t_rst" onclick="rst()">部屋リセット</button>
   </div>
 
@@ -115,52 +127,52 @@ th{background:#0040dd;color:#fff}
     </table>
   </div>
 
-  <div class="c" style="border-left:4px solid #ff9500">
-    <div class="sub" id="t_ddt">DD (Stayから減算)</div>
-    <div class="row lb"><span style="flex:1.4" id="t_ddf">フロア</span><span id="t_dds">DD (-Stay)</span></div>
-    <div id="ddl"></div>
-  </div>
-
-  <div class="c" style="border-left:4px solid #34c759">
+  <div class="c" id="hCard" style="border-left:4px solid #34c759">
     <div class="top">
       <div class="sub" style="border:0;margin:0;padding:0" id="t_ht">ヘルプ (フロアO/S減 & スタッフO/S増)</div>
-      <button type="button" class="g" id="t_addh" style="padding:4px 8px;font-size:12px" onclick="addH()">+ ヘルプ追加</button>
+      <div class="row" style="margin:0">
+        <button type="button" class="ts" id="bDelH" onclick="tDel('hCard','bDelH')">Edit</button>
+        <button type="button" class="g" id="t_addh" style="padding:4px 8px;font-size:12px" onclick="addH()">+ ヘルプ追加</button>
+      </div>
     </div>
     <div class="row lb" style="margin-top:4px">
       <span style="flex:1.3" id="t_hs">スタッフ</span>
       <span style="flex:1.2" id="t_hf">フロア</span>
-      <span style="max-width:64px">O/S</span>
+      <span style="max-width:60px">O/S</span>
       <span style="flex:.8" id="t_ho">ヘルプ</span>
-      <span style="width:28px"></span>
+      <span class="del-btn" style="width:28px"></span>
     </div>
     <div id="hl"></div>
   </div>
 </div>
 
 <script>
-const $=id=>document.getElementById(id), K='rm_os_v33';
+const $=id=>document.getElementById(id), K='rm_os_v34';
 const mk=(t,p={})=>Object.assign(document.createElement(t),p);
 const qa=(s,p=document)=>[...p.querySelectorAll(s)];
 const q=(s,p=document)=>p.querySelector(s);
 const bt=(c,t,f)=>mk('button',{type:'button',className:c,textContent:t,onclick:f});
 
 const I18N={
-  ja:{title:'客室割り当て',fl:'フロア',addf:'+ フロア追加',stf:'スタッフ',edit:'人数変更',done:'完了',shdr:'出勤 | フロア | 上限 | 連泊',calc:'計算する',rst:'部屋リセット',ref:'再配分',shr:'共有',cop:'コピー完了',th_s:'スタッフ',th_f:'フロア',th_d:'部屋詳細',th_t:'合計',ddt:'DD (Stayから減算)',dds:'DD (-Stay)',ht:'ヘルプ (フロアO/S減 & スタッフO/S増)',addh:'+ ヘルプ追加',ho:'ヘルプ数',none:'なし',sok:'Stay可',sno:'Stay不可',tot:'合計',stot:'合計',zero:'0',rem:'残り部屋',who:'誰に割り当てますか？',tap:'タップして増減'},
-  ne:{title:'Room Distribution',fl:'Floor',addf:'+ Floor',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | Floor | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',shr:'Share',cop:'Copied',th_s:'Staff',th_f:'Floor',th_d:'कोठा विवरण',th_t:'जम्मा',ddt:'DD (Stay बाट घट्ने)',dds:'DD (-Stay)',ht:'Staff Help (Floor O/S बाट घट्ने & Staff O/S मा +)',addh:'+ Add Help',ho:'Help',none:'छैन',sok:'Stay OK',sno:'No Stay',tot:'कुल',stot:'जम्मा',zero:'०',rem:'बाँकी कोठा',who:'कसलाई दिने?',tap:'थपघट गर्न थिच्नुहोस्'},
-  en:{title:'Room Distribution',fl:'Floor',addf:'+ Floor',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | Floor | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',shr:'Share',cop:'Copied',th_s:'Staff',th_f:'Floor',th_d:'Room Details',th_t:'Total',ddt:'DD (Deduct from Stay)',dds:'DD (-Stay)',ht:'Staff Help (Deduct Floor O/S & + Staff O/S)',addh:'+ Add Help',ho:'Help',none:'None',sok:'Stay OK',sno:'No Stay',tot:'Total',stot:'Total',zero:'0',rem:'Remaining',who:'Assign to?',tap:'Tap to adjust'}
+  ja:{title:'客室割り当て',fl_hdr:'フロア入力',fl:'フロア',addf:'+ フロア追加',stf:'スタッフ',edit:'人数変更',done:'完了',shdr:'出勤 | フロア | 上限 | 連泊',calc:'計算する',rst:'部屋リセット',ref:'再配分',shr:'共有',cop:'コピー完了',th_s:'スタッフ',th_f:'フロア',th_d:'部屋詳細',th_t:'合計',ht:'ヘルプ (フロアO/S減 & スタッフO/S増)',addh:'+ ヘルプ追加',ho:'ヘルプ数',none:'なし',sok:'Stay可',sno:'Stay不可',tot:'合計',stot:'合計',zero:'0',rem:'残り部屋',who:'誰に割り当てますか？',tap:'タップして増減',del:'削除',hdel:'完了'},
+  ne:{title:'Room Distribution',fl_hdr:'Floor & Room Input',fl:'Floor',addf:'+ Floor',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | Floor | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',shr:'Share',cop:'Copied',th_s:'Staff',th_f:'Floor',th_d:'कोठा विवरण',th_t:'जम्मा',ht:'Staff Help (Floor O/S बाट घट्ने & Staff O/S मा +)',addh:'+ Add Help',ho:'Help',none:'छैन',sok:'Stay OK',sno:'No Stay',tot:'कुल',stot:'जम्मा',zero:'०',rem:'बाँकी कोठा',who:'कसलाई दिने?',tap:'थपघट गर्न थिच्नुहोस्',del:'Edit',hdel:'Done'},
+  en:{title:'Room Distribution',fl_hdr:'Floor & Room Input',fl:'Floor',addf:'+ Floor',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | Floor | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',shr:'Share',cop:'Copied',th_s:'Staff',th_f:'Floor',th_d:'Room Details',th_t:'Total',ht:'Staff Help (Deduct Floor O/S & + Staff O/S)',addh:'+ Add Help',ho:'Help',none:'None',sok:'Stay OK',sno:'No Stay',tot:'Total',stot:'Total',zero:'0',rem:'Remaining',who:'Assign to?',tap:'Tap to adjust',del:'Edit',hdel:'Done'}
 };
 
-let curL='ja', tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='';
+let curL='ja', tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false;
 const L=k=>I18N[curL][k]||I18N.ja[k];
 
 function setL(l,sk){
   curL=I18N[l]?l:'ja';
   $('lng').value=curL;
   $('t_title').textContent=L('title');
-  $('t_fl').textContent=$('t_ddf').textContent=$('t_hf').textContent=$('th_f').textContent=L('fl');
+  $('t_fl_hdr').textContent=L('fl_hdr');
+  $('t_fl').textContent=$('t_hf').textContent=$('th_f').textContent=L('fl');
   $('t_addf').textContent=L('addf');
   $('t_stf').textContent=$('t_hs').textContent=$('th_s').textContent=L('stf');
   $('tb1').textContent=$('sbx').style.display==='none'?L('edit'):L('done');
+  $('bDelF').textContent=$('flCard').classList.contains('show-del')?L('hdel'):L('del');
+  $('bDelH').textContent=$('hCard').classList.contains('show-del')?L('hdel'):L('del');
   $('t_shdr').textContent=L('shdr');
   $('t_calc').textContent=L('calc');
   $('t_rst').textContent=L('rst');
@@ -168,14 +180,25 @@ function setL(l,sk){
   $('bs').textContent=L('shr');
   $('th_d').textContent=L('th_d');
   $('th_t').innerHTML=`${L('th_t')} (O / S<span class="ec"> / E</span>)`;
-  $('t_ddt').textContent=L('ddt');
-  $('t_dds').textContent=L('dds');
   $('t_ht').textContent=L('ht');
   $('t_addh').textContent=L('addh');
   $('t_ho').textContent=L('ho');
   qa('.sb').forEach(b=>b.textContent=b.classList.contains('no')?L('sno'):L('sok'));
   if(!sk)sA();
 }
+
+const tDel=(cardId,btnId)=>{
+  const c=$(cardId), on=c.classList.toggle('show-del');
+  $(btnId).textContent=on?L('hdel'):L('del');
+  $(btnId).style.background=on?'#ff3b30':'#8e8e93';
+};
+
+const showCalc=()=>{
+  hasCalc=true;
+  $('resBox').classList.add('show');
+  calc();
+  $('resBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
 
 const nxt=e=>{
   if(e.key==='Enter'){
@@ -194,26 +217,14 @@ const tAdj=()=>{$('resBox').classList.toggle('show-all-adj');$('bAdj').style.bac
 
 function addF(n='',o='',s='',e='',dd='',lo=''){
   const f=$('fls'), r=mk('div',{className:'row fr'});
-  r.dataset.dd=dd;
+  const styles=['','','','border-color:#ff9500','border-color:#ff3b30'];
+  const cls=['fo','fs','fe ec','flo lc','fdd'];
   r.append(
     mk('input',{className:'fn',value:n||'Floor '+(f.children.length+1),style:'flex:1.4',oninput:sA}),
-    ...[o,s,e,lo].map((v,i)=>ni(['fo','fs','fe ec','flo lc'][i],v==0?'':v,i===3?'border-color:#ff9500':'',calc)),
-    bt('r','X',()=>{if(f.children.length>1){r.remove();sA()}})
+    ...[o,s,e,lo,dd].map((v,i)=>ni(cls[i],v==0?'':v,styles[i],calc)),
+    bt('r del-btn','X',()=>{if(f.children.length>1){r.remove();sA()}})
   );
   f.append(r);
-  sDD();
-}
-
-function sDD(){
-  const d=$('ddl'); d.innerHTML='';
-  qa('.fr').forEach((fr,i)=>{
-    const r=mk('div',{className:'row'});
-    r.append(
-      mk('span',{textContent:q('.fn',fr).value.trim()||'Floor '+(i+1),style:'flex:1.4;font-size:13px;font-weight:600'}),
-      ni('',fr.dataset.dd==0?'':(fr.dataset.dd||''),'',e=>{fr.dataset.dd=e.target.value===''?'':Math.max(0,+e.target.value||0);calc()})
-    );
-    d.append(r);
-  });
 }
 
 function addH(si='0',fi='0',c=1,tp='o'){
@@ -227,7 +238,7 @@ function addH(si='0',fi='0',c=1,tp='o'){
     mk('select',{className:'hf',style:'flex:1.2',onchange:calc}),
     tpSel,
     ni('hc',c,'flex:.8',calc),
-    bt('r','X',()=>{r.remove();calc()})
+    bt('r del-btn','X',()=>{r.remove();calc()})
   );
   $('hl').append(r);
   sHO(r,si,fi);
@@ -248,7 +259,6 @@ function sHO(r,ds,df){
 }
 
 function sA(){
-  sDD();
   const fl=gRF();
   qa('.sf').forEach(s=>fS(s,fl,s.value));
   qa('.hr').forEach(r=>sHO(r));
@@ -260,7 +270,7 @@ const gRF=()=>qa('.fr').map((r,i)=>({
   rO:Math.max(0,+q('.fo',r).value||0),
   rS:Math.max(0,+q('.fs',r).value||0),
   e:uE?Math.max(0,+q('.fe',r).value||0):0,
-  dd:Math.max(0,+r.dataset.dd||0),
+  dd:Math.max(0,+q('.fdd',r).value||0),
   lo:uL?Math.max(0,+q('.flo',r).value||0):0
 }));
 
@@ -368,11 +378,13 @@ function calc(fr,ptp){
   try{
     localStorage.setItem(K,JSON.stringify({
       lang:curL,ue:uE,ul:uL,t:$('st').value,
-      f:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:r.dataset.dd||'',lo:q('.flo',r).value})),
+      f:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value})),
       s:aSr.map(r=>({n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),
       h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o'}))
     }));
   }catch(e){}
+
+  if(!hasCalc)return;
 
   const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:Math.max(0,+q('.hc',r).value||0),tp:(q('.htp',r)?.value==='s'?'s':'o')}));
   const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:Math.max(0,f.rS-f.dd-(uE?f.e:0)),e:uE?f.e:0}));
@@ -521,7 +533,15 @@ function calc(fr,ptp){
 document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=>x.classList.remove('open'))}});
 const shr=()=>tx&&(navigator.share?navigator.share({title:L('title'),text:tx}).catch(()=>{}):(navigator.clipboard?.writeText(tx),$('bs').textContent=L('cop'),setTimeout(()=>$('bs').textContent=L('shr'),1500)));
 const ref=()=>{actKey='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc()};
-const rst=()=>{actKey='';qa('.fo,.fs,.fe,.flo').forEach(i=>i.value='');qa('.fr').forEach(r=>r.dataset.dd='');sDD();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');ref()};
+const rst=()=>{
+  actKey=''; hasCalc=false;
+  $('resBox').classList.remove('show');
+  qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');
+  $('hl').innerHTML='';
+  qa('.mx').forEach(i=>i.value='');
+  qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));
+  calc();
+};
 
 window.onload=()=>{
   $('dt').value=new Date().toLocaleDateString('en-CA');
