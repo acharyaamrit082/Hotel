@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Room Distribution</title>
+<title>Room Distribution (7 Branches)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e}
@@ -46,6 +46,7 @@ th{background:#0040dd;color:#fff}
 .val-tap{cursor:pointer;padding:2px 5px;border-radius:4px;border:1px dashed transparent;display:inline-block}
 .val-tap:hover,.ar.open .val-tap{background:#eef4ff;border-color:#0040dd}
 .lng{padding:4px 6px;font-size:12px;font-weight:600;border-radius:5px;border:1px solid #0040dd;color:#0040dd;background:#eef4ff;max-width:92px}
+.br-sel{padding:5px 8px;font-size:12px;font-weight:700;border-radius:5px;border:1px solid #5856d6;color:#5856d6;background:#f3f2ff;max-width:170px}
 .htp{max-width:60px;font-weight:700;text-align:center}
 .del-btn{display:none}
 .show-del .del-btn{display:inline-block}
@@ -53,12 +54,25 @@ th{background:#0040dd;color:#fff}
 #resBox.show{display:block}
 .hist-item{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px;border:1px solid #e5e5ea;border-radius:6px;background:#fff;margin-bottom:5px;font-size:12px}
 .st-msg{font-size:12px;font-weight:600;color:#856404;margin:4px 0}
+.br-badge{font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;background:#eef4ff;color:#0040dd}
+.br-badge.locked{background:#ffeceb;color:#ff3b30}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:12px;z-index:999}
+.modal-bg.show{display:flex}
+.modal{width:100%;max-width:400px;background:#fff;border-radius:12px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 8px;font-size:16px;color:#0040dd}
+.modal label{display:block;font-size:12px;font-weight:600;color:#444;margin:8px 0 4px}
+.modal input{width:100%}
+.err-txt{color:#ff3b30;font-size:12px;font-weight:600;min-height:18px;margin-top:6px}
 </style>
 </head>
 <body>
 <div class="box" id="box">
   <div class="top">
-    <h2 id="t_title">客室割り当て</h2>
+    <div class="row" style="margin:0;flex-wrap:wrap">
+      <h2 id="t_title">客室割り当て</h2>
+      <select id="brSel" class="br-sel" onchange="switchBranch(this.value)"></select>
+      <span id="brLockBadge" class="br-badge">Unlocked</span>
+    </div>
     <div class="row" style="margin:0">
       <select id="lng" class="lng" onchange="setL(this.value)">
         <option value="ja">日本語</option>
@@ -68,6 +82,19 @@ th{background:#0040dd;color:#fff}
       <button type="button" class="et" id="eb" onclick="tE()">Eco: ON</button>
       <button type="button" class="lt" id="lb" onclick="tL()">LO: ON</button>
       <input type="date" id="dt" onchange="calc()" style="max-width:128px;font-size:12px;padding:4px">
+    </div>
+  </div>
+
+  <div class="c" style="border-left:4px solid #5856d6">
+    <div class="top" style="margin-bottom:0">
+      <div style="font-size:12px;color:#444">
+        <b id="curBrDisplay">Branch 1</b>
+        <span id="curBrStatus" style="color:#666;margin-left:6px">Password: Not Set</span>
+      </div>
+      <div class="row" style="margin:0">
+        <button type="button" class="p" style="padding:5px 9px;font-size:12px" onclick="openAuthModal('setup')">Branch Name &amp; PW</button>
+        <button type="button" class="ts" id="lockBtn" style="padding:5px 9px;font-size:12px" onclick="toggleLock()">Lock</button>
+      </div>
     </div>
   </div>
 
@@ -158,8 +185,38 @@ th{background:#0040dd;color:#fff}
   </div>
 </div>
 
+<!-- Branch Name / Password & Unlock Modal -->
+<div class="modal-bg" id="authModal">
+  <div class="modal">
+    <h3 id="modalTitle">Branch Settings</h3>
+    <div id="setupFields">
+      <label for="mBranchName">Branch Name</label>
+      <input type="text" id="mBranchName" placeholder="e.g. Osaka Branch">
+      <label for="mBranchPw">New Branch Password</label>
+      <input type="password" id="mBranchPw" placeholder="Set branch password">
+    </div>
+    <div id="unlockFields" style="display:none">
+      <label for="mUnlockPw">Enter Branch Password</label>
+      <input type="password" id="mUnlockPw" placeholder="Branch password or Hotel1998@">
+    </div>
+    <label for="mConfirmPw">Confirmation Password (Required: Hotel1998@)</label>
+    <input type="password" id="mConfirmPw" placeholder="Hotel1998@">
+    <div class="err-txt" id="mErr"></div>
+    <div class="row" style="margin-top:10px;justify-content:flex-end">
+      <button type="button" class="ts" onclick="closeAuthModal()">Cancel</button>
+      <button type="button" class="b" style="flex:0 0 auto" onclick="submitAuthModal()">Confirm</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const $=id=>document.getElementById(id), K='rm_os_v38', H_K='rm_os_hist_v38';
+const $=id=>document.getElementById(id);
+const BRANCH_COUNT=7;
+const CONFIRM_PW='Hotel1998@';
+const META_K='rm_os_v38_branches_meta';
+const stateKey=b=>`rm_os_v38_b${b}`;
+const histKey=b=>`rm_os_v38_hist_b${b}`;
+
 const mk=(t,p={})=>Object.assign(document.createElement(t),p);
 const qa=(s,p=document)=>[...p.querySelectorAll(s)];
 const q=(s,p=document)=>p.querySelector(s);
@@ -171,8 +228,166 @@ const I18N={
   en:{title:'Room Distribution',fl_hdr:'Floor & Room Input',fl:'Floor',addf:'+ Floor',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | Floor | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',save:'Save',saved:'Saved',shr:'Share',cop:'Copied',th_s:'Staff',th_f:'Floor',th_d:'Room Details',th_t:'Total',ht:'Staff Help (Deduct Floor O/S & + Staff O/S)',addh:'+ Add Help',ho:'Help',none:'None',sok:'Stay OK',sno:'No Stay',tot:'Total',stot:'Total',zero:'0',rem:'Remaining',who:'Assign to?',tap:'Tap to adjust',del:'Edit',hdel:'Done',needSave:'Save to history before sharing',readyShare:'Saved — Ready to share',histTitle:'Saved History',clrHist:'Clear',noHist:'No saved history',load:'Load'}
 };
 
-let curL='ja', tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false, isSaved=false;
+let curBranch=1, curL='ja', tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false, isSaved=false;
+let modalMode='setup', pendingBranch=null, isBranchLocked=false;
 const L=k=>I18N[curL][k]||I18N.ja[k];
+
+function defaultMeta(){
+  const branches={};
+  for(let i=1;i<=BRANCH_COUNT;i++){
+    branches[i]={name:`Branch ${i}`,pwHash:''};
+  }
+  return {active:1,branches};
+}
+
+function hashPw(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){
+    h^=str.charCodeAt(i);
+    h=Math.imul(h,16777619);
+  }
+  return (h>>>0).toString(16);
+}
+
+let branchMeta=defaultMeta();
+function loadMeta(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(META_K)||'null');
+    if(raw?.branches){
+      const m=defaultMeta();
+      for(let i=1;i<=BRANCH_COUNT;i++){
+        if(raw.branches[i]){
+          m.branches[i].name=String(raw.branches[i].name||`Branch ${i}`);
+          m.branches[i].pwHash=String(raw.branches[i].pwHash||'');
+        }
+      }
+      if(raw.active>=1&&raw.active<=BRANCH_COUNT)m.active=raw.active;
+      branchMeta=m;
+    }
+  }catch(e){}
+}
+function saveMeta(){
+  try{localStorage.setItem(META_K,JSON.stringify(branchMeta))}catch(e){}
+}
+
+function renderBranchSelector(){
+  const sel=$('brSel');
+  sel.innerHTML='';
+  for(let i=1;i<=BRANCH_COUNT;i++){
+    const b=branchMeta.branches[i];
+    sel.add(new Option(`${i}. ${b.name}`,String(i),i===curBranch,i===curBranch));
+  }
+  const cur=branchMeta.branches[curBranch];
+  $('curBrDisplay').textContent=`${curBranch}. ${cur.name}`;
+  $('curBrStatus').textContent=cur.pwHash?'Password: Set':'Password: Not Set';
+  const badge=$('brLockBadge');
+  if(isBranchLocked){
+    badge.textContent='Locked';
+    badge.classList.add('locked');
+    $('lockBtn').textContent='Unlock';
+  }else{
+    badge.textContent='Unlocked';
+    badge.classList.remove('locked');
+    $('lockBtn').textContent='Lock';
+  }
+  $('box').style.pointerEvents=isBranchLocked?'none':'auto';
+  if(isBranchLocked){
+    $('brSel').style.pointerEvents='auto';
+    $('lockBtn').style.pointerEvents='auto';
+  }
+}
+
+function openAuthModal(mode,targetBranch=curBranch){
+  modalMode=mode;
+  pendingBranch=targetBranch;
+  $('mErr').textContent='';
+  $('mConfirmPw').value='';
+  if(mode==='setup'){
+    $('modalTitle').textContent=`Branch ${curBranch} Name & Password`;
+    $('setupFields').style.display='block';
+    $('unlockFields').style.display='none';
+    $('mBranchName').value=branchMeta.branches[curBranch].name;
+    $('mBranchPw').value='';
+  }else{
+    $('modalTitle').textContent=`Unlock ${branchMeta.branches[targetBranch].name}`;
+    $('setupFields').style.display='none';
+    $('unlockFields').style.display='block';
+    $('mUnlockPw').value='';
+  }
+  $('authModal').classList.add('show');
+}
+
+function closeAuthModal(){
+  $('authModal').classList.remove('show');
+  $('brSel').value=String(curBranch);
+}
+
+function submitAuthModal(){
+  const confirmPw=$('mConfirmPw').value;
+  if(confirmPw!==CONFIRM_PW){
+    $('mErr').textContent='Confirmation password must be Hotel1998@';
+    return;
+  }
+  if(modalMode==='setup'){
+    const name=($('mBranchName').value||'').trim()||`Branch ${curBranch}`;
+    const newPw=$('mBranchPw').value.trim();
+    if(!newPw){
+      $('mErr').textContent='Please enter a new branch password.';
+      return;
+    }
+    branchMeta.branches[curBranch].name=name;
+    branchMeta.branches[curBranch].pwHash=hashPw(newPw);
+    saveMeta();
+    renderBranchSelector();
+    closeAuthModal();
+  }else{
+    const b=pendingBranch||curBranch;
+    const entered=$('mUnlockPw').value;
+    const valid=!branchMeta.branches[b].pwHash || hashPw(entered)===branchMeta.branches[b].pwHash || entered===CONFIRM_PW;
+    if(!valid){
+      $('mErr').textContent='Incorrect branch password.';
+      return;
+    }
+    isBranchLocked=false;
+    closeAuthModal();
+    if(b!==curBranch)applyBranchSwitch(b);
+    else renderBranchSelector();
+  }
+}
+
+function toggleLock(){
+  const b=branchMeta.branches[curBranch];
+  if(!isBranchLocked){
+    if(!b.pwHash){
+      alert('Set a branch password first using "Branch Name & PW".');
+      return;
+    }
+    isBranchLocked=true;
+    renderBranchSelector();
+  }else{
+    openAuthModal('unlock',curBranch);
+  }
+}
+
+function switchBranch(val){
+  const target=Number(val);
+  if(target===curBranch)return;
+  const b=branchMeta.branches[target];
+  if(b.pwHash){
+    openAuthModal('unlock',target);
+  }else{
+    applyBranchSwitch(target);
+  }
+}
+
+function applyBranchSwitch(target){
+  curBranch=target;
+  branchMeta.active=target;
+  saveMeta();
+  isBranchLocked=false;
+  loadBranchData(target);
+  renderBranchSelector();
+}
 
 function syncShareState(){
   $('bs').disabled=!isSaved||!tx;
@@ -468,7 +683,7 @@ function snapshotState(){
 function calc(fr,ptp,markDirty=false){
   const rFl=gRF(), aSr=qa('.sr');
   if(!rFl.length||!aSr.length)return;
-  try{localStorage.setItem(K,JSON.stringify(snapshotState()))}catch(e){}
+  try{localStorage.setItem(stateKey(curBranch),JSON.stringify(snapshotState()))}catch(e){}
   if(markDirty&&hasCalc){isSaved=false;syncShareState()}
   if(!hasCalc)return;
 
@@ -531,11 +746,12 @@ function calc(fr,ptp,markDirty=false){
   }else rb.style.display='none';
 
   const tDD=rFl.reduce((a,b)=>a+b.dd,0), tLO=rFl.reduce((a,b)=>a+b.lo,0);
+  const brLabel=branchMeta.branches[curBranch].name;
   const sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''} | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}${uE?` | Eco: ${tE}`:''} | ${L('tot')}: ${gO+tS+tE}`;
   $('sum').textContent=sum;
 
   $('tb').innerHTML='';
-  const ln=[`*${L('title')} [${$('dt').value}]*`,sum,'-------------------'];
+  const ln=[`*${L('title')} - ${brLabel} [${$('dt').value}]*`,sum,'-------------------'];
   st.forEach(s=>{
     const tr=mk('tr'), td3=mk('td'), pt=[];
     s.map.forEach((m,j)=>{
@@ -577,19 +793,19 @@ function calc(fr,ptp,markDirty=false){
 }
 
 function getHist(){
-  try{return JSON.parse(localStorage.getItem(H_K)||'[]')}catch(e){return[]}
+  try{return JSON.parse(localStorage.getItem(histKey(curBranch))||'[]')}catch(e){return[]}
 }
 function saveHist(){
   if(!hasCalc||!tx)return;
   const list=getHist();
-  list.unshift({id:Date.now(),date:$('dt').value,savedAt:new Date().toLocaleTimeString(),summary:$('sum').textContent,text:tx,state:snapshotState()});
-  try{localStorage.setItem(H_K,JSON.stringify(list.slice(0,25)))}catch(e){}
+  list.unshift({id:Date.now(),branch:branchMeta.branches[curBranch].name,date:$('dt').value,savedAt:new Date().toLocaleTimeString(),summary:$('sum').textContent,text:tx,state:snapshotState()});
+  try{localStorage.setItem(histKey(curBranch),JSON.stringify(list.slice(0,25)))}catch(e){}
   isSaved=true;
   syncShareState();
   renderHist();
 }
 function clrHist(){
-  try{localStorage.removeItem(H_K)}catch(e){}
+  try{localStorage.removeItem(histKey(curBranch))}catch(e){}
   isSaved=false;
   syncShareState();
   renderHist();
@@ -634,18 +850,49 @@ const rst=()=>{
   syncShareState();
 };
 
-window.onload=()=>{
+function loadBranchData(branchNum){
+  actKey=''; hasCalc=false; isSaved=false; tx='';
+  $('resBox').classList.remove('show');
+  $('fls').innerHTML='';
+  $('hl').innerHTML='';
+  $('sts').innerHTML='';
   $('dt').value=new Date().toLocaleDateString('en-CA');
+
   let d=null;
-  try{d=JSON.parse(localStorage.getItem(K)||'')}catch(e){}
-  if(d){setL(d.lang||'ja',1);if(d.ue===0||d.ue===false){uE=1;tE()}if(d.ul===0||d.ul===false){uL=1;tL()}}else setL('ja',1);
+  try{d=JSON.parse(localStorage.getItem(stateKey(branchNum))||'')}catch(e){}
+
+  uE=1; uL=1;
+  $('box').classList.remove('no-e','no-l');
+  $('eb').classList.remove('off'); $('eb').textContent='Eco: ON';
+  $('lb').classList.remove('off'); $('lb').textContent='LO: ON';
+
+  if(d){
+    setL(d.lang||'ja',1);
+    if(d.ue===0||d.ue===false){uE=0;$('box').classList.add('no-e');$('eb').classList.add('off');$('eb').textContent='Eco: OFF'}
+    if(d.ul===0||d.ul===false){uL=0;$('box').classList.add('no-l');$('lb').classList.add('off');$('lb').textContent='LO: OFF'}
+    if(d.date)$('dt').value=d.date;
+  }else{
+    setL('ja',1);
+  }
+
   if(d?.f?.length){
     d.f.forEach(x=>addF(x.n,x.o,x.s,x.e||'',x.dd||'',x.lo||''));
     $('st').value=d.t||3; updS(d.s);
     if(d.h?.length)d.h.forEach(x=>addH(x.s,x.f,x.c,x.tp||'o'));
-  }else{addF('Floor 1','','','','','');updS()}
+  }else{
+    addF('Floor 1','','','','','');
+    $('st').value=3;
+    updS();
+  }
   renderHist();
   syncShareState();
+}
+
+window.onload=()=>{
+  loadMeta();
+  curBranch=branchMeta.active||1;
+  renderBranchSelector();
+  loadBranchData(curBranch);
 };
 </script>
 </body>
