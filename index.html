@@ -1,3 +1,5 @@
+
+Conversation with Gemini
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -70,7 +72,7 @@ th{background:#0040dd;color:#fff}
       <input type="date" id="dt" onchange="calc()" style="max-width:128px;font-size:12px;padding:4px">
     </div>
   </div>
-
+ 
   <div class="c" id="flCard">
     <div class="top" style="margin-bottom:4px">
       <span style="font-size:12px;font-weight:700;color:#555" id="t_fl_hdr">フロア入力</span>
@@ -88,7 +90,7 @@ th{background:#0040dd;color:#fff}
     <div id="fls"></div>
     <button type="button" class="g" id="t_addf" onclick="addF()">+ フロア追加</button>
   </div>
-
+ 
   <div class="c">
     <div class="top">
       <div class="row" style="margin:0">
@@ -100,12 +102,12 @@ th{background:#0040dd;color:#fff}
     </div>
     <div id="sts"></div>
   </div>
-
+ 
   <div class="row">
     <button type="button" class="b" id="t_calc" onclick="showCalc()">計算する</button>
     <button type="button" class="o" id="t_rst" onclick="rst()">部屋リセット</button>
   </div>
-
+ 
   <div class="c" id="resBox">
     <div class="top">
       <div id="sum" style="font-weight:600;font-size:13px"></div>
@@ -130,7 +132,7 @@ th{background:#0040dd;color:#fff}
       <tbody id="tb"></tbody>
     </table>
   </div>
-
+ 
   <div class="c" id="hCard" style="border-left:4px solid #34c759">
     <div class="top">
       <div class="sub" style="border:0;margin:0;padding:0" id="t_ht">ヘルプ (フロアO/S減 & スタッフO/S増)</div>
@@ -148,7 +150,7 @@ th{background:#0040dd;color:#fff}
     </div>
     <div id="hl"></div>
   </div>
-
+ 
   <div class="c" style="border-left:4px solid #0ea5e9">
     <div class="top">
       <div class="sub" style="border:0;margin:0;padding:0" id="t_hist_title">保存履歴 (History)</div>
@@ -157,30 +159,30 @@ th{background:#0040dd;color:#fff}
     <div id="histList"></div>
   </div>
 </div>
-
+ 
 <script>
 const $=id=>document.getElementById(id), K='rm_os_v38', H_K='rm_os_hist_v38';
 const mk=(t,p={})=>Object.assign(document.createElement(t),p);
 const qa=(s,p=document)=>[...p.querySelectorAll(s)];
 const q=(s,p=document)=>p.querySelector(s);
 const bt=(c,t,f)=>mk('button',{type:'button',className:c,textContent:t,onclick:f});
-
+ 
 const I18N={
   ja:{title:'客室割り当て',fl_hdr:'フロア入力',fl:'フロア',addf:'+ フロア追加',stf:'スタッフ',edit:'人数変更',done:'完了',shdr:'出勤 | フロア | 上限 | 連泊',calc:'計算する',rst:'部屋リセット',ref:'再配分',save:'保存',saved:'保存済',shr:'共有',cop:'コピー完了',th_s:'スタッフ',th_f:'フロア',th_d:'部屋詳細',th_t:'合計',ht:'ヘルプ (フロアO/S減 & スタッフO/S増)',addh:'+ ヘルプ追加',ho:'ヘルプ数',none:'なし',sok:'Stay可',sno:'Stay不可',tot:'合計',stot:'合計',zero:'0',rem:'残り部屋',who:'誰に割り当てますか？',tap:'タップして増減',del:'Edit',hdel:'Done',needSave:'共有する前に「保存」を押してください',readyShare:'保存完了 — 共有できます',histTitle:'保存履歴',clrHist:'履歴削除',noHist:'保存された履歴はありません',load:'読込'},
   ne:{title:'Room Distribution',fl_hdr:'Floor & Room Input',fl:'Floor',addf:'+ Floor',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | Floor | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',save:'Save',saved:'Saved',shr:'Share',cop:'Copied',th_s:'Staff',th_f:'Floor',th_d:'कोठा विवरण',th_t:'जम्मा',ht:'Staff Help (Floor O/S बाट घट्ने & Staff O/S मा +)',addh:'+ Add Help',ho:'Help',none:'छैन',sok:'Stay OK',sno:'No Stay',tot:'कुल',stot:'जम्मा',zero:'०',rem:'बाँकी कोठा',who:'कसलाई दिने?',tap:'थपघट गर्न थिच्नुहोस्',del:'Edit',hdel:'Done',needSave:'Share गर्नु अघि Save गर्नुहोस्',readyShare:'Saved — Share गर्न मिल्छ',histTitle:'History',clrHist:'Clear',noHist:'कुनै History सेभ छैन',load:'Load'},
   en:{title:'Room Distribution',fl_hdr:'Floor & Room Input',fl:'Floor',addf:'+ Floor',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | Floor | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',save:'Save',saved:'Saved',shr:'Share',cop:'Copied',th_s:'Staff',th_f:'Floor',th_d:'Room Details',th_t:'Total',ht:'Staff Help (Deduct Floor O/S & + Staff O/S)',addh:'+ Add Help',ho:'Help',none:'None',sok:'Stay OK',sno:'No Stay',tot:'Total',stot:'Total',zero:'0',rem:'Remaining',who:'Assign to?',tap:'Tap to adjust',del:'Edit',hdel:'Done',needSave:'Save to history before sharing',readyShare:'Saved — Ready to share',histTitle:'Saved History',clrHist:'Clear',noHist:'No saved history',load:'Load'}
 };
-
+ 
 let curL='ja', tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false, isSaved=false;
 const L=k=>I18N[curL][k]||I18N.ja[k];
-
+ 
 function syncShareState(){
   $('bs').disabled=!isSaved||!tx;
   $('bSave').textContent=isSaved?L('saved'):L('save');
   $('stMsg').textContent=hasCalc?(isSaved?L('readyShare'):L('needSave')):'';
   $('stMsg').style.color=isSaved?'#1e8e3e':'#856404';
 }
-
+ 
 function setL(l,sk){
   curL=I18N[l]?l:'ja';
   $('lng').value=curL;
@@ -209,13 +211,13 @@ function setL(l,sk){
   renderHist();
   if(!sk)sA();
 }
-
+ 
 const tDel=(cardId,btnId)=>{
   const c=$(cardId), on=c.classList.toggle('show-del');
   $(btnId).textContent=on?L('hdel'):L('del');
   $(btnId).style.background=on?'#ff3b30':'#8e8e93';
 };
-
+ 
 const showCalc=()=>{
   hasCalc=true;
   isSaved=false;
@@ -223,7 +225,7 @@ const showCalc=()=>{
   calc(null,null,true);
   $('resBox').scrollIntoView({behavior:'smooth',block:'nearest'});
 };
-
+ 
 const nxt=e=>{
   if(e.key==='Enter'){
     e.preventDefault();
@@ -233,12 +235,12 @@ const nxt=e=>{
   }
 };
 const ni=(c,v,s,f)=>mk('input',{className:c,type:'number',inputMode:'numeric',enterKeyHint:'next',min:0,value:v,style:s||'',onfocus:e=>e.target.select(),oninput:f,onkeydown:nxt});
-
+ 
 const tE=()=>{uE=!uE;$('box').classList.toggle('no-e',!uE);$('eb').classList.toggle('off',!uE);$('eb').textContent=uE?'Eco: ON':'Eco: OFF';calc(null,null,true)};
 const tL=()=>{uL=!uL;$('box').classList.toggle('no-l',!uL);$('lb').classList.toggle('off',!uL);$('lb').textContent=uL?'LO: ON':'LO: OFF';calc(null,null,true)};
 const tS=()=>{const b=$('sbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tb1').textContent=h?L('done'):L('edit');if(h)$('st').focus()};
 const tAdj=()=>{$('resBox').classList.toggle('show-all-adj');$('bAdj').style.background=$('resBox').classList.contains('show-all-adj')?'#0040dd':'#8e8e93'};
-
+ 
 function addF(n='',o='',s='',e='',dd='',lo=''){
   const f=$('fls'), r=mk('div',{className:'row fr'});
   const styles=['','','','border-color:#ff9500','border-color:#ff3b30'];
@@ -250,7 +252,7 @@ function addF(n='',o='',s='',e='',dd='',lo=''){
   );
   f.append(r);
 }
-
+ 
 function addH(si='0',fi='0',c=1,tp='o'){
   const tpSel=mk('select',{className:'htp',onchange:()=>calc(null,null,true)});
   tpSel.add(new Option('O','o',tp==='o',tp==='o'));
@@ -268,7 +270,7 @@ function addH(si='0',fi='0',c=1,tp='o'){
   sHO(r,si,fi);
   calc(null,null,true);
 }
-
+ 
 function sHO(r,ds,df){
   const fl=qa('.fr').map((x,i)=>q('.fn',x).value.trim()||'Floor '+(i+1));
   const st=qa('.sr').map((x,i)=>q('.sn',x).value.trim()||'Staff '+(i+1));
@@ -281,14 +283,14 @@ function sHO(r,ds,df){
     if(Number(s.value)>=a.length&&a.length)s.value='0';
   });
 }
-
+ 
 function sA(){
   const fl=gRF();
   qa('.sf').forEach(s=>fS(s,fl,s.value));
   qa('.hr').forEach(r=>sHO(r));
   calc(null,null,true);
 }
-
+ 
 const gRF=()=>qa('.fr').map((r,i)=>({
   name:q('.fn',r).value.trim()||'Floor '+(i+1),
   rO:Math.max(0,+q('.fo',r).value||0),
@@ -297,13 +299,13 @@ const gRF=()=>qa('.fr').map((r,i)=>({
   dd:Math.max(0,+q('.fdd',r).value||0),
   lo:uL?Math.max(0,+q('.flo',r).value||0):0
 }));
-
+ 
 const fS=(s,fl,v)=>{
   s.innerHTML='';
   s.add(new Option(L('none'),'-1',String(v)==='-1',String(v)==='-1'));
   fl.forEach((x,j)=>s.add(new Option(x.name,j,String(v)===String(j),String(v)===String(j))));
 };
-
+ 
 function updS(sv){
   if(!$('st').value)return;
   const c=Math.min(50,Math.max(1,+$('st').value||1));
@@ -343,9 +345,9 @@ function updS(sv){
   qa('.hr').forEach(r=>sHO(r));
   calc(null,null,true);
 }
-
+ 
 const pts=s=>s.tO+s.tS+s.tE*.5;
-
+ 
 function alc(st,tot,k,cap,opts={}){
   const {avg=0, avgO=0, avgS=0, extraTracker=null} = opts;
   while(tot>0){
@@ -382,7 +384,7 @@ function alc(st,tot,k,cap,opts={}){
       }
       return ta-tb;
     })[0];
-
+ 
     chosen[k]++;
     if(extraTracker){
       if(!extraTracker.has(chosen))extraTracker.set(chosen,new Set());
@@ -391,7 +393,7 @@ function alc(st,tot,k,cap,opts={}){
     tot--;
   }
 }
-
+ 
 function takeFromFloor(fl,s,fi,need,useE){
   const f=fl[fi];
   if(!f)return;
@@ -401,7 +403,7 @@ function takeFromFloor(fl,s,fi,need,useE){
     const te=Math.min(need.e,f.e); f.e-=te; s.map[fi].e+=te; s.cE+=te; need.e-=te;
   }
 }
-
+ 
 function dstAll(fl,st,useE){
   const needs=st.map(s=>({o:Math.max(0,s.tO-s.cO),s:Math.max(0,s.tS-s.cS),e:useE?Math.max(0,s.tE-s.cE):0}));
   st.forEach((s,i)=>{const nd=needs[i];if(s.fi>=0&&fl[s.fi]&&(nd.o+nd.s+nd.e)>0)takeFromFloor(fl,s,s.fi,nd,useE)});
@@ -436,7 +438,7 @@ function dstAll(fl,st,useE){
     }
   }
 }
-
+ 
 function adj(r,tp,cur,d){
   const dk='c'+tp, ck='cur'+tp.toUpperCase();
   const rem=tp==='o'?rO:(tp==='s'?rS:rE);
@@ -453,9 +455,9 @@ function adj(r,tp,cur,d){
     calc(null,null,true);
   }
 }
-
+ 
 const dfH=d=>d?`<span class="df ${d>0?'dp':'dm'}">${d>0?'+'+d:d}</span>`:'';
-
+ 
 function snapshotState(){
   return {
     lang:curL,ue:uE,ul:uL,date:$('dt').value,t:$('st').value,
@@ -464,54 +466,54 @@ function snapshotState(){
     h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o'}))
   };
 }
-
+ 
 function calc(fr,ptp,markDirty=false){
   const rFl=gRF(), aSr=qa('.sr');
   if(!rFl.length||!aSr.length)return;
   try{localStorage.setItem(K,JSON.stringify(snapshotState()))}catch(e){}
   if(markDirty&&hasCalc){isSaved=false;syncShareState()}
   if(!hasCalc)return;
-
+ 
   const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:Math.max(0,+q('.hc',r).value||0),tp:(q('.htp',r)?.value==='s'?'s':'o')}));
   const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:Math.max(0,f.rS-f.dd-(uE?f.e:0)),e:uE?f.e:0}));
   const sr=aSr.filter(r=>r.dataset.off!=='1');
-
+ 
   const st=sr.map(r=>{
     const oi=aSr.indexOf(r), fi=+q('.sf',r).value, noS=r.dataset.ns==='1';
     const mx=q('.mx',r).value.trim(), cap=mx===''?9999:Math.max(0,+mx||0);
     return{r,oi,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',cO1:r.dataset.co!==undefined?+r.dataset.co:cap,cS1:r.dataset.cs!==undefined?+r.dataset.cs:cap,cE1:r.dataset.ce!==undefined?+r.dataset.ce:cap,fn:fl[fi]?.name||L('none'),tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,bO:0,bS:0,bE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))};
   });
-
+ 
   let tHO=0, tHS=0;
   st.forEach(s=>s.mH.forEach(h=>{
     if(h.tp==='s'){if(s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}
     else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}
   }));
-
+ 
   const pO=fl.reduce((a,b)=>a+b.o,0), pS=fl.reduce((a,b)=>a+b.s,0), tE=uE?fl.reduce((a,b)=>a+b.e,0):0;
   const gO=pO+tHO, tS=pS+tHS, avg=(gO+tS+tE*.5)/(sr.length||1);
   const avgO=gO/(sr.length||1), avgS=tS/(sr.length||1);
-
+ 
   const extraTracker=new Map();
   const bs=st.map(s=>({noS:s.noS,cap:s.cap,tO:s.cO,tS:s.cS,tE:0,bO:s.cO,bS:s.cS,bE:0}));
   alc(bs,pO,'tO',s=>s.cap-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
   alc(bs,pS,'tS',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
   if(uE)alc(bs,tE,'tE',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE),{avg,avgO,avgS,extraTracker});
-
+ 
   st.forEach((s,i)=>{s.bO=bs[i].tO;s.bS=bs[i].tS;s.bE=bs[i].tE;s.tO=s.r.dataset.co!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO});
   alc(st.filter(s=>s.r.dataset.co===undefined),gO-st.reduce((a,b)=>a+b.tO,0),'tO',s=>Math.min(s.cO1-s.tO,s.cap-(s.tO+s.tS+s.tE)),{avgO,avgS,extraTracker});
-
+ 
   st.forEach(s=>{s.tS=(s.r.dataset.cs!==undefined&&!s.noS)?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS});
   alc(st.filter(s=>s.r.dataset.cs===undefined),tS-st.reduce((a,b)=>a+b.tS,0),'tS',s=>s.noS?0:Math.min(s.cS1,s.cap)-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
-
+ 
   if(uE){
     st.forEach(s=>{if(s.r.dataset.ce!==undefined&&!s.noS)s.tE=Math.min(tE,s.cE1)});
     alc(st.filter(s=>s.r.dataset.ce===undefined),tE-st.reduce((a,b)=>a+b.tE,0),'tE',s=>s.noS?0:Math.min(s.cE1,s.cap)-(s.tO+s.tS+s.tE),{avg,avgO,avgS,extraTracker});
   }
-
+ 
   dstAll(fl,st,uE);
   rO=fl.reduce((a,b)=>a+b.o,0); rS=fl.reduce((a,b)=>a+b.s,0); rE=uE?fl.reduce((a,b)=>a+b.e,0):0;
-
+ 
   const rb=$('rm'); rb.innerHTML='';
   if(rO||rS||rE){
     rb.style.display='block';
@@ -529,11 +531,11 @@ function calc(fr,ptp,markDirty=false){
       b.style.margin='2px'; rb.append(b);
     });
   }else rb.style.display='none';
-
+ 
   const tDD=rFl.reduce((a,b)=>a+b.dd,0), tLO=rFl.reduce((a,b)=>a+b.lo,0);
   const sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''} | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}${uE?` | Eco: ${tE}`:''} | ${L('tot')}: ${gO+tS+tE}`;
   $('sum').textContent=sum;
-
+ 
   $('tb').innerHTML='';
   const ln=[`*${L('title')} [${$('dt').value}]*`,sum,'-------------------'];
   st.forEach(s=>{
@@ -549,11 +551,11 @@ function calc(fr,ptp,markDirty=false){
       }
     });
     if(!td3.children.length)td3.textContent=L('zero');
-
+ 
     const tot=s.cO+s.cS+(uE?s.cE:0), dT=tot-(s.bO+s.bS+(uE?s.bE:0));
     const nt=(s.noS?` [${L('sno')}]`:'')+(s.hC?` [Max:${s.cap}]`:'');
     s.r.dataset.curO=s.cO; s.r.dataset.curS=s.cS; s.r.dataset.curE=s.cE;
-
+ 
     const td4=mk('td',{innerHTML:`<div style="font-weight:700;margin-bottom:3px">${L('tot')}: ${tot}${dfH(dT)}</div>`});
     const tps=[['O','o',s.cO,s.cO-s.bO],['S','s',s.cS,s.cS-s.bS]];
     if(uE)tps.push(['E','e',s.cE,s.cE-s.bE]);
@@ -564,7 +566,7 @@ function calc(fr,ptp,markDirty=false){
       [-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));
       rw.append(sp,bg); td4.append(rw);
     });
-
+ 
     const td1=mk('td');
     td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));
     if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));
@@ -575,7 +577,7 @@ function calc(fr,ptp,markDirty=false){
   tx=ln.join('\n');
   syncShareState();
 }
-
+ 
 function getHist(){
   try{return JSON.parse(localStorage.getItem(H_K)||'[]')}catch(e){return[]}
 }
@@ -615,7 +617,7 @@ function renderHist(){
     box.append(row);
   });
 }
-
+ 
 document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=>x.classList.remove('open'))}});
 const shr=()=>{
   if(!isSaved||!tx){syncShareState();return}
@@ -633,7 +635,7 @@ const rst=()=>{
   calc(null,null,false);
   syncShareState();
 };
-
+ 
 window.onload=()=>{
   $('dt').value=new Date().toLocaleDateString('en-CA');
   let d=null;
