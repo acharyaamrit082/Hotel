@@ -107,11 +107,10 @@ const markD=()=>DR=Date.now()+4000,isEd=()=>!!document.activeElement?.closest('#
 const tSc=id=>['pinSc','box','hisBox'].forEach(x=>$(x).style.display=x===id?(x==='hisBox'?'flex':'block'):'none');
 const saveU=()=>{UN=snap();$('undoBtn').style.display='inline-block'},undoLast=()=>{if(!UN)return;SY=1;applyData(UN);SY=0;UN=null;LR=null;$('undoBtn').style.display='none';sD()};
 
-// Merged Staff Total: Help rooms are already merged into resO/resS (curO/curS)
 function calcStaffTotal(s){
   let o=+s.resO||0,st=+s.resS||0,e=ST.uE?(+s.resE||0):0;
   let ho=+s.resHO||0,hs=+s.resHS||0;
-  let total=o+st+e,orig=Math.max(0,o+st+e-ho-hs),help=ho+hs;
+  let total=o+st+e,orig=total+ho+hs,help=ho+hs;
   return{o,st,e,ho,hs,total,orig,help,rem:Math.max(0,orig-help),resp:total};
 }
 const met=calcStaffTotal;
@@ -216,34 +215,37 @@ const rst=()=>{if(!confirm('Reset?'))return;saveU();markD();qa('.fr').forEach(r=
 function calc(sv){
   let fl=gRF(),hlp=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,tp:q('.htp',r).value||'o',c:Math.max(0,+q('.hc',r).value||0)}));
   fl.forEach(f=>{f.o=Math.max(0,f.rO-f.lo);f.s=Math.max(0,f.rS-f.dd)});
-  let st=qa('.sr').map((r,idx)=>({el:r,idx,n:q('.sn',r).value.trim()||'Staff '+(idx+1),fi:+q('.sf',r).value,mx:q('.mx',r).value===''?999:Math.max(0,+q('.mx',r).value||0),ns:r.dataset.ns==='1',off:r.dataset.off==='1',co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,hO:0,hS:0,tO:0,tS:0,tE:0,curO:0,curS:0,curE:0,map:fl.map(()=>({o:0,s:0,e:0}))}));
+  let st=qa('.sr').map((r,idx)=>({el:r,idx,n:q('.sn',r).value.trim()||'Staff '+(idx+1),fi:+q('.sf',r).value,mx:q('.mx',r).value===''?999:Math.max(0,+q('.mx',r).value||0),ns:r.dataset.ns==='1',off:r.dataset.off==='1',co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,hO:0,hS:0,hByF:[],tO:0,tS:0,tE:0,curO:0,curS:0,curE:0,map:fl.map(()=>({o:0,s:0,e:0}))}));
 
-  // Merge Staff Help directly into floor pool & helper staff's floor map
+  // Record help rooms to deduct from the helping staff's main dashboard calculation
   hlp.forEach(h=>{
     let f=fl[h.fi],helper=st[h.si];
     if(!f||!helper||helper.off||h.c<=0)return;
-    if(h.tp==='s'){let g=Math.min(f.s,h.c);f.s-=g;helper.map[h.fi].s+=g;helper.hS+=g}
-    else{let g=Math.min(f.o,h.c);f.o-=g;helper.map[h.fi].o+=g;helper.hO+=g}
+    if(h.tp==='s'){let g=Math.min(f.s,h.c);f.s-=g;helper.hS+=g;helper.hByF.push({fi:h.fi,tp:'s',c:g})}
+    else{let g=Math.min(f.o,h.c);f.o-=g;helper.hO+=g;helper.hByF.push({fi:h.fi,tp:'o',c:g})}
   });
 
   let act=st.filter(s=>!s.off),totO=fl.reduce((a,b)=>a+b.o,0),totS=fl.reduce((a,b)=>a+b.s,0),totE=fl.reduce((a,b)=>a+b.e,0),fO=totO,fS=totS,fE=totE;
-  act.forEach(s=>{
-    let baseO=s.hO,baseS=s.hS;
-    if(s.co!==undefined){let g=Math.min(fO,Math.max(baseO,+s.co),s.mx);s.tO=g;fO-=g}
-    if(s.cs!==undefined&&!s.ns){let g=Math.min(fS,Math.max(baseS,+s.cs),Math.max(0,s.mx-s.tO));s.tS=g;fS-=g}
-    if(s.ce!==undefined&&!s.ns){let g=Math.min(fE,+s.ce,Math.max(0,s.mx-s.tO-s.tS));s.tE=g;fE-=g}
-  });
+  act.forEach(s=>{if(s.co!==undefined){let g=Math.min(fO,+s.co,s.mx);s.tO=g;fO-=g}if(s.cs!==undefined&&!s.ns){let g=Math.min(fS,+s.cs,Math.max(0,s.mx-s.tO));s.tS=g;fS-=g}if(s.ce!==undefined&&!s.ns){let g=Math.min(fE,+s.ce,Math.max(0,s.mx-s.tO-s.tS));s.tE=g;fE-=g}});
 
   let wFl=fl.map(f=>({o:f.o,s:f.s,e:f.e})),ht=getHT();
   alloc(wFl,act,'o','curO','tO','co',ht);
   alloc(wFl,act,'s','curS','tS','cs',ht);
   alloc(wFl,act,'e','curE','tE','ce',ht);
-  act.forEach(s=>{s.curO+=s.hO;s.curS+=s.hS});
+
+  // Deduct the staff's own Help rooms from their main dashboard allocation (floor at 0)
+  act.forEach(s=>{
+    let dO=Math.min(s.curO,s.hO),dS=Math.min(s.curS,s.hS);
+    s.curO-=dO;s.curS-=dS;
+    s.hByF.forEach(h=>{
+      if(!s.map[h.fi])return;
+      if(h.tp==='s'){let g=Math.min(s.map[h.fi].s,h.c);s.map[h.fi].s-=g}
+      else{let g=Math.min(s.map[h.fi].o,h.c);s.map[h.fi].o-=g}
+    });
+  });
 
   remR={o:wFl.reduce((a,b)=>a+b.o,0),s:wFl.reduce((a,b)=>a+b.s,0),e:wFl.reduce((a,b)=>a+b.e,0)};
-  let grandO=totO+hlp.filter(h=>h.tp!=='s').reduce((a,h)=>a+h.c,0);
-  let grandS=totS+hlp.filter(h=>h.tp==='s').reduce((a,h)=>a+h.c,0);
-  let stayLbl=`${L('stay')} ${grandS+totE}${ST.uE?` (Stay:${grandS} Eco:${totE})`:''}`,lines=[`📅 ${$('dt').value} (${BR})`,`Out ${grandO} | ${stayLbl}`,'---'];
+  let stayLbl=`${L('stay')} ${totS+totE}${ST.uE?` (Stay:${totS} Eco:${totE})`:''}`,lines=[`📅 ${$('dt').value} (${BR})`,`Out ${totO} | ${stayLbl}`,'---'];
 
   $('tb').innerHTML=act.map(s=>{
     s.el.dataset.co=s.curO;s.el.dataset.cs=s.curS;s.el.dataset.ce=s.curE;
@@ -262,7 +264,7 @@ function calc(sv){
   }).join('');
 
   let diff=Math.max(...[['curO',1],['curS',0],['curE',0]].map(([k,i])=>{let g=act.filter(s=>i||!s.ns);return g.length?Math.max(...g.map(s=>s[k]))-Math.min(...g.map(s=>s[k])):0})),sc=Math.max(0,100-diff*12);
-  $('fairBadge').innerHTML=act.length>1?`<span class="${diff<=1?'ok-b':'wn-b'}">${diff<=1?'⚖️':'⚠️'} Fair: ${sc}%</span>`:'';$('sum').innerText=`${L('tot')}: Out ${grandO} | ${stayLbl}`;
+  $('fairBadge').innerHTML=act.length>1?`<span class="${diff<=1?'ok-b':'wn-b'}">${diff<=1?'⚖️':'⚠️'} Fair: ${sc}%</span>`:'';$('sum').innerText=`${L('tot')}: Out ${totO} | ${stayLbl}`;
   let remSum=remR.o+remR.s+remR.e;$('rm').style.display=remSum?'block':'none';$('rm').innerText=`⚠️ ${L('rem')}: Out:${remR.o} Stay:${remR.s} Eco:${remR.e}`;tx=lines.join('\n');sD(sv,st);
 }
 const snap=res=>({dt:$('dt').value,lng:CL,uE:ST.uE,uL:ST.uL,fls:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,ok:q('.fchk',r)?.checked?1:0})),sts:qa('.sr').map((r,i)=>{let sr=res?.[i];return{n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1'?1:0,off:r.dataset.off==='1'?1:0,co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,resO:sr?sr.curO:0,resS:sr?sr.curS:0,resE:sr?sr.curE:0,resHO:sr?sr.hO:0,resHS:sr?sr.hS:0}}),hlp:qa('.hr').map(r=>({si:q('.hs',r).value,fi:q('.hf',r).value,tp:q('.htp',r).value,c:q('.hc',r).value})),done:DN,sum:$('sum').innerText});
