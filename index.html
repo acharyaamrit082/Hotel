@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Room Distribution (Ultra Fast + Floor Tick)</title>
+<title>Room Distribution (Fair Help + Floor Tick)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e}
@@ -192,7 +192,7 @@ th{background:#0040dd;color:#fff}
 
 <script>
 const RTDB_URL = 'https://hotel-room-fb040-default-rtdb.firebaseio.com';
-const ADMIN_MASTER_PIN = 'YOUR_NEW_PIN';
+const ADMIN_MASTER_PIN = '1998';
 const SESSION_K = 'rm_rtdb_pro_session_v1';
 
 const $=id=>document.getElementById(id);
@@ -466,11 +466,13 @@ function alc(st,tot,k,cap,opts={}){
     const eligible=st.filter(s=>cap(s)>0);if(!eligible.length)break;
     let pool=eligible;if(extraTracker){const fresh=eligible.filter(s=>!(extraTracker.get(s)?.size));if(fresh.length)pool=fresh}
     const chosen=pool.slice().sort((a,b)=>{
-      if(k==='tE'){if(a.tE!==b.tE)return a.tE-b.tE;const ta=pts(a),tb=pts(b);if(avg>0){const ua=ta<avg?0:1,ub=tb<avg?0:1;if(ua!==ub)return ua-ub}return ta-tb}
+      const pa=pts(a),pb=pts(b);
+      if(Math.abs(pa-pb)>=1)return pa-pb; // Help-aware total fairness first
+      if(k==='tE'){if(a.tE!==b.tE)return a.tE-b.tE;if(avg>0){const ua=pa<avg?0:1,ub=pb<avg?0:1;if(ua!==ub)return ua-ub}return pa-pb}
       if(k==='tS'&&avgO>0){const ao=a.tO>avgO?1:0,bo=b.tO>avgO?1:0;if(ao!==bo)return ao-bo}
       if(k==='tO'){const as=(a.tS>(a.bS??0)||(avgS>0&&a.tS>avgS))?1:0,bs=(b.tS>(b.bS??0)||(avgS>0&&b.tS>avgS))?1:0;if(as!==bs)return as-bs}
       if(extraTracker){const ca=extraTracker.get(a)?.size||0,cb=extraTracker.get(b)?.size||0;if(ca!==cb)return ca-cb}
-      return pts(a)-pts(b);
+      return pa-pb;
     })[0];
     chosen[k]++;if(extraTracker){if(!extraTracker.has(chosen))extraTracker.set(chosen,new Set());extraTracker.get(chosen).add(k)}tot--;
   }
@@ -519,12 +521,17 @@ function calc(fr,ptp,markDirty=false){
   const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:Math.max(0,+q('.hc',r).value||0),tp:(q('.htp',r)?.value==='s'?'s':'o')}));
   const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:Math.max(0,f.rS-f.dd-(uE?f.e:0)),e:uE?f.e:0}));
   const sr=aSr.filter(r=>r.dataset.off!=='1');
-  const st=sr.map(r=>{const oi=aSr.indexOf(r),fi=+q('.sf',r).value,noS=r.dataset.ns==='1',mx=q('.mx',r).value.trim(),cap=mx===''?9999:Math.max(0,+mx||0);return{r,oi,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',cO1:r.dataset.co!==undefined?+r.dataset.co:cap,cS1:r.dataset.cs!==undefined?+r.dataset.cs:cap,cE1:r.dataset.ce!==undefined?+r.dataset.ce:cap,fn:fl[fi]?.name||'None',tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,bO:0,bS:0,bE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))}});
-  let tHO=0,tHS=0;st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));
+  const st=sr.map(r=>{const oi=aSr.indexOf(r),fi=+q('.sf',r).value,noS=r.dataset.ns==='1',mx=q('.mx',r).value.trim(),cap=mx===''?9999:Math.max(0,+mx||0);return{r,oi,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',cO1:r.dataset.co!==undefined?+r.dataset.co:cap,cS1:r.dataset.cs!==undefined?+r.dataset.cs:cap,cE1:r.dataset.ce!==undefined?+r.dataset.ce:cap,fn:fl[fi]?.name||'None',tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,bO:0,bS:0,bE:0,hO:0,hS:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))}});
+  let tHO=0,tHS=0;
+  st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;s.hS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;s.hO+=tk;tHO+=tk}}}));
   const pO=fl.reduce((a,b)=>a+b.o,0),pS=fl.reduce((a,b)=>a+b.s,0),tE=uE?fl.reduce((a,b)=>a+b.e,0):0;
   const gO=pO+tHO,tS=pS+tHS,avg=(gO+tS+tE*.5)/(sr.length||1),avgO=gO/(sr.length||1),avgS=tS/(sr.length||1);
-  const extraTracker=new Map(),bs=st.map(s=>({noS:s.noS,cap:s.cap,tO:s.cO,tS:s.cS,tE:0,bO:s.cO,bS:s.cS,bE:0}));
-  alc(bs,pO,'tO',s=>s.cap-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});alc(bs,pS,'tS',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});if(uE)alc(bs,tE,'tE',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE),{avg,avgO,avgS,extraTracker});
+  // Count help rooms inside each staff's target budget so remaining pool balances total workload
+  const extraTracker=new Map();
+  const bs=st.map(s=>({noS:s.noS,cap:s.cap,tO:s.cO,tS:s.cS,tE:0,bO:s.cO,bS:s.cS,bE:0}));
+  alc(bs,pO,'tO',s=>s.cap-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
+  alc(bs,pS,'tS',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
+  if(uE)alc(bs,tE,'tE',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE),{avg,avgO,avgS,extraTracker});
   st.forEach((s,i)=>{s.bO=bs[i].tO;s.bS=bs[i].tS;s.bE=bs[i].tE;s.tO=s.r.dataset.co!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO});
   alc(st.filter(s=>s.r.dataset.co===undefined),gO-st.reduce((a,b)=>a+b.tO,0),'tO',s=>Math.min(s.cO1-s.tO,s.cap-(s.tO+s.tS+s.tE)),{avgO,avgS,extraTracker});
   st.forEach(s=>{s.tS=(s.r.dataset.cs!==undefined&&!s.noS)?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS});
