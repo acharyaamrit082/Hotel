@@ -190,23 +190,27 @@ function calc(sv){
   let fl=gRF(),hlp=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,tp:q('.htp',r).value||'o',c:Math.max(0,+q('.hc',r).value||0)})),hO={},hS={};
   fl.forEach(f=>{f.o=Math.max(0,f.rO-f.lo);f.s=Math.max(0,f.rS-f.dd)});
   hlp.forEach(h=>{let f=fl[h.fi];if(!f||h.c<=0)return;if(h.tp==='s'){let g=Math.min(f.s,h.c);f.s-=g;hS[h.si]=(hS[h.si]||0)+g}else{let g=Math.min(f.o,h.c);f.o-=g;hO[h.si]=(hO[h.si]||0)+g}});
-  let st=qa('.sr').map((r,idx)=>({el:r,idx,n:q('.sn',r).value.trim()||'Staff '+(idx+1),fi:+q('.sf',r).value,mx:q('.mx',r).value===''?999:Math.max(0,+q('.mx',r).value||0),ns:r.dataset.ns==='1',off:r.dataset.off==='1',co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,hO:hO[idx]||0,hS:hS[idx]||0,tO:0,tS:0,tE:0,curO:0,curS:0,curE:0,map:fl.map(()=>({o:0,s:0,e:0}))}));
+  let st=qa('.sr').map((r,idx)=>({el:r,idx,n:q('.sn',r).value.trim()||'Staff '+(idx+1),fi:+q('.sf',r).value,mx:q('.mx',r).value===''?999:Math.max(0,+q('.mx',r).value||0),ns:r.dataset.ns==='1',off:r.dataset.off==='1',co:r.dataset.co,cs:r.dataset.cs,ce:r.dataset.ce,hO:hO[idx]||0,hS:hS[idx]||0,hByF:hlp.filter(h=>h.si===idx),tO:0,tS:0,tE:0,curO:0,curS:0,curE:0,map:fl.map(()=>({o:0,s:0,e:0}))}));
   let act=st.filter(s=>!s.off),totO=fl.reduce((a,b)=>a+b.o,0),totS=fl.reduce((a,b)=>a+b.s,0),totE=fl.reduce((a,b)=>a+b.e,0),fO=totO,fS=totS,fE=totE;
   act.forEach(s=>{if(s.co!==undefined){let g=Math.min(fO,+s.co,s.mx);s.tO=g;fO-=g}if(s.cs!==undefined&&!s.ns){let g=Math.min(fS,+s.cs,Math.max(0,s.mx-s.tO));s.tS=g;fS-=g}if(s.ce!==undefined&&!s.ns){let g=Math.min(fE,+s.ce,Math.max(0,s.mx-s.tO-s.tS));s.tE=g;fE-=g}});
   let wFl=fl.map(f=>({o:f.o,s:f.s,e:f.e})),ht=getHT();alloc(wFl,act,'o','curO','tO','co',ht);alloc(wFl,act,'s','curS','tS','cs',ht);alloc(wFl,act,'e','curE','tE','ce',ht);
   rO=wFl.reduce((a,b)=>a+b.o,0);rS=wFl.reduce((a,b)=>a+b.s,0);rE=wFl.reduce((a,b)=>a+b.e,0);
   let stayLbl=`${L('stay')} ${totS+totE}${ST.uE?` (Stay:${totS} Eco:${totE})`:''}`,lines=[`📅 ${$('dt').value} (${BR})`,`Out ${totO} | ${stayLbl}`,'---'];
   $('tb').innerHTML=act.map(s=>{
-    s.el.curO=s.curO;s.el.curS=s.curS;s.el.curE=s.curE;let dL=[],fL=[];
-    s.map.forEach((m,fi)=>{if(m.o+m.s+m.e>0){fL.push(fl[fi].name);let p=[];if(m.o)p.push(`${m.o} out`);if(m.s)p.push(`${m.s} stay`);if(m.e&&ST.uE)p.push(`${m.e} eco`);dL.push(`<span class="tg">${esc(fl[fi].name)} [ ${esc(p.join(' , '))} ]</span>`)}});
-    if(s.hO)dL.push(`<span class="tg" style="background:#e6f7ed;color:#1e8e3e">Help [ ${s.hO} out ]</span>`);
-    if(s.hS)dL.push(`<span class="tg" style="background:#fef3c7;color:#92400e">Help [ ${s.hS} stay ]</span>`);
-    let m=met({resO:s.curO,resS:s.curS,resE:s.curE,resHO:s.hO,resHS:s.hS});
-    if(m.so>0)dL.push(`<span class="tg" style="background:#ede9fe;color:#5b21b6">Stay Out [ ${m.so} ]</span>`);
+    s.el.curO=s.curO;s.el.curS=s.curS;s.el.curE=s.curE;let dL=[],fL=new Set(),fHO={},fHS={};
+    s.hByF.forEach(h=>{if(h.c<=0||!fl[h.fi])return;if(h.tp==='s')fHS[h.fi]=(fHS[h.fi]||0)+h.c;else fHO[h.fi]=(fHO[h.fi]||0)+h.c});
+    fl.forEach((f,fi)=>{
+      let m=s.map[fi],ho=fHO[fi]||0,hs=fHS[fi]||0,oV=m.o+ho,sV=m.s+hs,eV=ST.uE?m.e:0;
+      if(oV+sV+eV>0){
+        fL.add(f.name);let p=[];
+        if(oV)p.push(`${oV} out`);if(sV)p.push(`${sV} stay`);if(eV)p.push(`${eV} eco`);
+        dL.push(`<span class="tg">${esc(f.name)} [ ${esc(p.join(' , '))} ]</span>`);
+      }
+    });
     let totOut=s.curO+s.hO,totStay=s.curS+s.hS,totEco=ST.uE?s.curE:0,totAll=totOut+totStay+totEco;
     let mkA=(tp,v,lbl)=>`<span class="ar"><span class="val-tap" onclick="this.parentElement.classList.toggle('open')">${lbl} - <b>${v}</b></span><span class="adj-grp"><button type="button" class="aj am" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${v},-1)">-</button><button type="button" class="aj ap" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${v},1)">+</button></span></span>`;
     lines.push(`${s.n}\nTotal= ${totAll}\nOut - ${totOut}\nStay - ${totStay}${ST.uE?`\nEco - ${totEco}`:''}\n`);
-    return`<tr><td><b class="st-nm">${esc(s.n)}</b>${s.mx<999?`<div style="font-size:10px;color:#666">Max:${s.mx}</div>`:''}</td><td>${esc(fL.join(', ')||'-')}</td><td>${dL.join('')||'-'}</td><td><div class="wk"><b>Total= ${totAll}</b></div><div>${mkA('o',s.curO,'Out')}${mkA('s',s.curS,'Stay')}${ST.uE?mkA('e',s.curE,'Eco'):''}</div></td></tr>`;
+    return`<tr><td><b class="st-nm">${esc(s.n)}</b>${s.mx<999?`<div style="font-size:10px;color:#666">Max:${s.mx}</div>`:''}</td><td>${esc([...fL].join(', ')||'-')}</td><td>${dL.join('')||'-'}</td><td><div class="wk"><b>Total= ${totAll}</b></div><div>${mkA('o',s.curO,'Out')}${mkA('s',s.curS,'Stay')}${ST.uE?mkA('e',s.curE,'Eco'):''}</div></td></tr>`;
   }).join('');
   let diff=Math.max(...[['curO',1],['curS',0],['curE',0]].map(([k,i])=>{let g=act.filter(s=>i||!s.ns);return g.length?Math.max(...g.map(s=>s[k]))-Math.min(...g.map(s=>s[k])):0})),sc=Math.max(0,100-diff*12);
   $('fairBadge').innerHTML=act.length>1?`<span class="${diff<=1?'ok-b':'wn-b'}">${diff<=1?'⚖️':'⚠️'} Fair: ${sc}%</span>`:'';$('sum').innerText=`${L('tot')}: Out ${totO} | ${stayLbl}`;
