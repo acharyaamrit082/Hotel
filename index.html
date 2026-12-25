@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Room Distribution (Ultra Fast)</title>
+<title>Room Distribution (Ultra Fast + Floor Tick)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e}
@@ -49,6 +49,10 @@ th{background:#0040dd;color:#fff}
 .htp{max-width:60px;font-weight:700;text-align:center}
 .del-btn{display:none}
 .show-del .del-btn{display:inline-block}
+.chk-w{display:inline-flex;align-items:center;justify-content:center;width:26px;flex:0 0 26px}
+.fchk{width:18px;height:18px;margin:0;flex:0 0 18px;accent-color:#34c759;cursor:pointer}
+.fr.done-f{background:#f0fdf4;border-radius:6px;padding:2px}
+.upd-bar{font-size:11px;color:#1e8e3e;font-weight:600}
 #resBox,#appBox,#adminCreateBox{display:none}
 #resBox.show,#appBox.show,#adminCreateBox.show{display:block}
 .st-msg{font-size:12px;font-weight:600;color:#856404;margin:4px 0}
@@ -122,10 +126,14 @@ th{background:#0040dd;color:#fff}
       <div class="row lb">
         <span style="flex:1.4">Floor</span><span>Out</span><span>Stay</span>
         <span class="ec">Eco</span><span class="lc" style="color:#d97706">LO</span><span style="color:#ff3b30">DD</span>
+        <span class="chk-w" title="Updated floor">✓</span>
         <span class="del-btn" style="width:28px"></span>
       </div>
       <div id="fls"></div>
-      <button type="button" class="g" onclick="addF()">+ Floor</button>
+      <div class="top" style="margin-top:4px">
+        <button type="button" class="g" onclick="addF()">+ Floor</button>
+        <div id="updFloors" class="upd-bar">Updated: None</div>
+      </div>
     </div>
 
     <div class="c">
@@ -357,13 +365,24 @@ async function pushCloud(nextReports=null,force=false){
   }catch(_){$('syncStatus').textContent='Save failed'}
 }
 
-function defaultState(){return{ue:true,ul:true,date:new Date().toLocaleDateString('en-CA'),t:3,f:[{n:'Floor 1',o:'',s:'',e:'',dd:'',lo:''}],s:[{n:'Staff 1',f:'0',mx:'',ns:false,off:false},{n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[]}}
+function renderUpdatedFloors(){
+  const names=[];
+  qa('.fr').forEach((r,i)=>{
+    const chk=q('.fchk',r);
+    const on=!!chk?.checked;
+    r.classList.toggle('done-f',on);
+    if(on)names.push(q('.fn',r).value.trim()||('Floor '+(i+1)));
+  });
+  $('updFloors').textContent='Updated: '+(names.length?names.join(', '):'None');
+}
+
+function defaultState(){return{ue:true,ul:true,date:new Date().toLocaleDateString('en-CA'),t:3,f:[{n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{n:'Staff 1',f:'0',mx:'',ns:false,off:false},{n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[]}}
 function loadState(d){
   uE=d.ue===false||d.ue===0?0:1; uL=d.ul===false||d.ul===0?0:1;
   $('box').classList.toggle('no-e',!uE); $('eb').classList.toggle('off',!uE); $('eb').textContent=uE?'Eco: ON':'Eco: OFF';
   $('box').classList.toggle('no-l',!uL); $('lb').classList.toggle('off',!uL); $('lb').textContent=uL?'LO: ON':'LO: OFF';
   $('dt').value=d.date||new Date().toLocaleDateString('en-CA');
-  const flData=d.f?.length?d.f:[{n:'Floor 1',o:'',s:'',e:'',dd:'',lo:''}];
+  const flData=d.f?.length?d.f:[{n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}];
   const curFl=qa('.fr');
   if(curFl.length===flData.length){
     flData.forEach((x,i)=>{
@@ -374,10 +393,12 @@ function loadState(d){
       q('.fe',r).value=x.e==0?'':(x.e||'');
       q('.flo',r).value=x.lo==0?'':(x.lo||'');
       q('.fdd',r).value=x.dd==0?'':(x.dd||'');
+      const chk=q('.fchk',r); if(chk)chk.checked=!!x.done;
     });
+    renderUpdatedFloors();
   }else{
     $('fls').innerHTML='';
-    flData.forEach(x=>addF(x.n,x.o,x.s,x.e||'',x.dd||'',x.lo||''));
+    flData.forEach(x=>addF(x.n,x.o,x.s,x.e||'',x.dd||'',x.lo||'',!!x.done));
   }
   const staffList=Array.isArray(d.s)&&d.s.length?d.s:defaultState().s;
   $('st').value=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));
@@ -395,10 +416,25 @@ const tL=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));uL=!uL;$('box').
 const tS=()=>{const b=$('sbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tb1').textContent=h?'Done':'Edit';if(h)$('st').focus()};
 const tAdj=()=>{$('resBox').classList.toggle('show-all-adj');$('bAdj').style.background=$('resBox').classList.contains('show-all-adj')?'#0040dd':'#8e8e93'};
 
-function addF(n='',o='',s='',e='',dd='',lo=''){
+function addF(n='',o='',s='',e='',dd='',lo='',done=false){
   const f=$('fls'),r=mk('div',{className:'row fr'}),styles=['','','','border-color:#ff9500','border-color:#ff3b30'],cls=['fo','fs','fe ec','flo lc','fdd'];
-  r.append(mk('input',{className:'fn',value:n||'Floor '+(f.children.length+1),style:'flex:1.4',oninput:sA}),...[o,s,e,lo,dd].map((v,i)=>ni(cls[i],v==0?'':v,styles[i],()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));calc(null,null,true)})),bt('r del-btn','X',()=>{if(f.children.length>1){pushUndoSnapshot(JSON.stringify(snapshotState()));r.remove();sA()}}));
+  const chk=mk('input',{type:'checkbox',className:'fchk',checked:!!done,title:'Mark floor updated',onchange:()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));renderUpdatedFloors();calc(null,null,true)}});
+  const cw=mk('span',{className:'chk-w'});cw.append(chk);
+  const onNum=()=>{
+    const hasVal=[q('.fo',r),q('.fs',r),q('.fe',r),q('.flo',r),q('.fdd',r)].some(inp=>(+inp.value||0)>0);
+    chk.checked=hasVal;
+    renderUpdatedFloors();
+    pushUndoSnapshot(JSON.stringify(snapshotState()));
+    calc(null,null,true);
+  };
+  r.append(
+    mk('input',{className:'fn',value:n||'Floor '+(f.children.length+1),style:'flex:1.4',oninput:()=>{renderUpdatedFloors();sA()}}),
+    ...[o,s,e,lo,dd].map((v,i)=>ni(cls[i],v==0?'':v,styles[i],onNum)),
+    cw,
+    bt('r del-btn','X',()=>{if(f.children.length>1){pushUndoSnapshot(JSON.stringify(snapshotState()));r.remove();renderUpdatedFloors();sA()}})
+  );
   f.append(r);
+  renderUpdatedFloors();
 }
 function addH(si='0',fi='0',c=1,tp='o',skipCalc=false){
   const tpSel=mk('select',{className:'htp',onchange:()=>calc(null,null,true)});
@@ -478,7 +514,7 @@ function adj(r,tp,cur,d){
   }
 }
 const dfH=d=>d?`<span class="df ${d>0?'dp':'dm'}">${d>0?'+'+d:d}</span>`:'';
-function snapshotState(){return{ue:uE,ul:uL,date:$('dt').value,t:$('st').value,f:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value})),s:qa('.sr').map(r=>({n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o'}))}}
+function snapshotState(){return{ue:uE,ul:uL,date:$('dt').value,t:$('st').value,f:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),s:qa('.sr').map(r=>({n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o'}))}}
 function calc(fr,ptp,markDirty=false){
   const rFl=gRF(),aSr=qa('.sr');if(!rFl.length||!aSr.length)return;
   if(markDirty&&!isApplyingRemote){scheduleCloudPush();if(hasCalc){isSaved=false;syncShareState()}}
@@ -535,7 +571,7 @@ document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=
 document.addEventListener('focusout',()=>setTimeout(flushPendingRemote,120));
 const shr=()=>{if(!isSaved||!tx){syncShareState();return}if(navigator.share)navigator.share({title:'Room Distribution',text:tx}).catch(()=>{});else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(tx);$('bs').textContent='Copied';setTimeout(()=>$('bs').textContent='LINE/WA Share',1500)}};
 const ref=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));actKey='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true)};
-const rst=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));actKey='';hasCalc=false;isSaved=false;tx='';$('resBox').classList.remove('show');qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true);syncShareState()};
+const rst=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));actKey='';hasCalc=false;isSaved=false;tx='';$('resBox').classList.remove('show');qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');qa('.fchk').forEach(c=>c.checked=false);renderUpdatedFloors();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true);syncShareState()};
 
 window.addEventListener('beforeunload',stopLiveStream);
 window.onload=()=>{
