@@ -38,11 +38,9 @@ table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
 th,td{border:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}
 th{background:#0040dd;color:#fff}
 .tg{display:inline-block;background:#e5f1ff;color:#0040dd;padding:1px 5px;border-radius:4px;margin:1px;font-size:11px;font-weight:600}
-.st,.dp{background:#e8f8ed;color:#1e8e3e}
+.st{background:#e8f8ed;color:#1e8e3e}
 .eo{background:#f5e6ff;color:#8944ab}
-.dm{background:#ffeceb;color:#ff3b30}
 .rm{background:#fff3cd;color:#856404;padding:7px;border-radius:6px;font-size:12px;font-weight:600;margin-top:6px;display:none}
-.df{font-size:10px;font-weight:700;padding:1px 4px;border-radius:3px;margin-left:3px}
 .sub{font-size:13px;font-weight:700;color:#333;margin-bottom:6px;border-bottom:1px solid #e5e5ea;padding-bottom:4px}
 .val-tap{cursor:pointer;padding:2px 5px;border-radius:4px;border:1px dashed transparent;display:inline-block}
 .val-tap:hover,.ar.open .val-tap{background:#eef4ff;border-color:#0040dd}
@@ -194,7 +192,7 @@ th{background:#0040dd;color:#fff}
 
 <script>
 const RTDB_URL = 'https://hotel-room-fb040-default-rtdb.firebaseio.com';
-const ADMIN_MASTER_PIN = '1998';
+const ADMIN_MASTER_PIN = 'YOUR_NEW_PIN';
 const SESSION_K = 'rm_rtdb_pro_session_v1';
 
 const $=id=>document.getElementById(id);
@@ -513,7 +511,6 @@ function adj(r,tp,cur,d){
     calc(null,null,true);
   }
 }
-const dfH=d=>d?`<span class="df ${d>0?'dp':'dm'}">${d>0?'+'+d:d}</span>`:'';
 function snapshotState(){return{ue:uE,ul:uL,date:$('dt').value,t:$('st').value,f:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),s:qa('.sr').map(r=>({n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o'}))}}
 function calc(fr,ptp,markDirty=false){
   const rFl=gRF(),aSr=qa('.sr');if(!rFl.length||!aSr.length)return;
@@ -546,11 +543,11 @@ function calc(fr,ptp,markDirty=false){
     const tr=mk('tr'),td3=mk('td'),pt=[];
     s.map.forEach((m,j)=>{if(m.o||m.s||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`${fl[j].name} (${p.join(', ')})`)}});
     if(!td3.children.length)td3.textContent='0';
-    const tot=s.cO+s.cS+(uE?s.cE:0),dT=tot-(s.bO+s.bS+(uE?s.bE:0)),nt=(s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');
+    const tot=s.cO+s.cS+(uE?s.cE:0),nt=(s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');
     s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;
-    const td4=mk('td',{innerHTML:`<div style="font-weight:700;margin-bottom:3px">Total: ${tot}${dfH(dT)}</div>`});
-    const tps=[['O','o',s.cO,s.cO-s.bO],['S','s',s.cS,s.cS-s.bS]];if(uE)tps.push(['E','e',s.cE,s.cE-s.bE]);
-    tps.forEach(([l,tp,v,df])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',innerHTML:`${l}: <b>${v}</b>${dfH(df)}`,title:'Tap to adjust',onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});
+    const td4=mk('td',{innerHTML:`<div style="font-weight:700;margin-bottom:3px">Total: ${tot}</div>`});
+    const tps=[['O','o',s.cO],['S','s',s.cS]];if(uE)tps.push(['E','e',s.cE]);
+    tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',innerHTML:`${l}: <b>${v}</b>`,title:'Tap to adjust',onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});
     const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));
     tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);
     ln.push(`👤 *${s.name}*${nt} — *${tot}* (O:${s.cO}, S:${s.cS}${uE?`, E:${s.cE}`:''})\n   ${pt.length?pt.join(' • '):'0'}`);
