@@ -21,7 +21,10 @@ th{background:#0040dd;color:#fff;font-size:12px}tr:nth-child(even){background:#f
 .val-tap{cursor:pointer;padding:1px 5px;border-radius:4px;border:1px dashed #cbd2df;background:#fff}
 .h-list{flex:1;overflow-y:auto;background:#f2f4f8;border:1px solid #dce1eb;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .h-it{background:#fff;border:1px solid #dce1eb;border-radius:8px;padding:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
-.fchk{width:20px;height:20px;flex:0 0 20px;accent-color:#28a745;cursor:pointer}.wk{font-size:11px;line-height:1.4;color:#334155;margin-top:3px}
+.fchk{width:20px;height:20px;flex:0 0 20px;accent-color:#28a745;cursor:pointer}
+.wk{font-size:14px;line-height:1.4;color:#1c1c1e;margin-bottom:4px}
+.st-nm{font-size:16px;font-weight:700;display:block;margin-bottom:2px}
+.ar .val-tap{display:block;margin:3px 0;font-size:13px;font-weight:700;min-width:62px}
 .ok-b{background:#e6f7ed;color:#1e8e3e;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700}
 .wn-b{background:#fff3cd;color:#856404;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700}
 @media print{body{background:#fff;padding:0}.no-print{display:none!important}.box{box-shadow:none;max-width:100%;padding:0}}
@@ -77,7 +80,7 @@ th{background:#0040dd;color:#fff;font-size:12px}tr:nth-child(even){background:#f
       <div class="row no-print" style="margin:0"><button type="button" class="ts" id="bAdj" onclick="tAdj()">+/-</button><button type="button" class="p" onclick="ref()">Refresh</button><button type="button" class="g" onclick="shr()">Share</button><button type="button" class="ts" style="background:#0f766e" onclick="saveHis(1)">💾</button><button type="button" class="ts" style="background:#334155" onclick="expCSV()">CSV</button></div>
     </div>
     <div id="rm" class="rm"></div>
-    <table><thead><tr><th id="th_s">Staff<th>F<th id="th_d">Details<th id="th_t">Workload (Out/Stay<span class="ec">/Eco</span>)</thead><tbody id="tb"></table>
+    <table><thead><tr><th id="th_s">Staff<th>F<th id="th_d">Details<th id="th_t">Total (Out/Stay<span class="ec">/Eco</span>)</thead><tbody id="tb"></table>
   </div>
   <div class="c no-print" style="border-left:4px solid #28a745">
     <div class="top"><b style="font-size:13px" id="t_ht">Staff Help (Out / Stay)</b><button type="button" class="g" onclick="saveU();addH();markD();sD()">+ Help</button></div>
@@ -87,7 +90,7 @@ th{background:#0040dd;color:#fff;font-size:12px}tr:nth-child(even){background:#f
 </div>
 
 <script>
-const DB="https://hotel-room-fb040-default-rtdb.firebaseio.com",K="rm_pro_min_v4",LS=localStorage;
+const DB="https://hotel-room-fb040-default-rtdb.firebaseio.com",K="rm_pro_min_v5",LS=localStorage;
 const $=i=>document.getElementById(i),mk=(t,p={})=>Object.assign(document.createElement(t),p),qa=(s,p=document)=>[...p.querySelectorAll(s)],q=(s,p=document)=>p.querySelector(s),bt=(c,t,f)=>mk('button',{type:'button',className:c,innerText:t,onclick:f});
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const SID=LS.getItem('rm_sid')||('u'+Math.random().toString(36).slice(2,8));LS.setItem('rm_sid',SID);
@@ -95,9 +98,9 @@ const api=(p,m='GET',b)=>fetch(`${DB}/rooms/${encodeURIComponent(PIN)}${p}.json`
 
 let PIN='',BR='',MN='',LT=0,TM=null,SY=0,HIS={},ST={uE:1,uL:1},CL='ne',tx='',rO=0,rS=0,rE=0,DN=0,STX='',LR=null,UN=null,DR=0,DL=new Set();
 const I={
-  ne:['Room Distribution','Stay','+ F','Staff','Edit','Done','Calculate','Reset','कोठा विवरण','Workload','Staff Help (Out / Stay)','छैन','Stay OK','No Stay','कुल','बाँकी','Calculate थिच्नुहोस्','Remove','Copied','Saved!','History छैन','Branch र 4-Digit PIN मिलेन','नयाँ Branch बनाउने हो?','History PIN हाल्नुहोस्:'],
-  ja:['客室割り当て','Stay','+ F','スタッフ','人数','完了','計算する','リセット','詳細','Workload','ヘルプ (Out / Stay)','なし','Stay可','Stay不可','合計','残り','計算するを押してください','削除','コピー完了','保存完了','履歴なし','Branch名とPINが不一致','新規Branchを作成しますか？','Branch PINを入力:'],
-  en:['Room Distribution','Stay','+ F','Staff','Edit','Done','Calculate','Reset','Details','Workload','Staff Help (Out / Stay)','None','Stay OK','No Stay','Total','Remaining','Press Calculate','Remove','Copied','Saved!','No history','Branch & PIN mismatch','Create new Branch?','Enter Branch PIN:']
+  ne:['Room Distribution','Stay','+ F','Staff','Edit','Done','Calculate','Reset','कोठा विवरण','Total','Staff Help (Out / Stay)','छैन','Stay OK','No Stay','कुल','बाँकी','Calculate थिच्नुहोस्','Remove','Copied','Saved!','History छैन','Branch र 4-Digit PIN मिलेन','नयाँ Branch बनाउने हो?','History PIN हाल्नुहोस्:'],
+  ja:['客室割り当て','Stay','+ F','スタッフ','人数','完了','計算する','リセット','詳細','Total','ヘルプ (Out / Stay)','なし','Stay可','Stay不可','合計','残り','計算するを押してください','削除','コピー完了','保存完了','履歴なし','Branch名とPINが不一致','新規Branchを作成しますか？','Branch PINを入力:'],
+  en:['Room Distribution','Stay','+ F','Staff','Edit','Done','Calculate','Reset','Details','Total','Staff Help (Out / Stay)','None','Stay OK','No Stay','Total','Remaining','Press Calculate','Remove','Copied','Saved!','No history','Branch & PIN mismatch','Create new Branch?','Enter Branch PIN:']
 },IK=['title','stay','addf','stf','edit','done','calc','rst','th_d','th_t','ht','none','sok','sno','tot','rem','wait','rmv','cop','saved','noHis','pinErr','newBr','hisPin'],L=k=>I[CL][IK.indexOf(k)];
 
 const markD=()=>DR=Date.now()+4000,isEd=()=>!!document.activeElement?.closest('#box')&&['INPUT','SELECT'].includes(document.activeElement.tagName);
@@ -195,12 +198,15 @@ function calc(sv){
   let stayLbl=`${L('stay')} ${totS+totE}${ST.uE?` (Stay:${totS} Eco:${totE})`:''}`,lines=[`📅 ${$('dt').value} (${BR})`,`Out ${totO} | ${stayLbl}`,'---'];
   $('tb').innerHTML=act.map(s=>{
     s.el.curO=s.curO;s.el.curS=s.curS;s.el.curE=s.curE;let dL=[],fL=[];
-    s.map.forEach((m,fi)=>{if(m.o+m.s+m.e>0){fL.push(fl[fi].name);let p=[];if(m.o)p.push('Out:'+m.o);if(m.s)p.push('Stay:'+m.s);if(m.e&&ST.uE)p.push('Eco:'+m.e);dL.push(`<span class="tg">${esc(fl[fi].name)} (${p.join(' ')})</span>`)}});
-    if(s.hO)dL.push(`<span class="tg" style="background:#e6f7ed;color:#1e8e3e">Help Out:${s.hO}</span>`);if(s.hS)dL.push(`<span class="tg" style="background:#fef3c7;color:#92400e">Help Stay:${s.hS}</span>`);
-    let m=met({resO:s.curO,resS:s.curS,resE:s.curE,resHO:s.hO,resHS:s.hS});if(m.so>0)dL.push(`<span class="tg" style="background:#ede9fe;color:#5b21b6">Stay Out:${m.so}</span>`);
-    let mkA=(tp,v)=>`<span class="ar"><span class="val-tap" onclick="this.parentElement.classList.toggle('open')">${tp==='o'?'Out':tp==='s'?'Stay':'Eco'}:<b>${v}</b></span><span class="adj-grp"><button type="button" class="aj am" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${v},-1)">-</button><button type="button" class="aj ap" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${v},1)">+</button></span></span>`;
-    lines.push(`${s.n}: Resp:${m.resp} Orig:${m.orig} Help:${m.help} Rem:${m.rem} (Out:${m.o} Stay:${m.st}${ST.uE?' Eco:'+m.e:''} H-Out:${m.ho} H-Stay:${m.hs} StayOut:${m.so}) [${fL.join(',')||'-'}]`);
-    return`<tr><td><b>${esc(s.n)}</b>${s.mx<999?`<div style="font-size:10px;color:#666">Max:${s.mx}</div>`:''}</td><td>${esc(fL.join(', ')||'-')}</td><td>${dL.join('')||'-'}</td><td><b>Resp: ${m.resp}</b><div class="wk">Orig:${m.orig} | Help:${m.help} | Rem:<b>${m.rem}</b></div><div>${mkA('o',s.curO)} ${mkA('s',s.curS)}${ST.uE?' '+mkA('e',s.curE):''}</div></td></tr>`;
+    s.map.forEach((m,fi)=>{if(m.o+m.s+m.e>0){fL.push(fl[fi].name);let p=[];if(m.o)p.push(`${m.o} out`);if(m.s)p.push(`${m.s} stay`);if(m.e&&ST.uE)p.push(`${m.e} eco`);dL.push(`<span class="tg">${esc(fl[fi].name)} [ ${esc(p.join(' , '))} ]</span>`)}});
+    if(s.hO)dL.push(`<span class="tg" style="background:#e6f7ed;color:#1e8e3e">Help [ ${s.hO} out ]</span>`);
+    if(s.hS)dL.push(`<span class="tg" style="background:#fef3c7;color:#92400e">Help [ ${s.hS} stay ]</span>`);
+    let m=met({resO:s.curO,resS:s.curS,resE:s.curE,resHO:s.hO,resHS:s.hS});
+    if(m.so>0)dL.push(`<span class="tg" style="background:#ede9fe;color:#5b21b6">Stay Out [ ${m.so} ]</span>`);
+    let totOut=s.curO+s.hO,totStay=s.curS+s.hS,totEco=ST.uE?s.curE:0,totAll=totOut+totStay+totEco;
+    let mkA=(tp,v,lbl)=>`<span class="ar"><span class="val-tap" onclick="this.parentElement.classList.toggle('open')">${lbl} - <b>${v}</b></span><span class="adj-grp"><button type="button" class="aj am" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${v},-1)">-</button><button type="button" class="aj ap" onclick="adj(qa('.sr')[${s.idx}],'${tp}',${v},1)">+</button></span></span>`;
+    lines.push(`${s.n}\nTotal= ${totAll}\nOut - ${totOut}\nStay - ${totStay}${ST.uE?`\nEco - ${totEco}`:''}\n`);
+    return`<tr><td><b class="st-nm">${esc(s.n)}</b>${s.mx<999?`<div style="font-size:10px;color:#666">Max:${s.mx}</div>`:''}</td><td>${esc(fL.join(', ')||'-')}</td><td>${dL.join('')||'-'}</td><td><div class="wk"><b>Total= ${totAll}</b></div><div>${mkA('o',s.curO,'Out')}${mkA('s',s.curS,'Stay')}${ST.uE?mkA('e',s.curE,'Eco'):''}</div></td></tr>`;
   }).join('');
   let diff=Math.max(...[['curO',1],['curS',0],['curE',0]].map(([k,i])=>{let g=act.filter(s=>i||!s.ns);return g.length?Math.max(...g.map(s=>s[k]))-Math.min(...g.map(s=>s[k])):0})),sc=Math.max(0,100-diff*12);
   $('fairBadge').innerHTML=act.length>1?`<span class="${diff<=1?'ok-b':'wn-b'}">${diff<=1?'⚖️':'⚠️'} Fair: ${sc}%</span>`:'';$('sum').innerText=`${L('tot')}: Out ${totO} | ${stayLbl}`;
