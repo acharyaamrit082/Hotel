@@ -45,10 +45,8 @@ th{background:#0040dd;color:#fff}
 .val-tap:hover,.ar.open .val-tap{background:#eef4ff;border-color:#0040dd}
 .lng{padding:4px 6px;font-size:12px;font-weight:600;border-radius:5px;border:1px solid #0040dd;color:#0040dd;background:#eef4ff;max-width:92px}
 .htp{max-width:60px;font-weight:700;text-align:center}
-/* Remove button hidden by default */
 .del-btn{display:none}
 .show-del .del-btn{display:inline-block}
-/* Result box hidden until Calculate clicked */
 #resBox{display:none}
 #resBox.show{display:block}
 </style>
@@ -147,14 +145,14 @@ th{background:#0040dd;color:#fff}
 </div>
 
 <script>
-const $=id=>document.getElementById(id), K='rm_os_v34';
+const $=id=>document.getElementById(id), K='rm_os_v37';
 const mk=(t,p={})=>Object.assign(document.createElement(t),p);
 const qa=(s,p=document)=>[...p.querySelectorAll(s)];
 const q=(s,p=document)=>p.querySelector(s);
 const bt=(c,t,f)=>mk('button',{type:'button',className:c,textContent:t,onclick:f});
 
 const I18N={
-  ja:{title:'客室割り当て',fl_hdr:'フロア入力',fl:'フロア',addf:'+ フロア追加',stf:'スタッフ',edit:'人数変更',done:'完了',shdr:'出勤 | フロア | 上限 | 連泊',calc:'計算する',rst:'部屋リセット',ref:'再配分',shr:'共有',cop:'コピー完了',th_s:'スタッフ',th_f:'フロア',th_d:'部屋詳細',th_t:'合計',ht:'ヘルプ (フロアO/S減 & スタッフO/S増)',addh:'+ ヘルプ追加',ho:'ヘルプ数',none:'なし',sok:'Stay可',sno:'Stay不可',tot:'合計',stot:'合計',zero:'0',rem:'残り部屋',who:'誰に割り当てますか？',tap:'タップして増減',del:'削除',hdel:'完了'},
+  ja:{title:'客室割り当て',fl_hdr:'フロア入力',fl:'フロア',addf:'+ フロア追加',stf:'スタッフ',edit:'人数変更',done:'完了',shdr:'出勤 | フロア | 上限 | 連泊',calc:'計算する',rst:'部屋リセット',ref:'再配分',shr:'共有',cop:'コピー完了',th_s:'スタッフ',th_f:'フロア',th_d:'部屋詳細',th_t:'合計',ht:'ヘルプ (フロアO/S減 & スタッフO/S増)',addh:'+ ヘルプ追加',ho:'ヘルプ数',none:'なし',sok:'Stay可',sno:'Stay不可',tot:'合計',stot:'合計',zero:'0',rem:'残り部屋',who:'誰に割り当てますか？',tap:'タップして増減',del:'Edit',hdel:'Done'},
   ne:{title:'Room Distribution',fl_hdr:'Floor & Room Input',fl:'Floor',addf:'+ Floor',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | Floor | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',shr:'Share',cop:'Copied',th_s:'Staff',th_f:'Floor',th_d:'कोठा विवरण',th_t:'जम्मा',ht:'Staff Help (Floor O/S बाट घट्ने & Staff O/S मा +)',addh:'+ Add Help',ho:'Help',none:'छैन',sok:'Stay OK',sno:'No Stay',tot:'कुल',stot:'जम्मा',zero:'०',rem:'बाँकी कोठा',who:'कसलाई दिने?',tap:'थपघट गर्न थिच्नुहोस्',del:'Edit',hdel:'Done'},
   en:{title:'Room Distribution',fl_hdr:'Floor & Room Input',fl:'Floor',addf:'+ Floor',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | Floor | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',shr:'Share',cop:'Copied',th_s:'Staff',th_f:'Floor',th_d:'Room Details',th_t:'Total',ht:'Staff Help (Deduct Floor O/S & + Staff O/S)',addh:'+ Add Help',ho:'Help',none:'None',sok:'Stay OK',sno:'No Stay',tot:'Total',stot:'Total',zero:'0',rem:'Remaining',who:'Assign to?',tap:'Tap to adjust',del:'Edit',hdel:'Done'}
 };
@@ -321,37 +319,121 @@ function updS(sv){
 }
 
 const pts=s=>s.tO+s.tS+s.tE*.5;
-const alc=(st,tot,k,cap,avg=0)=>{
+
+// Global tracker across tO, tS, tE so a staff who got extra in one type
+// is avoided for extra in other types unless no other eligible staff remains.
+function alc(st,tot,k,cap,opts={}){
+  const {avg=0, avgO=0, avgS=0, extraTracker=null} = opts;
   while(tot>0){
-    const el=st.filter(s=>cap(s)>0).sort((a,b)=>{
+    const eligible=st.filter(s=>cap(s)>0);
+    if(!eligible.length)break;
+
+    // Prefer staff who haven't already received extra in another room type
+    let pool=eligible;
+    if(extraTracker){
+      const fresh=eligible.filter(s=>!(extraTracker.get(s)?.size));
+      if(fresh.length)pool=fresh;
+    }
+
+    const chosen=pool.slice().sort((a,b)=>{
+      if(k==='tS'&&avgO>0){
+        const ao=a.tO>avgO?1:0, bo=b.tO>avgO?1:0;
+        if(ao!==bo)return ao-bo;
+      }
+      if(k==='tO'){
+        const as=(a.tS>(a.bS??0)||(avgS>0&&a.tS>avgS))?1:0;
+        const bs=(b.tS>(b.bS??0)||(avgS>0&&b.tS>avgS))?1:0;
+        if(as!==bs)return as-bs;
+      }
+      if(k==='tE'){
+        const ap=((a.tS>(a.bS??0)||(avgS>0&&a.tS>avgS))?1:0)+((a.tO>(a.bO??0)||(avgO>0&&a.tO>avgO))?1:0);
+        const bp=((b.tS>(b.bS??0)||(avgS>0&&b.tS>avgS))?1:0)+((b.tO>(b.bO??0)||(avgO>0&&b.tO>avgO))?1:0);
+        if(ap!==bp)return ap-bp;
+      }
+      if(extraTracker){
+        const ca=extraTracker.get(a)?.size||0, cb=extraTracker.get(b)?.size||0;
+        if(ca!==cb)return ca-cb;
+      }
       const ta=pts(a), tb=pts(b);
       if(k==='tE'&&avg>0){
         const ua=ta<avg?0:1, ub=tb<avg?0:1;
         if(ua!==ub)return ua-ub;
       }
       return ta-tb;
-    });
-    if(!el.length)break;
-    el[0][k]++; tot--;
+    })[0];
+
+    chosen[k]++;
+    if(extraTracker){
+      if(!extraTracker.has(chosen))extraTracker.set(chosen,new Set());
+      extraTracker.get(chosen).add(k);
+    }
+    tot--;
   }
-};
-const dst=(fl,st,k,ck,tk)=>{
-  fl.forEach((f,fi)=>{
-    const fs=st.filter(x=>x.fi===fi&&x[tk]>0);
-    for(let a=1;f[k]>0&&fs.length&&a;){
-      a=0;
-      fs.forEach(s=>{if(f[k]>0&&s[ck]<s[tk]){s.map[fi][k]++;s[ck]++;f[k]--;a=1}});
+}
+
+function takeFromFloor(fl,s,fi,need,useE){
+  const f=fl[fi];
+  if(!f)return;
+  const to=Math.min(need.o,f.o); f.o-=to; s.map[fi].o+=to; s.cO+=to; need.o-=to;
+  const ts=Math.min(need.s,f.s); f.s-=ts; s.map[fi].s+=ts; s.cS+=ts; need.s-=ts;
+  if(useE){
+    const te=Math.min(need.e,f.e); f.e-=te; s.map[fi].e+=te; s.cE+=te; need.e-=te;
+  }
+}
+
+function dstAll(fl,st,useE){
+  const needs=st.map(s=>({
+    o:Math.max(0,s.tO-s.cO),
+    s:Math.max(0,s.tS-s.cS),
+    e:useE?Math.max(0,s.tE-s.cE):0
+  }));
+
+  st.forEach((s,i)=>{
+    const nd=needs[i];
+    if(s.fi>=0&&fl[s.fi]&&(nd.o+nd.s+nd.e)>0){
+      takeFromFloor(fl,s,s.fi,nd,useE);
     }
   });
-  fl.forEach((f,fi)=>{
-    while(f[k]>0){
-      const nd=st.filter(s=>s[ck]<s[tk]).sort((a,b)=>(a.fi<0?999:Math.abs(a.fi-fi))-(b.fi<0?999:Math.abs(b.fi-fi)))[0];
-      if(!nd)break;
-      const g=Math.min(f[k],nd[tk]-nd[ck]);
-      nd.map[fi][k]+=g; nd[ck]+=g; f[k]-=g;
+
+  const usedFloors=s=>s.map.reduce((acc,m)=>acc+((m.o+m.s+(useE?m.e:0))>0?1:0),0);
+
+  let progress=true;
+  while(progress){
+    progress=false;
+    const candidates=st.map((s,i)=>({s,i,nd:needs[i],rem:needs[i].o+needs[i].s+needs[i].e}))
+      .filter(x=>x.rem>0)
+      .sort((a,b)=>{
+        const fa=usedFloors(a.s), fb=usedFloors(b.s);
+        if(fa!==fb)return fa-fb;
+        const aa=a.s.fi>=0?0:1, ab=b.s.fi>=0?0:1;
+        if(aa!==ab)return aa-ab;
+        return b.rem-a.rem;
+      });
+
+    for(const {s,nd} of candidates){
+      let bestFi=-1, bestScore=null;
+      for(let fi=0;fi<fl.length;fi++){
+        const f=fl[fi];
+        const co=Math.min(nd.o,f.o), cs=Math.min(nd.s,f.s), ce=useE?Math.min(nd.e,f.e):0;
+        const cover=co+cs+ce;
+        if(cover<=0)continue;
+        const canFinish=(co===nd.o&&cs===nd.s&&(!useE||ce===nd.e))?1:0;
+        const already=(s.map[fi].o+s.map[fi].s+(useE?s.map[fi].e:0))>0?1:0;
+        const isHome=s.fi===fi?1:0;
+        const dist=s.fi>=0?Math.abs(s.fi-fi):99;
+        const score=[canFinish,already,isHome,cover,-dist];
+        if(!bestScore||score.some((v,k)=>v!==bestScore[k]?v>bestScore[k]:false)){
+          bestScore=score; bestFi=fi;
+        }
+      }
+      if(bestFi>=0){
+        takeFromFloor(fl,s,bestFi,nd,useE);
+        progress=true;
+        break;
+      }
     }
-  });
-};
+  }
+}
 
 function adj(r,tp,cur,d){
   const dk='c'+tp, ck='cur'+tp.toUpperCase();
@@ -418,33 +500,33 @@ function calc(fr,ptp){
   }));
 
   const pO=fl.reduce((a,b)=>a+b.o,0), pS=fl.reduce((a,b)=>a+b.s,0), tE=uE?fl.reduce((a,b)=>a+b.e,0):0;
-  const gO=pO+tHO, tS=pS+tHS, avg=sr.length?(gO+tS+tE*.5)/sr.length:0;
+  const gO=pO+tHO, tS=pS+tHS, avg=(gO+tS+tE*.5)/(sr.length||1);
+  const avgO=gO/(sr.length||1), avgS=tS/(sr.length||1);
 
-  const bs=st.map(s=>({noS:s.noS,cap:s.cap,tO:s.cO,tS:s.cS,tE:0}));
-  alc(bs,pO,'tO',s=>s.cap-(s.tO+s.tS+s.tE));
-  alc(bs,pS,'tS',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE));
-  if(uE)alc(bs,tE,'tE',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE),avg);
+  const extraTracker=new Map();
+  const bs=st.map(s=>({noS:s.noS,cap:s.cap,tO:s.cO,tS:s.cS,tE:0,bO:s.cO,bS:s.cS,bE:0}));
+  alc(bs,pO,'tO',s=>s.cap-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
+  alc(bs,pS,'tS',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
+  if(uE)alc(bs,tE,'tE',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE),{avg,avgO,avgS,extraTracker});
 
   st.forEach((s,i)=>{
     s.bO=bs[i].tO; s.bS=bs[i].tS; s.bE=bs[i].tE;
     s.tO=s.r.dataset.co!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;
   });
-  alc(st.filter(s=>s.r.dataset.co===undefined),gO-st.reduce((a,b)=>a+b.tO,0),'tO',s=>Math.min(s.cO1-s.tO,s.cap-(s.tO+s.tS+s.tE)));
+  alc(st.filter(s=>s.r.dataset.co===undefined),gO-st.reduce((a,b)=>a+b.tO,0),'tO',s=>Math.min(s.cO1-s.tO,s.cap-(s.tO+s.tS+s.tE)),{avgO,avgS,extraTracker});
 
   st.forEach(s=>{
     if(s.r.dataset.cs!==undefined&&!s.noS)s.tS=Math.max(s.cS,Math.min(tS,s.cS1));
     else s.tS=s.cS;
   });
-  alc(st.filter(s=>s.r.dataset.cs===undefined),tS-st.reduce((a,b)=>a+b.tS,0),'tS',s=>s.noS?0:Math.min(s.cS1,s.cap)-(s.tO+s.tS+s.tE));
+  alc(st.filter(s=>s.r.dataset.cs===undefined),tS-st.reduce((a,b)=>a+b.tS,0),'tS',s=>s.noS?0:Math.min(s.cS1,s.cap)-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
 
   if(uE){
     st.forEach(s=>{if(s.r.dataset.ce!==undefined&&!s.noS)s.tE=Math.min(tE,s.cE1)});
-    alc(st.filter(s=>s.r.dataset.ce===undefined),tE-st.reduce((a,b)=>a+b.tE,0),'tE',s=>s.noS?0:Math.min(s.cE1,s.cap)-(s.tO+s.tS+s.tE),avg);
+    alc(st.filter(s=>s.r.dataset.ce===undefined),tE-st.reduce((a,b)=>a+b.tE,0),'tE',s=>s.noS?0:Math.min(s.cE1,s.cap)-(s.tO+s.tS+s.tE),{avg,avgO,avgS,extraTracker});
   }
 
-  dst(fl,st,'o','cO','tO');
-  dst(fl,st,'s','cS','tS');
-  if(uE)dst(fl,st,'e','cE','tE');
+  dstAll(fl,st,uE);
 
   rO=fl.reduce((a,b)=>a+b.o,0);
   rS=fl.reduce((a,b)=>a+b.s,0);
