@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Room Distribution (Pro Live Sync)</title>
+<title>Room Distribution (Ultra Fast)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e}
@@ -22,7 +22,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .p{background:#5856d6}
 .sv{background:#0ea5e9}
 .gy{background:#8e8e93}
-.dk{background:#2c2c2e}
 .sb{min-width:68px;font-size:11px;padding:8px 5px}
 .ob{min-width:46px;font-size:11px;padding:8px 5px}
 .mx{max-width:56px;text-align:center}
@@ -47,17 +46,13 @@ th{background:#0040dd;color:#fff}
 .sub{font-size:13px;font-weight:700;color:#333;margin-bottom:6px;border-bottom:1px solid #e5e5ea;padding-bottom:4px}
 .val-tap{cursor:pointer;padding:2px 5px;border-radius:4px;border:1px dashed transparent;display:inline-block}
 .val-tap:hover,.ar.open .val-tap{background:#eef4ff;border-color:#0040dd}
-.lng{padding:4px 6px;font-size:12px;font-weight:600;border-radius:5px;border:1px solid #0040dd;color:#0040dd;background:#eef4ff;max-width:92px}
 .htp{max-width:60px;font-weight:700;text-align:center}
 .del-btn{display:none}
 .show-del .del-btn{display:inline-block}
-#resBox,#appBox,#adminCreateBox,#histBody{display:none}
-#resBox.show,#appBox.show,#adminCreateBox.show,#histBody.show{display:block}
-.hist-item{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px;border:1px solid #e5e5ea;border-radius:6px;background:#fff;margin-bottom:5px;font-size:12px}
+#resBox,#appBox,#adminCreateBox{display:none}
+#resBox.show,#appBox.show,#adminCreateBox.show{display:block}
 .st-msg{font-size:12px;font-weight:600;color:#856404;margin:4px 0}
 .badge{display:inline-block;padding:3px 8px;border-radius:999px;background:#e5f1ff;color:#0040dd;font-size:12px;font-weight:700}
-.lock-badge{display:inline-block;padding:3px 8px;border-radius:999px;background:#fff3cd;color:#856404;font-size:11px;font-weight:700}
-.lock-badge.editing{background:#ffeceb;color:#ff3b30}
 .err{color:#ff3b30;font-size:12px;font-weight:600;margin-top:4px}
 .ok{color:#1e8e3e;font-size:12px;font-weight:600;margin-top:4px}
 .hr-line{border:0;border-top:1px solid #e5e5ea;margin:10px 0}
@@ -73,34 +68,23 @@ th{background:#0040dd;color:#fff}
         <button type="button" class="p" style="padding:4px 8px;font-size:11px" onclick="toggleAdminPanel()">Admin Panel</button>
       </div>
     </div>
-
     <div class="row">
-      <select id="branchSel" style="flex:1.3">
-        <option value="">-- Select Branch --</option>
-      </select>
+      <select id="branchSel" style="flex:1.3"><option value="">-- Select Branch --</option></select>
       <input id="staffTagInp" placeholder="Your Name (e.g. Ram)" style="max-width:130px">
       <input id="pinInp" type="password" inputmode="numeric" placeholder="Branch PIN">
       <button type="button" class="b" style="flex:0 0 auto" onclick="loginBranch()">Login</button>
     </div>
-    <div style="font-size:11px;color:#666">Dropdown बाट Branch छान्नुहोस् र PIN हाल्नुहोस्। Staff ले नयाँ branch बनाउन सक्दैन।</div>
     <div id="loginErr" class="err"></div>
 
     <div class="c" id="adminCreateBox" style="margin-top:10px;border-left:4px solid #5856d6;background:#fff">
       <div class="sub">Admin Panel (Master PIN Required)</div>
+      <div class="row"><input id="adminPinInp" type="password" inputmode="numeric" placeholder="Admin Master PIN"></div>
       <div class="row">
-        <input id="adminPinInp" type="password" inputmode="numeric" placeholder="Admin Master PIN">
-      </div>
-
-      <div style="font-size:12px;font-weight:700;color:#444;margin:6px 0 3px">1. Create New Branch</div>
-      <div class="row">
-        <input id="newBranchName" placeholder="New Branch Name (e.g. Osaka-Main)">
+        <input id="newBranchName" placeholder="New Branch Name">
         <input id="newBranchPin" type="password" inputmode="numeric" placeholder="Set PIN (4-6 digits)">
         <button type="button" class="p" style="flex:0 0 auto" onclick="createBranchAdmin()">Create</button>
       </div>
-
       <hr class="hr-line">
-
-      <div style="font-size:12px;font-weight:700;color:#444;margin:6px 0 3px">2. Manage Selected Branch (from dropdown above)</div>
       <div class="row">
         <input id="renameBranchInp" placeholder="New Branch Name (Rename)">
         <button type="button" class="sv" style="flex:0 0 auto" onclick="renameBranchAdmin()">Rename</button>
@@ -117,17 +101,11 @@ th{background:#0040dd;color:#fff}
   <div id="appBox">
     <div class="top">
       <div class="row" style="margin:0">
-        <h2 id="t_title">客室割り当て</h2>
+        <h2>Room Distribution</h2>
         <span class="badge" id="branchBadge">-</span>
-        <span class="lock-badge" id="lockBadge">Idle</span>
         <span id="syncStatus" style="font-size:11px;color:#1e8e3e;font-weight:600">Connecting...</span>
       </div>
       <div class="row" style="margin:0">
-        <select id="lng" class="lng" onchange="setL(this.value)">
-          <option value="ja">日本語</option>
-          <option value="ne">नेपाली</option>
-          <option value="en">English</option>
-        </select>
         <button type="button" class="et" id="eb" onclick="tE()">Eco: ON</button>
         <button type="button" class="lt" id="lb" onclick="tL()">LO: ON</button>
         <input type="date" id="dt" onchange="markLocalEdit()" style="max-width:128px;font-size:12px;padding:4px">
@@ -138,36 +116,33 @@ th{background:#0040dd;color:#fff}
 
     <div class="c" id="flCard">
       <div class="top" style="margin-bottom:4px">
-        <span style="font-size:12px;font-weight:700;color:#555" id="t_fl_hdr">フロア入力</span>
+        <span style="font-size:12px;font-weight:700;color:#555">Floor & Room Input</span>
         <button type="button" class="ts" id="bDelF" onclick="tDel('flCard','bDelF')">Edit</button>
       </div>
       <div class="row lb">
-        <span style="flex:1.4" id="t_fl">フロア</span>
-        <span>Out</span><span>Stay</span>
-        <span class="ec">Eco</span>
-        <span class="lc" style="color:#d97706">LO</span>
-        <span style="color:#ff3b30">DD</span>
+        <span style="flex:1.4">Floor</span><span>Out</span><span>Stay</span>
+        <span class="ec">Eco</span><span class="lc" style="color:#d97706">LO</span><span style="color:#ff3b30">DD</span>
         <span class="del-btn" style="width:28px"></span>
       </div>
       <div id="fls"></div>
-      <button type="button" class="g" id="t_addf" onclick="addF()">+ フロア追加</button>
+      <button type="button" class="g" onclick="addF()">+ Floor</button>
     </div>
 
     <div class="c">
       <div class="top">
         <div class="row" style="margin:0">
-          <b style="font-size:13px"><span id="t_stf">スタッフ</span> (<span id="sc">3</span>)</b>
+          <b style="font-size:13px">Staff (<span id="sc">3</span>)</b>
           <span id="sbx" style="display:none"><input type="number" id="st" value="3" min="1" max="50" oninput="updS()" style="max-width:60px;padding:4px"></span>
-          <button type="button" class="ts" id="tb1" onclick="tS()">人数変更</button>
+          <button type="button" class="ts" id="tb1" onclick="tS()">Edit</button>
         </div>
-        <span style="font-size:11px;color:#555" id="t_shdr">出勤 | フロア | 上限 | 連泊</span>
+        <span style="font-size:11px;color:#555">On/Off | Floor | Max | Stay</span>
       </div>
       <div id="sts"></div>
     </div>
 
     <div class="row">
-      <button type="button" class="b" id="t_calc" onclick="showCalc()">計算する</button>
-      <button type="button" class="o" id="t_rst" onclick="rst()">部屋リセット</button>
+      <button type="button" class="b" onclick="showCalc()">Calculate</button>
+      <button type="button" class="o" onclick="rst()">Reset Rooms</button>
       <button type="button" class="gy" id="bUndo" onclick="undoState()" disabled>Undo</button>
       <button type="button" class="gy" id="bRedo" onclick="redoState()" disabled>Redo</button>
     </div>
@@ -177,8 +152,8 @@ th{background:#0040dd;color:#fff}
         <div id="sum" style="font-weight:600;font-size:13px"></div>
         <div class="row" style="margin:0">
           <button type="button" class="ts" id="bAdj" onclick="tAdj()">+/-</button>
-          <button type="button" class="p" id="t_ref" onclick="ref()">再配分</button>
-          <button type="button" class="sv" id="bSave" onclick="saveHist()">保存</button>
+          <button type="button" class="p" onclick="ref()">Refresh</button>
+          <button type="button" class="sv" id="bSave" onclick="saveReport()">Save</button>
           <button type="button" class="g" id="bs" onclick="shr()" disabled>LINE/WA Share</button>
         </div>
       </div>
@@ -186,12 +161,7 @@ th{background:#0040dd;color:#fff}
       <div id="rm" class="rm"></div>
       <table>
         <thead>
-          <tr>
-            <th id="th_s">スタッフ</th>
-            <th id="th_f">フロア</th>
-            <th id="th_d">部屋詳細</th>
-            <th id="th_t">合計 (O / S<span class="ec"> / E</span>)</th>
-          </tr>
+          <tr><th>Staff</th><th>Floor</th><th>Room Details</th><th>Total (O / S<span class="ec"> / E</span>)</th></tr>
         </thead>
         <tbody id="tb"></tbody>
       </table>
@@ -199,34 +169,17 @@ th{background:#0040dd;color:#fff}
 
     <div class="c" id="hCard" style="border-left:4px solid #34c759">
       <div class="top">
-        <div class="sub" style="border:0;margin:0;padding:0" id="t_ht">ヘルプ (フロアO/S減 & スタッフO/S増)</div>
+        <div class="sub" style="border:0;margin:0;padding:0">Staff Help (Deduct Floor O/S & + Staff O/S)</div>
         <div class="row" style="margin:0">
           <button type="button" class="ts" id="bDelH" onclick="tDel('hCard','bDelH')">Edit</button>
-          <button type="button" class="g" id="t_addh" style="padding:4px 8px;font-size:12px" onclick="addH()">+ ヘルプ追加</button>
+          <button type="button" class="g" style="padding:4px 8px;font-size:12px" onclick="addH()">+ Add Help</button>
         </div>
       </div>
       <div class="row lb" style="margin-top:4px">
-        <span style="flex:1.3" id="t_hs">スタッフ</span>
-        <span style="flex:1.2" id="t_hf">フロア</span>
-        <span style="max-width:60px">O/S</span>
-        <span style="flex:.8" id="t_ho">ヘルプ</span>
+        <span style="flex:1.3">Staff</span><span style="flex:1.2">Floor</span><span style="max-width:60px">O/S</span><span style="flex:.8">Help</span>
         <span class="del-btn" style="width:28px"></span>
       </div>
       <div id="hl"></div>
-    </div>
-
-    <div class="c" style="border-left:4px solid #0ea5e9">
-      <div class="top">
-        <div class="sub" style="border:0;margin:0;padding:0" id="t_hist_title">保存履歴 (History)</div>
-        <div class="row" style="margin:0">
-          <button type="button" class="dk" style="padding:4px 8px;font-size:11px" id="bToggleHist" onclick="toggleHist()">Show History</button>
-          <button type="button" class="g" style="padding:4px 8px;font-size:11px" onclick="exportCsvReport()">Export CSV</button>
-          <button type="button" class="r" style="padding:4px 8px;font-size:11px" id="t_clr_hist" onclick="clrHist()">履歴削除</button>
-        </div>
-      </div>
-      <div id="histBody">
-        <div id="histList"></div>
-      </div>
     </div>
   </div>
 </div>
@@ -235,7 +188,6 @@ th{background:#0040dd;color:#fff}
 const RTDB_URL = 'https://hotel-room-fb040-default-rtdb.firebaseio.com';
 const ADMIN_MASTER_PIN = '1998';
 const SESSION_K = 'rm_rtdb_pro_session_v1';
-const CACHE_PREFIX = 'rm_rtdb_pro_cache_';
 
 const $=id=>document.getElementById(id);
 const mk=(t,p={})=>Object.assign(document.createElement(t),p);
@@ -243,302 +195,204 @@ const qa=(s,p=document)=>[...p.querySelectorAll(s)];
 const q=(s,p=document)=>p.querySelector(s);
 const bt=(c,t,f)=>mk('button',{type:'button',className:c,textContent:t,onclick:f});
 
-const I18N={
-  ja:{title:'客室割り当て',fl_hdr:'フロア入力',fl:'フロア',addf:'+ フロア追加',stf:'スタッフ',edit:'人数変更',done:'完了',shdr:'出勤 | フロア | 上限 | 連泊',calc:'計算する',rst:'部屋リセット',ref:'再配分',save:'保存',saved:'保存済',shr:'LINE/WA共有',cop:'コピー完了',th_s:'スタッフ',th_f:'フロア',th_d:'部屋詳細',th_t:'合計',ht:'ヘルプ (フロアO/S減 & スタッフO/S増)',addh:'+ ヘルプ追加',ho:'ヘルプ数',none:'なし',sok:'Stay可',sno:'Stay不可',tot:'合計',stot:'合計',zero:'0',rem:'残り部屋',who:'誰に割り当てますか？',tap:'タップして増減',del:'Edit',hdel:'Done',needSave:'共有する前に「保存」を押してください',readyShare:'保存完了 — LINE/WA共有できます',histTitle:'保存履歴',clrHist:'履歴削除',noHist:'保存された履歴はありません',load:'読込'},
-  ne:{title:'Room Distribution',fl_hdr:'Floor & Room Input',fl:'Floor',addf:'+ Floor',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | Floor | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',save:'Save',saved:'Saved',shr:'LINE/WA Share',cop:'Copied',th_s:'Staff',th_f:'Floor',th_d:'कोठा विवरण',th_t:'जम्मा',ht:'Staff Help (Floor O/S बाट घट्ने & Staff O/S मा +)',addh:'+ Add Help',ho:'Help',none:'छैन',sok:'Stay OK',sno:'No Stay',tot:'कुल',stot:'जम्मा',zero:'०',rem:'बाँकी कोठा',who:'कसलाई दिने?',tap:'थपघट गर्न थिच्नुहोस्',del:'Edit',hdel:'Done',needSave:'Share गर्नु अघि Save गर्नुहोस्',readyShare:'Saved — Share गर्न मिल्छ',histTitle:'History',clrHist:'Clear',noHist:'कुनै History सेभ छैन',load:'Load'},
-  en:{title:'Room Distribution',fl_hdr:'Floor & Room Input',fl:'Floor',addf:'+ Floor',stf:'Staff',edit:'Edit',done:'Done',shdr:'On/Off | Floor | Max | Stay',calc:'Calculate',rst:'Reset Rooms',ref:'Refresh',save:'Save',saved:'Saved',shr:'LINE/WA Share',cop:'Copied',th_s:'Staff',th_f:'Floor',th_d:'Room Details',th_t:'Total',ht:'Staff Help (Deduct Floor O/S & + Staff O/S)',addh:'+ Add Help',ho:'Help',none:'None',sok:'Stay OK',sno:'No Stay',tot:'Total',stot:'Total',zero:'0',rem:'Remaining',who:'Assign to?',tap:'Tap to adjust',del:'Edit',hdel:'Done',needSave:'Save to history before sharing',readyShare:'Saved — Ready to share',histTitle:'Saved History',clrHist:'Clear',noHist:'No saved history',load:'Load'}
-};
-
-let curL='ja', tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false, isSaved=false;
-let session=null, histCache=[], pushTimer=null, lockReleaseTimer=null, sse=null;
-let lastUpdatedAt='', lastPushedJson='', isApplyingRemote=false;
-let undoStack=[], redoStack=[], isHistoryAction=false, histVisible=false;
+let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false, isSaved=false;
+let session=null, reportCache=[], pushTimer=null, sse=null;
+let lastUpdatedAt='', lastStateKey='', isApplyingRemote=false, pendingRemoteRow=null;
+let undoStack=[], redoStack=[], isHistoryAction=false;
 const clientId='c_'+Math.random().toString(36).slice(2,9);
-const L=k=>I18N[curL][k]||I18N.ja[k];
 
-function rtdbUrl(path){return `${RTDB_URL.replace(/\/+$/,'')}/${path.replace(/^\/+/,'')}.json`}
-async function rtdbReq(path,method='GET',body=null){
-  const opts={method,headers:{'Content-Type':'application/json'}};
-  if(body!==null)opts.body=JSON.stringify(body);
-  const res=await fetch(rtdbUrl(path),opts);
-  if(!res.ok)throw new Error(await res.text()||`HTTP ${res.status}`);
-  return res.json();
-}
-async function sha256Hex(str){
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
-  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
+const hasActiveInputFocus=()=>{const el=document.activeElement;return !!(el&&$('appBox').contains(el)&&(el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='TEXTAREA'))};
+const rtdbUrl=p=>`${RTDB_URL.replace(/\/+$/,'')}/${p.replace(/^\/+/,'')}.json`;
+async function rtdbReq(p,m='GET',b=null){const o={method:m,headers:{'Content-Type':'application/json'}};if(b!==null)o.body=JSON.stringify(b);const r=await fetch(rtdbUrl(p),o);if(!r.ok)throw new Error(await r.text()||`HTTP ${r.status}`);return r.json()}
+async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
 function toggleAdminPanel(){$('adminCreateBox').classList.toggle('show');$('adminMsg').textContent=''}
-function toggleHist(){
-  histVisible=!histVisible;
-  $('histBody').classList.toggle('show',histVisible);
-  $('bToggleHist').textContent=histVisible?'Hide History':'Show History';
-}
-
 function stopLiveStream(){if(sse){sse.close();sse=null}}
 function startLiveStream(){
   if(!session)return;
   stopLiveStream();
   sse=new EventSource(rtdbUrl(`branch_rooms/${encodeURIComponent(session.branchKey)}`));
-  const onMsg=(e)=>{
-    try{
-      const msg=JSON.parse(e.data);
-      if(!msg||!msg.data)return;
-      if(msg.path==='/'){applyRemoteRow(msg.data)}
-      else if(msg.path==='/active_lock'){renderLockBadge(msg.data)}
-      else if(msg.path==='/state'){applyRemoteRow({branch_name:session.branchName,pin_hash:session.pinHash,state:msg.data,history:histCache,updated_at:String(Date.now())})}
-    }catch(_){}
-  };
-  sse.addEventListener('put',onMsg);
-  sse.addEventListener('patch',onMsg);
+  const onMsg=e=>{try{const m=JSON.parse(e.data);if(!m||!m.data)return;if(m.path==='/')applyRemoteRow(m.data);else if(m.path==='/state')applyRemoteRow({branch_name:session.branchName,pin_hash:session.pinHash,state:m.data,updated_at:String(Date.now())})}catch(_){}};
+  sse.addEventListener('put',onMsg); sse.addEventListener('patch',onMsg);
   sse.onerror=()=>{$('syncStatus').textContent='Reconnecting...'};
-}
-
-function renderLockBadge(lock){
-  const el=$('lockBadge');
-  const now=Date.now();
-  if(lock && lock.byClient!==clientId && (now-(lock.at||0))<8000){
-    el.textContent=`Editing: ${lock.byName||'Staff'}`;
-    el.classList.add('editing');
-  }else{
-    el.textContent='Idle';
-    el.classList.remove('editing');
-  }
-}
-
-async function setActiveLock(isEditing){
-  if(!session)return;
-  const payload=isEditing?{byClient:clientId,byName:session.staffName||'Staff',at:Date.now()}:null;
-  try{await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/active_lock`,'PUT',payload)}catch(_){}
 }
 
 async function loadBranchList(selectKey=''){
   const sel=$('branchSel'); $('loginErr').textContent='';
   try{
-    const data=await rtdbReq('branch_rooms');
-    const list=data?Object.entries(data).map(([k,v])=>({key:k,name:v?.branch_name||k})).sort((a,b)=>a.name.localeCompare(b.name)):[];
+    const d=await rtdbReq('branch_rooms');
+    const list=d?Object.entries(d).map(([k,v])=>({key:k,name:v?.branch_name||k})).sort((a,b)=>a.name.localeCompare(b.name)):[];
     sel.innerHTML='<option value="">-- Select Branch --</option>';
-    list.forEach(item=>sel.add(new Option(item.name,item.key,item.key===selectKey,item.key===selectKey)));
-    if(!list.length)$('loginErr').textContent='Branch छैन। Admin Panel बाट बनाउनुहोस्।';
+    list.forEach(x=>sel.add(new Option(x.name,x.key,x.key===selectKey,x.key===selectKey)));
+    if(!list.length)$('loginErr').textContent='No branches found.';
   }catch(e){$('loginErr').textContent='List error: '+e.message}
 }
 
 async function createBranchAdmin(){
-  const rawBranch=$('newBranchName').value.trim(), branchPin=$('newBranchPin').value.trim(), adminPin=$('adminPinInp').value.trim(), msg=$('adminMsg');
+  const raw=$('newBranchName').value.trim(), pin=$('newBranchPin').value.trim(), ap=$('adminPinInp').value.trim(), msg=$('adminMsg');
   msg.className='err'; msg.textContent='';
-  if(adminPin!==ADMIN_MASTER_PIN){msg.textContent='Admin Master PIN मिलेन।';return}
-  if(!rawBranch||branchPin.length<4){msg.textContent='Branch Name र कम्तीमा 4 अंकको PIN हाल्नुहोस्।';return}
-  const branchKey=rawBranch.toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-|-$/g,'')||('branch-'+Date.now());
-  const pinHash=await sha256Hex(`${branchKey}:${branchPin}`);
+  if(ap!==ADMIN_MASTER_PIN){msg.textContent='Invalid Admin Master PIN.';return}
+  if(!raw||pin.length<4){msg.textContent='Enter branch name and 4+ digit PIN.';return}
+  const key=raw.toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-|-$/g,'')||('branch-'+Date.now());
+  const pinHash=await sha256Hex(`${key}:${pin}`);
   try{
-    if(await rtdbReq(`branch_rooms/${encodeURIComponent(branchKey)}`)){msg.textContent='यो Branch पहिले नै छ।';return}
-    await rtdbReq(`branch_rooms/${encodeURIComponent(branchKey)}`,'PUT',{branch_key:branchKey,branch_name:rawBranch,pin_hash:pinHash,state:defaultState(),history:[],updated_at:new Date().toISOString()});
-    msg.className='ok'; msg.textContent=`Branch "${rawBranch}" बन्यो!`;
-    $('newBranchName').value=''; $('newBranchPin').value='';
-    await loadBranchList(branchKey);
+    if(await rtdbReq(`branch_rooms/${encodeURIComponent(key)}`)){msg.textContent='Branch already exists.';return}
+    await rtdbReq(`branch_rooms/${encodeURIComponent(key)}`,'PUT',{branch_key:key,branch_name:raw,pin_hash:pinHash,state:defaultState(),report_entries:[],updated_at:new Date().toISOString(),updated_by:clientId});
+    msg.className='ok'; msg.textContent=`Branch "${raw}" created.`;
+    $('newBranchName').value=''; $('newBranchPin').value=''; await loadBranchList(key);
   }catch(e){msg.textContent='Create error: '+e.message}
 }
 
 async function renameBranchAdmin(){
-  const key=$('branchSel').value, newName=$('renameBranchInp').value.trim(), adminPin=$('adminPinInp').value.trim(), msg=$('adminMsg');
+  const key=$('branchSel').value, name=$('renameBranchInp').value.trim(), ap=$('adminPinInp').value.trim(), msg=$('adminMsg');
   msg.className='err'; msg.textContent='';
-  if(adminPin!==ADMIN_MASTER_PIN){msg.textContent='Admin Master PIN मिलेन।';return}
-  if(!key||!newName){msg.textContent='Dropdown बाट Branch छान्नुहोस् र नयाँ नाम लेख्नुहोस्।';return}
+  if(ap!==ADMIN_MASTER_PIN){msg.textContent='Invalid Admin Master PIN.';return}
+  if(!key||!name){msg.textContent='Select branch and enter new name.';return}
   try{
-    await rtdbReq(`branch_rooms/${encodeURIComponent(key)}`,'PATCH',{branch_name:newName,updated_at:new Date().toISOString()});
-    msg.className='ok'; msg.textContent=`Renamed to "${newName}".`;
-    $('renameBranchInp').value='';
-    await loadBranchList(key);
+    await rtdbReq(`branch_rooms/${encodeURIComponent(key)}`,'PATCH',{branch_name:name,updated_at:new Date().toISOString(),updated_by:clientId});
+    msg.className='ok'; msg.textContent=`Renamed to "${name}".`; $('renameBranchInp').value=''; await loadBranchList(key);
   }catch(e){msg.textContent='Rename error: '+e.message}
 }
 
 async function resetPinAdmin(){
-  const key=$('branchSel').value, newPin=$('resetPinInp').value.trim(), adminPin=$('adminPinInp').value.trim(), msg=$('adminMsg');
+  const key=$('branchSel').value, pin=$('resetPinInp').value.trim(), ap=$('adminPinInp').value.trim(), msg=$('adminMsg');
   msg.className='err'; msg.textContent='';
-  if(adminPin!==ADMIN_MASTER_PIN){msg.textContent='Admin Master PIN मिलेन।';return}
-  if(!key||newPin.length<4){msg.textContent='Branch छान्नुहोस् र कम्तीमा 4 अंकको नयाँ PIN हाल्नुहोस्।';return}
+  if(ap!==ADMIN_MASTER_PIN){msg.textContent='Invalid Admin Master PIN.';return}
+  if(!key||pin.length<4){msg.textContent='Select branch and enter 4+ digit PIN.';return}
   try{
-    const pinHash=await sha256Hex(`${key}:${newPin}`);
-    await rtdbReq(`branch_rooms/${encodeURIComponent(key)}`,'PATCH',{pin_hash:pinHash,updated_at:new Date().toISOString()});
-    msg.className='ok'; msg.textContent='Branch PIN reset भयो।';
-    $('resetPinInp').value='';
+    const pinHash=await sha256Hex(`${key}:${pin}`);
+    await rtdbReq(`branch_rooms/${encodeURIComponent(key)}`,'PATCH',{pin_hash:pinHash,updated_at:new Date().toISOString(),updated_by:clientId});
+    msg.className='ok'; msg.textContent='Branch PIN reset.'; $('resetPinInp').value='';
   }catch(e){msg.textContent='Reset error: '+e.message}
 }
 
 async function deleteBranchAdmin(){
-  const key=$('branchSel').value, adminPin=$('adminPinInp').value.trim(), msg=$('adminMsg');
+  const key=$('branchSel').value, ap=$('adminPinInp').value.trim(), msg=$('adminMsg');
   msg.className='err'; msg.textContent='';
-  if(adminPin!==ADMIN_MASTER_PIN){msg.textContent='Admin Master PIN मिलेन।';return}
-  if(!key){msg.textContent='Delete गर्न Branch छान्नुहोस्।';return}
+  if(ap!==ADMIN_MASTER_PIN){msg.textContent='Invalid Admin Master PIN.';return}
+  if(!key){msg.textContent='Select a branch to delete.';return}
   if(!confirm(`Delete branch "${key}" permanently?`))return;
-  try{
-    await rtdbReq(`branch_rooms/${encodeURIComponent(key)}`,'DELETE');
-    msg.className='ok'; msg.textContent=`Branch "${key}" deleted.`;
-    await loadBranchList();
-  }catch(e){msg.textContent='Delete error: '+e.message}
+  try{await rtdbReq(`branch_rooms/${encodeURIComponent(key)}`,'DELETE');msg.className='ok';msg.textContent=`Deleted "${key}".`;await loadBranchList()}catch(e){msg.textContent='Delete error: '+e.message}
 }
 
 async function loginBranch(){
   const branchKey=$('branchSel').value, pin=$('pinInp').value.trim(), staffName=$('staffTagInp').value.trim()||'Staff';
   $('loginErr').textContent='';
-  if(!branchKey){$('loginErr').textContent='Branch छान्नुहोस्।';return}
-  if(!pin){$('loginErr').textContent='PIN हाल्नुहोस्।';return}
+  if(!branchKey){$('loginErr').textContent='Select a branch.';return}
+  if(!pin){$('loginErr').textContent='Enter PIN.';return}
   const pinHash=await sha256Hex(`${branchKey}:${pin}`);
   try{
     const row=await rtdbReq(`branch_rooms/${encodeURIComponent(branchKey)}`);
-    if(!row){$('loginErr').textContent='Branch फेला परेन।';return}
-    if(row.pin_hash!==pinHash){$('loginErr').textContent='PIN मिलेन।';return}
+    if(!row){$('loginErr').textContent='Branch not found.';return}
+    if(row.pin_hash!==pinHash){$('loginErr').textContent='Invalid PIN.';return}
     session={branchKey,branchName:row.branch_name||branchKey,pinHash,staffName};
     localStorage.setItem(SESSION_K,JSON.stringify(session));
-    $('pinInp').value='';
-    enterApp(row);
+    $('pinInp').value=''; enterApp(row);
   }catch(e){$('loginErr').textContent='Login error: '+e.message}
 }
 
 function enterApp(row){
   $('loginBox').style.display='none'; $('appBox').classList.add('show');
   $('branchBadge').textContent=`Branch: ${session.branchName}`;
-  applyRemoteRow(row);
-  startLiveStream();
+  applyRemoteRow(row,true); startLiveStream();
 }
 
-async function logoutBranch(){
-  await setActiveLock(false);
-  stopLiveStream(); clearTimeout(pushTimer); clearTimeout(lockReleaseTimer);
-  session=null; lastUpdatedAt=''; lastPushedJson=''; undoStack=[]; redoStack=[];
+function logoutBranch(){
+  stopLiveStream(); clearTimeout(pushTimer); pushTimer=null;
+  session=null; lastUpdatedAt=''; lastStateKey=''; pendingRemoteRow=null; undoStack=[]; redoStack=[];
   localStorage.removeItem(SESSION_K);
-  $('appBox').classList.remove('show'); $('loginBox').style.display='block';
-  loadBranchList();
+  $('appBox').classList.remove('show'); $('loginBox').style.display='block'; loadBranchList();
 }
 
-function applyRemoteRow(row){
+function applyRemoteRow(row,force=false){
   if(!row)return;
-  if(row.active_lock !== undefined)renderLockBadge(row.active_lock);
-  if(row.pin_hash && session && row.pin_hash!==session.pinHash){logoutBranch();return}
-  if(row.updated_at && row.updated_at===lastUpdatedAt)return;
+  if(row.pin_hash&&session&&row.pin_hash!==session.pinHash){logoutBranch();return}
+  if(Array.isArray(row.report_entries))reportCache=row.report_entries;
+  if(!force&&row.updated_by&&row.updated_by===clientId)return;
+  if(!force&&row.updated_at&&row.updated_at===lastUpdatedAt)return;
+  if(!force&&(pushTimer||hasActiveInputFocus())){
+    pendingRemoteRow=row;
+    $('syncStatus').textContent='Paused (typing)...'; return;
+  }
+  pendingRemoteRow=null;
   lastUpdatedAt=row.updated_at||String(Date.now());
-  if(Array.isArray(row.history))histCache=row.history;
   const nextState=row.state||defaultState();
-  lastPushedJson=JSON.stringify(nextState);
-  try{if(session)localStorage.setItem(CACHE_PREFIX+session.branchKey,JSON.stringify(row))}catch(_){}
-  isApplyingRemote=true;
-  loadState(nextState);
-  renderHist();
-  isApplyingRemote=false;
+  const nextKey=JSON.stringify(nextState);
+  if(!force&&nextKey===lastStateKey){$('syncStatus').textContent='Live '+new Date().toLocaleTimeString();return}
+  lastStateKey=nextKey;
+  isApplyingRemote=true; loadState(nextState); isApplyingRemote=false;
   $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
 }
 
-async function pullCloud(manual){
-  if(!session)return;
-  try{
-    const row=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);
-    if(!row||row.pin_hash!==session.pinHash){logoutBranch();return}
-    applyRemoteRow(row);
-    if(manual)$('syncStatus').textContent='Synced '+new Date().toLocaleTimeString();
-  }catch(e){$('syncStatus').textContent='Offline / Retry'}
-}
+function flushPendingRemote(){if(pendingRemoteRow&&!pushTimer&&!hasActiveInputFocus()){const r=pendingRemoteRow;pendingRemoteRow=null;applyRemoteRow(r)}}
+async function pullCloud(manual){if(!session)return;try{const r=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);if(!r||r.pin_hash!==session.pinHash){logoutBranch();return}applyRemoteRow(r,!!manual);if(manual)$('syncStatus').textContent='Synced '+new Date().toLocaleTimeString()}catch(_){$('syncStatus').textContent='Offline'}}
 
-function syncUndoButtons(){
-  $('bUndo').disabled=undoStack.length===0;
-  $('bRedo').disabled=redoStack.length===0;
-}
-function pushUndoSnapshot(snapJson){
-  if(isHistoryAction)return;
-  if(undoStack[undoStack.length-1]!==snapJson){
-    undoStack.push(snapJson);
-    if(undoStack.length>30)undoStack.shift();
-    redoStack=[];
-    syncUndoButtons();
-  }
-}
-function undoState(){
-  if(!undoStack.length)return;
-  const cur=JSON.stringify(snapshotState());
-  const prev=undoStack.pop();
-  redoStack.push(cur);
-  syncUndoButtons();
-  isHistoryAction=true;
-  loadState(JSON.parse(prev));
-  isHistoryAction=false;
-  scheduleCloudPush(true);
-}
-function redoState(){
-  if(!redoStack.length)return;
-  const cur=JSON.stringify(snapshotState());
-  const next=redoStack.pop();
-  undoStack.push(cur);
-  syncUndoButtons();
-  isHistoryAction=true;
-  loadState(JSON.parse(next));
-  isHistoryAction=false;
-  scheduleCloudPush(true);
-}
+function syncUndoButtons(){$('bUndo').disabled=!undoStack.length;$('bRedo').disabled=!redoStack.length}
+function pushUndoSnapshot(j){if(isHistoryAction)return;if(undoStack[undoStack.length-1]!==j){undoStack.push(j);if(undoStack.length>20)undoStack.shift();redoStack=[];syncUndoButtons()}}
+function undoState(){if(!undoStack.length)return;const c=JSON.stringify(snapshotState()),p=undoStack.pop();redoStack.push(c);syncUndoButtons();isHistoryAction=true;loadState(JSON.parse(p));isHistoryAction=false;scheduleCloudPush(true)}
+function redoState(){if(!redoStack.length)return;const c=JSON.stringify(snapshotState()),n=redoStack.pop();undoStack.push(c);syncUndoButtons();isHistoryAction=true;loadState(JSON.parse(n));isHistoryAction=false;scheduleCloudPush(true)}
 
 function markLocalEdit(){calc(null,null,true)}
 function scheduleCloudPush(force=false){
   if(!session||isApplyingRemote)return;
   if(hasCalc){isSaved=false;syncShareState()}
-  $('syncStatus').textContent='Editing...';
-  setActiveLock(true);
-  clearTimeout(lockReleaseTimer);
-  lockReleaseTimer=setTimeout(()=>setActiveLock(false),6000);
+  $('syncStatus').textContent='Syncing...';
   clearTimeout(pushTimer);
-  pushTimer=setTimeout(()=>pushCloud(null,force),350);
+  pushTimer=setTimeout(async()=>{pushTimer=null;await pushCloud(null,force);flushPendingRemote()},2000);
 }
 
-async function pushCloud(nextHistory=null,force=false){
+async function pushCloud(nextReports=null,force=false){
   if(!session)return;
-  const snap=snapshotState(), snapJson=JSON.stringify(snap);
-  if(!force && snapJson===lastPushedJson && nextHistory===null){$('syncStatus').textContent='Live '+new Date().toLocaleTimeString();return}
-  const now=new Date().toISOString(), nextHist=nextHistory!==null?nextHistory:histCache;
-  const payload={state:snap,history:nextHist,updated_at:now};
+  const snap=snapshotState(), snapKey=JSON.stringify(snap);
+  if(!force&&snapKey===lastStateKey&&nextReports===null){$('syncStatus').textContent='Live '+new Date().toLocaleTimeString();return}
+  const now=new Date().toISOString();
+  const payload=nextReports!==null
+    ?{state:snap,report_entries:nextReports,updated_at:now,updated_by:clientId}
+    :{state:snap,updated_at:now,updated_by:clientId};
   try{
     await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`,'PATCH',payload);
-    lastPushedJson=snapJson; histCache=nextHist; lastUpdatedAt=now;
-    try{localStorage.setItem(CACHE_PREFIX+session.branchKey,JSON.stringify({branch_name:session.branchName,pin_hash:session.pinHash,...payload}))}catch(_){}
-    $('syncStatus').textContent='Saved '+new Date().toLocaleTimeString();
-  }catch(e){$('syncStatus').textContent='Save failed'}
+    lastStateKey=snapKey; lastUpdatedAt=now;
+    if(nextReports!==null)reportCache=nextReports;
+    $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
+  }catch(_){$('syncStatus').textContent='Save failed'}
 }
 
-function defaultState(){return{lang:'ja',ue:true,ul:true,date:new Date().toLocaleDateString('en-CA'),t:3,f:[{n:'Floor 1',o:'',s:'',e:'',dd:'',lo:''}],s:[{n:'Staff 1',f:'0',mx:'',ns:false,off:false},{n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[]}}
+function defaultState(){return{ue:true,ul:true,date:new Date().toLocaleDateString('en-CA'),t:3,f:[{n:'Floor 1',o:'',s:'',e:'',dd:'',lo:''}],s:[{n:'Staff 1',f:'0',mx:'',ns:false,off:false},{n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[]}}
 function loadState(d){
-  setL(d.lang||'ja',1);
   uE=d.ue===false||d.ue===0?0:1; uL=d.ul===false||d.ul===0?0:1;
   $('box').classList.toggle('no-e',!uE); $('eb').classList.toggle('off',!uE); $('eb').textContent=uE?'Eco: ON':'Eco: OFF';
   $('box').classList.toggle('no-l',!uL); $('lb').classList.toggle('off',!uL); $('lb').textContent=uL?'LO: ON':'LO: OFF';
   $('dt').value=d.date||new Date().toLocaleDateString('en-CA');
-  $('fls').innerHTML='';
-  (d.f?.length?d.f:[{n:'Floor 1',o:'',s:'',e:'',dd:'',lo:''}]).forEach(x=>addF(x.n,x.o,x.s,x.e||'',x.dd||'',x.lo||''));
+  const flData=d.f?.length?d.f:[{n:'Floor 1',o:'',s:'',e:'',dd:'',lo:''}];
+  const curFl=qa('.fr');
+  if(curFl.length===flData.length){
+    flData.forEach((x,i)=>{
+      const r=curFl[i];
+      q('.fn',r).value=x.n||'Floor '+(i+1);
+      q('.fo',r).value=x.o==0?'':x.o;
+      q('.fs',r).value=x.s==0?'':x.s;
+      q('.fe',r).value=x.e==0?'':(x.e||'');
+      q('.flo',r).value=x.lo==0?'':(x.lo||'');
+      q('.fdd',r).value=x.dd==0?'':(x.dd||'');
+    });
+  }else{
+    $('fls').innerHTML='';
+    flData.forEach(x=>addF(x.n,x.o,x.s,x.e||'',x.dd||'',x.lo||''));
+  }
   const staffList=Array.isArray(d.s)&&d.s.length?d.s:defaultState().s;
-  const staffCount=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));
-  $('st').value=staffCount;
+  $('st').value=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));
   updS(staffList,true);
   $('hl').innerHTML=''; (d.h||[]).forEach(x=>addH(x.s,x.f,x.c,x.tp||'o',true));
   calc(null,null,false);
 }
-function syncShareState(){$('bs').disabled=!isSaved||!tx;$('bSave').textContent=isSaved?L('saved'):L('save');$('stMsg').textContent=hasCalc?(isSaved?L('readyShare'):L('needSave')):'';$('stMsg').style.color=isSaved?'#1e8e3e':'#856404'}
-function setL(l,sk){
-  curL=I18N[l]?l:'ja'; $('lng').value=curL;
-  $('t_title').textContent=L('title'); $('t_fl_hdr').textContent=L('fl_hdr'); $('t_fl').textContent=$('t_hf').textContent=$('th_f').textContent=L('fl');
-  $('t_addf').textContent=L('addf'); $('t_stf').textContent=$('t_hs').textContent=$('th_s').textContent=L('stf');
-  $('tb1').textContent=$('sbx').style.display==='none'?L('edit'):L('done');
-  $('bDelF').textContent=$('flCard').classList.contains('show-del')?L('hdel'):L('del');
-  $('bDelH').textContent=$('hCard').classList.contains('show-del')?L('hdel'):L('del');
-  $('t_shdr').textContent=L('shdr'); $('t_calc').textContent=L('calc'); $('t_rst').textContent=L('rst'); $('t_ref').textContent=L('ref');
-  $('bs').textContent=L('shr'); $('th_d').textContent=L('th_d'); $('th_t').innerHTML=`${L('th_t')} (O / S<span class="ec"> / E</span>)`;
-  $('t_ht').textContent=L('ht'); $('t_addh').textContent=L('addh'); $('t_ho').textContent=L('ho');
-  $('t_hist_title').textContent=L('histTitle'); $('t_clr_hist').textContent=L('clrHist');
-  qa('.sb').forEach(b=>b.textContent=b.classList.contains('no')?L('sno'):L('sok'));
-  syncShareState(); renderHist(); if(!sk)sA();
-}
-const tDel=(cId,bId)=>{const c=$(cId),on=c.classList.toggle('show-del');$(bId).textContent=on?L('hdel'):L('del');$(bId).style.background=on?'#ff3b30':'#8e8e93'};
+function syncShareState(){$('bs').disabled=!isSaved||!tx;$('bSave').textContent=isSaved?'Saved':'Save';$('stMsg').textContent=hasCalc?(isSaved?'Saved — Ready to share':'Save before sharing'):'';$('stMsg').style.color=isSaved?'#1e8e3e':'#856404'}
+const tDel=(cId,bId)=>{const c=$(cId),on=c.classList.toggle('show-del');$(bId).textContent=on?'Done':'Edit';$(bId).style.background=on?'#ff3b30':'#8e8e93'};
 const showCalc=()=>{hasCalc=true;isSaved=false;$('resBox').classList.add('show');calc(null,null,true);$('resBox').scrollIntoView({behavior:'smooth',block:'nearest'})};
 const nxt=e=>{if(e.key==='Enter'){e.preventDefault();const a=qa('#fls input[type="number"]').filter(x=>x.offsetParent);const i=a.indexOf(e.target);if(i>-1&&i<a.length-1)a[i+1].focus();else e.target.blur()}};
 const ni=(c,v,s,f)=>mk('input',{className:c,type:'number',inputMode:'numeric',enterKeyHint:'next',min:0,value:v,style:s||'',onfocus:e=>e.target.select(),oninput:f,onkeydown:nxt});
 const tE=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));uE=!uE;$('box').classList.toggle('no-e',!uE);$('eb').classList.toggle('off',!uE);$('eb').textContent=uE?'Eco: ON':'Eco: OFF';calc(null,null,true)};
 const tL=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));uL=!uL;$('box').classList.toggle('no-l',!uL);$('lb').classList.toggle('off',!uL);$('lb').textContent=uL?'LO: ON':'LO: OFF';calc(null,null,true)};
-const tS=()=>{const b=$('sbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tb1').textContent=h?L('done'):L('edit');if(h)$('st').focus()};
+const tS=()=>{const b=$('sbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tb1').textContent=h?'Done':'Edit';if(h)$('st').focus()};
 const tAdj=()=>{$('resBox').classList.toggle('show-all-adj');$('bAdj').style.background=$('resBox').classList.contains('show-all-adj')?'#0040dd':'#8e8e93'};
 
 function addF(n='',o='',s='',e='',dd='',lo=''){
@@ -556,7 +410,7 @@ function addH(si='0',fi='0',c=1,tp='o',skipCalc=false){
 function sHO(r,ds,df){const fl=qa('.fr').map((x,i)=>q('.fn',x).value.trim()||'Floor '+(i+1)),st=qa('.sr').map((x,i)=>q('.sn',x).value.trim()||'Staff '+(i+1));[['.hs',st,ds],['.hf',fl,df]].forEach(([c,a,d])=>{const s=q(c,r),v=d!==undefined?d:s.value;s.innerHTML='';a.forEach((m,x)=>s.add(new Option(m,x,String(v)===String(x),String(v)===String(x))));if(Number(s.value)>=a.length&&a.length)s.value='0'})}
 function sA(){const fl=gRF();qa('.sf').forEach(s=>fS(s,fl,s.value));qa('.hr').forEach(r=>sHO(r));calc(null,null,true)}
 const gRF=()=>qa('.fr').map((r,i)=>({name:q('.fn',r).value.trim()||'Floor '+(i+1),rO:Math.max(0,+q('.fo',r).value||0),rS:Math.max(0,+q('.fs',r).value||0),e:uE?Math.max(0,+q('.fe',r).value||0):0,dd:Math.max(0,+q('.fdd',r).value||0),lo:uL?Math.max(0,+q('.flo',r).value||0):0}));
-const fS=(s,fl,v)=>{s.innerHTML='';s.add(new Option(L('none'),'-1',String(v)==='-1',String(v)==='-1'));fl.forEach((x,j)=>s.add(new Option(x.name,j,String(v)===String(j),String(v)===String(j))))};
+const fS=(s,fl,v)=>{s.innerHTML='';s.add(new Option('None','-1',String(v)==='-1',String(v)==='-1'));fl.forEach((x,j)=>s.add(new Option(x.name,j,String(v)===String(j),String(v)===String(j))))};
 function updS(sv,skipCalc=false){
   if(!$('st').value)return; const c=Math.min(50,Math.max(1,+$('st').value||1)); $('sc').textContent=c;
   const d=$('sts'),fl=gRF(),old=sv||qa('.sr').map(r=>({n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})); d.innerHTML='';
@@ -565,7 +419,7 @@ function updS(sv,skipCalc=false){
     r.dataset.ns=ns?'1':'0';r.dataset.off=off?'1':'0';
     const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';['co','cs','ce'].forEach(k=>delete r.dataset[k]);calc(null,null,true)});
     const s=mk('select',{className:'sf',onchange:()=>calc(null,null,true)}); fS(s,fl,old[i]?old[i].f:(i<fl.length?i:'-1'));
-    const b=bt('sb'+(ns?' no':''),ns?L('sno'):L('sok'),()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?L('sno'):L('sok');delete r.dataset.cs;delete r.dataset.ce;calc(null,null,true)});
+    const b=bt('sb'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';delete r.dataset.cs;delete r.dataset.ce;calc(null,null,true)});
     const mxInput=ni('mx',old[i]?.mx??'','',()=>{['co','cs','ce'].forEach(k=>delete r.dataset[k]);calc(null,null,true)}); mxInput.placeholder='Max';
     r.append(ob,mk('input',{className:'sn',value:old[i]?.n||'Staff '+(i+1),style:'flex:1.2',oninput:sA}),s,mxInput,b); d.append(r);
   }
@@ -578,12 +432,7 @@ function alc(st,tot,k,cap,opts={}){
     const eligible=st.filter(s=>cap(s)>0);if(!eligible.length)break;
     let pool=eligible;if(extraTracker){const fresh=eligible.filter(s=>!(extraTracker.get(s)?.size));if(fresh.length)pool=fresh}
     const chosen=pool.slice().sort((a,b)=>{
-      if(k==='tE'){
-        if(a.tE!==b.tE)return a.tE-b.tE;
-        const ta=pts(a),tb=pts(b);
-        if(avg>0){const ua=ta<avg?0:1,ub=tb<avg?0:1;if(ua!==ub)return ua-ub}
-        return ta-tb;
-      }
+      if(k==='tE'){if(a.tE!==b.tE)return a.tE-b.tE;const ta=pts(a),tb=pts(b);if(avg>0){const ua=ta<avg?0:1,ub=tb<avg?0:1;if(ua!==ub)return ua-ub}return ta-tb}
       if(k==='tS'&&avgO>0){const ao=a.tO>avgO?1:0,bo=b.tO>avgO?1:0;if(ao!==bo)return ao-bo}
       if(k==='tO'){const as=(a.tS>(a.bS??0)||(avgS>0&&a.tS>avgS))?1:0,bs=(b.tS>(b.bS??0)||(avgS>0&&b.tS>avgS))?1:0;if(as!==bs)return as-bs}
       if(extraTracker){const ca=extraTracker.get(a)?.size||0,cb=extraTracker.get(b)?.size||0;if(ca!==cb)return ca-cb}
@@ -629,7 +478,7 @@ function adj(r,tp,cur,d){
   }
 }
 const dfH=d=>d?`<span class="df ${d>0?'dp':'dm'}">${d>0?'+'+d:d}</span>`:'';
-function snapshotState(){return{lang:curL,ue:uE,ul:uL,date:$('dt').value,t:$('st').value,f:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value})),s:qa('.sr').map(r=>({n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o'}))}}
+function snapshotState(){return{ue:uE,ul:uL,date:$('dt').value,t:$('st').value,f:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value})),s:qa('.sr').map(r=>({n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o'}))}}
 function calc(fr,ptp,markDirty=false){
   const rFl=gRF(),aSr=qa('.sr');if(!rFl.length||!aSr.length)return;
   if(markDirty&&!isApplyingRemote){scheduleCloudPush();if(hasCalc){isSaved=false;syncShareState()}}
@@ -637,7 +486,7 @@ function calc(fr,ptp,markDirty=false){
   const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:Math.max(0,+q('.hc',r).value||0),tp:(q('.htp',r)?.value==='s'?'s':'o')}));
   const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:Math.max(0,f.rS-f.dd-(uE?f.e:0)),e:uE?f.e:0}));
   const sr=aSr.filter(r=>r.dataset.off!=='1');
-  const st=sr.map(r=>{const oi=aSr.indexOf(r),fi=+q('.sf',r).value,noS=r.dataset.ns==='1',mx=q('.mx',r).value.trim(),cap=mx===''?9999:Math.max(0,+mx||0);return{r,oi,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',cO1:r.dataset.co!==undefined?+r.dataset.co:cap,cS1:r.dataset.cs!==undefined?+r.dataset.cs:cap,cE1:r.dataset.ce!==undefined?+r.dataset.ce:cap,fn:fl[fi]?.name||L('none'),tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,bO:0,bS:0,bE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))}});
+  const st=sr.map(r=>{const oi=aSr.indexOf(r),fi=+q('.sf',r).value,noS=r.dataset.ns==='1',mx=q('.mx',r).value.trim(),cap=mx===''?9999:Math.max(0,+mx||0);return{r,oi,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',cO1:r.dataset.co!==undefined?+r.dataset.co:cap,cS1:r.dataset.cs!==undefined?+r.dataset.cs:cap,cE1:r.dataset.ce!==undefined?+r.dataset.ce:cap,fn:fl[fi]?.name||'None',tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,bO:0,bS:0,bE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))}});
   let tHO=0,tHS=0;st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));
   const pO=fl.reduce((a,b)=>a+b.o,0),pS=fl.reduce((a,b)=>a+b.s,0),tE=uE?fl.reduce((a,b)=>a+b.e,0):0;
   const gO=pO+tHO,tS=pS+tHS,avg=(gO+tS+tE*.5)/(sr.length||1),avgO=gO/(sr.length||1),avgS=tS/(sr.length||1);
@@ -650,111 +499,51 @@ function calc(fr,ptp,markDirty=false){
   if(uE){st.forEach(s=>{if(s.r.dataset.ce!==undefined&&!s.noS)s.tE=Math.min(tE,s.cE1)});alc(st.filter(s=>s.r.dataset.ce===undefined),tE-st.reduce((a,b)=>a+b.tE,0),'tE',s=>s.noS?0:Math.min(s.cE1,s.cap)-(s.tO+s.tS+s.tE),{avg,avgO,avgS,extraTracker})}
   dstAll(fl,st,uE);rO=fl.reduce((a,b)=>a+b.o,0);rS=fl.reduce((a,b)=>a+b.s,0);rE=uE?fl.reduce((a,b)=>a+b.e,0):0;
   const rb=$('rm');rb.innerHTML='';
-  if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`,`Stay:${rS}`];if(uE)rt.push(`Eco:${rE}`);rb.append(`${L('rem')} [${rt.join(', ')}] ${L('who')} `);st.forEach(s=>{if(s.r===fr||((ptp==='s'||ptp==='e')&&s.noS))return;const b=bt('aj ap','+ '+s.name,()=>{const k=ptp||(rO?'o':(rS?'s':'e'));const curVal=k==='o'?s.cO:(k==='s'?s.cS:s.cE);s.r.dataset['c'+k]=curVal+1;calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';
+  if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`,`Stay:${rS}`];if(uE)rt.push(`Eco:${rE}`);rb.append(`Remaining [${rt.join(', ')}] Assign to? `);st.forEach(s=>{if(s.r===fr||((ptp==='s'||ptp==='e')&&s.noS))return;const b=bt('aj ap','+ '+s.name,()=>{const k=ptp||(rO?'o':(rS?'s':'e'));const curVal=k==='o'?s.cO:(k==='s'?s.cS:s.cE);s.r.dataset['c'+k]=curVal+1;calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';
   const tDD=rFl.reduce((a,b)=>a+b.dd,0),tLO=rFl.reduce((a,b)=>a+b.lo,0);
-  const sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''} | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}${uE?` | Eco: ${tE}`:''} | ${L('tot')}: ${gO+tS+tE}`;
+  const sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''} | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}${uE?` | Eco: ${tE}`:''} | Total: ${gO+tS+tE}`;
   $('sum').textContent=sum;$('tb').innerHTML='';
   const branchLabel=session?.branchName||'Branch';
-  const ln=[`🏨 *${branchLabel} — ${L('title')}* (${$('dt').value})`,`📊 ${sum}`,'────────────────────'];
+  const ln=[`🏨 *${branchLabel} — Room Distribution* (${$('dt').value})`,`📊 ${sum}`,'────────────────────'];
   const staffTotals=[];
   st.forEach(s=>{
     const tr=mk('tr'),td3=mk('td'),pt=[];
     s.map.forEach((m,j)=>{if(m.o||m.s||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`${fl[j].name} (${p.join(', ')})`)}});
-    if(!td3.children.length)td3.textContent=L('zero');
-    const tot=s.cO+s.cS+(uE?s.cE:0),dT=tot-(s.bO+s.bS+(uE?s.bE:0)),nt=(s.noS?` [${L('sno')}]`:'')+(s.hC?` [Max:${s.cap}]`:'');
+    if(!td3.children.length)td3.textContent='0';
+    const tot=s.cO+s.cS+(uE?s.cE:0),dT=tot-(s.bO+s.bS+(uE?s.bE:0)),nt=(s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');
     s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;
-    const td4=mk('td',{innerHTML:`<div style="font-weight:700;margin-bottom:3px">${L('tot')}: ${tot}${dfH(dT)}</div>`});
+    const td4=mk('td',{innerHTML:`<div style="font-weight:700;margin-bottom:3px">Total: ${tot}${dfH(dT)}</div>`});
     const tps=[['O','o',s.cO,s.cO-s.bO],['S','s',s.cS,s.cS-s.bS]];if(uE)tps.push(['E','e',s.cE,s.cE-s.bE]);
-    tps.forEach(([l,tp,v,df])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',innerHTML:`${l}: <b>${v}</b>${dfH(df)}`,title:L('tap'),onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});
+    tps.forEach(([l,tp,v,df])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',innerHTML:`${l}: <b>${v}</b>${dfH(df)}`,title:'Tap to adjust',onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});
     const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));
     tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);
-    ln.push(`👤 *${s.name}*${nt} — *${tot}* (O:${s.cO}, S:${s.cS}${uE?`, E:${s.cE}`:''})\n   ${pt.length?pt.join(' • '):L('zero')}`);
+    ln.push(`👤 *${s.name}*${nt} — *${tot}* (O:${s.cO}, S:${s.cS}${uE?`, E:${s.cE}`:''})\n   ${pt.length?pt.join(' • '):'0'}`);
     staffTotals.push({name:s.name,o:s.cO,s:s.cS,e:uE?s.cE:0,tot});
   });
-  tx=ln.join('\n');
-  window.__lastStaffTotals=staffTotals;
-  syncShareState();
+  tx=ln.join('\n'); window.__lastStaffTotals=staffTotals; syncShareState();
 }
 
-async function saveHist(){
+async function saveReport(){
   if(!hasCalc||!tx)return;
-  const entry={
-    id:Date.now(),date:$('dt').value,savedAt:new Date().toLocaleTimeString(),
-    by:session?.staffName||'Staff',summary:$('sum').textContent,text:tx,
-    staffTotals:window.__lastStaffTotals||[],state:snapshotState()
-  };
-  const next=[entry,...histCache].slice(0,100);
-  await pushCloud(next,true);
-  await setActiveLock(false);
-  isSaved=true; syncShareState(); renderHist();
-}
-async function clrHist(){
-  if(!confirm('Clear all saved history?'))return;
-  await pushCloud([],true);
-  isSaved=false; syncShareState(); renderHist();
-}
-function renderHist(){
-  const box=$('histList'); box.innerHTML='';
-  if(!histCache.length){box.append(mk('div',{style:'font-size:12px;color:#666',textContent:L('noHist')}));return}
-  histCache.forEach(item=>{
-    const row=mk('div',{className:'hist-item'}),info=mk('div');
-    info.append(mk('b',{textContent:`[${item.date||'-'}] ${item.savedAt||''} (${item.by||'Staff'})`}));
-    info.append(mk('div',{style:'color:#555',textContent:item.summary||''}));
-    const btns=mk('div',{className:'row',style:'margin:0'});
-    btns.append(bt('p',L('load'),()=>{
-      tx=item.text; hasCalc=true; isSaved=true;
-      $('resBox').classList.add('show'); $('sum').textContent=item.summary||'';
-      $('tb').innerHTML=`<tr><td colspan="4"><pre style="margin:0;white-space:pre-wrap;font-size:12px">${item.text}</pre></td></tr>`;
-      syncShareState();
-    }));
-    row.append(info,btns); box.append(row);
-  });
-}
-
-function csvSafe(v){
-  const s=String(v??'');
-  const safe=/^[=+\-@\t\r]/.test(s)?"'"+s:s;
-  return `"${safe.replace(/"/g,'""')}"`;
-}
-function exportCsvReport(){
-  if(!histCache.length){alert(L('noHist'));return}
-  const rows=[['Date','SavedAt','By','Staff','Out','Stay','Eco','Total']];
-  histCache.forEach(item=>{
-    const list=Array.isArray(item.staffTotals)?item.staffTotals:[];
-    if(!list.length){rows.push([item.date||'',item.savedAt||'',item.by||'','Summary',0,0,0,0]);return}
-    list.forEach(s=>rows.push([item.date||'',item.savedAt||'',item.by||'',s.name,s.o||0,s.s||0,s.e||0,s.tot||0]));
-  });
-  const csv=rows.map(r=>r.map(csvSafe).join(',')).join('\n');
-  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
-  const url=URL.createObjectURL(blob);
-  const a=mk('a',{href:url,download:`${session?.branchKey||'branch'}_report.csv`});
-  document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  clearTimeout(pushTimer); pushTimer=null;
+  const entry={id:Date.now(),date:$('dt').value,savedAt:new Date().toLocaleTimeString(),by:session?.staffName||'Staff',summary:$('sum').textContent,staffTotals:window.__lastStaffTotals||[]};
+  const next=[entry,...reportCache].slice(0,200);
+  await pushCloud(next,true); isSaved=true; syncShareState(); flushPendingRemote();
 }
 
 document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=>x.classList.remove('open'))}});
-const shr=()=>{if(!isSaved||!tx){syncShareState();return}if(navigator.share)navigator.share({title:L('title'),text:tx}).catch(()=>{});else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(tx);$('bs').textContent=L('cop');setTimeout(()=>$('bs').textContent=L('shr'),1500)}};
+document.addEventListener('focusout',()=>setTimeout(flushPendingRemote,120));
+const shr=()=>{if(!isSaved||!tx){syncShareState();return}if(navigator.share)navigator.share({title:'Room Distribution',text:tx}).catch(()=>{});else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(tx);$('bs').textContent='Copied';setTimeout(()=>$('bs').textContent='LINE/WA Share',1500)}};
 const ref=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));actKey='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true)};
-const rst=()=>{
-  pushUndoSnapshot(JSON.stringify(snapshotState()));
-  actKey=''; hasCalc=false; isSaved=false; tx=''; $('resBox').classList.remove('show');
-  qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value=''); $('hl').innerHTML='';
-  qa('.mx').forEach(i=>i.value=''); qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));
-  calc(null,null,true); syncShareState();
-};
+const rst=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));actKey='';hasCalc=false;isSaved=false;tx='';$('resBox').classList.remove('show');qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true);syncShareState()};
 
-window.addEventListener('beforeunload',()=>{setActiveLock(false);stopLiveStream()});
-
+window.addEventListener('beforeunload',stopLiveStream);
 window.onload=()=>{
   loadBranchList(); syncUndoButtons();
   try{
     const saved=JSON.parse(localStorage.getItem(SESSION_K)||'null');
-    if(saved?.branchKey&&saved?.pinHash){
-      session=saved; $('loginBox').style.display='none'; $('appBox').classList.add('show');
-      $('branchBadge').textContent=`Branch: ${session.branchName}`;
-      try{const cached=JSON.parse(localStorage.getItem(CACHE_PREFIX+session.branchKey)||'null');if(cached)applyRemoteRow(cached)}catch(_){}
-      pullCloud(true); startLiveStream();
-    }
-  }catch(e){}
+    if(saved?.branchKey&&saved?.pinHash){session=saved;$('loginBox').style.display='none';$('appBox').classList.add('show');$('branchBadge').textContent=`Branch: ${session.branchName}`;pullCloud(true);startLiveStream()}
+  }catch(_){}
 };
 </script>
 </body>
