@@ -547,23 +547,47 @@ function updS(sv,skipCalc=false){
   qa('.hr').forEach(r=>sHO(r)); if(!skipCalc)calc(null,null,true);
 }
 
-function fairTargets(total, n){
+function dateOffset(dateStr){
+  const s=dateStr||'';
+  let h=0;
+  for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  return h;
+}
+
+function fairTargets(total, n, offset=0){
   const base=Math.floor(total/n), rem=total%n;
-  return Array.from({length:n},(_,i)=>base+(i<rem?1:0));
+  const shift=n?(offset%n):0;
+  return Array.from({length:n},(_,i)=>{
+    const rank=(i-shift+n)%n;
+    return base+(rank<rem?1:0);
+  });
+}
+
+function travelPenalty(s, fl, useE){
+  const usedFloors=s.map.reduce((n,m)=>n+((m.o+m.s+(useE?m.e:0))>0?1:0),0);
+  const crossJumps=Math.max(0,usedFloors-1);
+  const distSum=s.map.reduce((sum,m,fi)=>{
+    const cnt=m.o+m.s+(useE?m.e:0);
+    if(!cnt)return sum;
+    return sum+cnt*(s.fi>=0?Math.abs(s.fi-fi):2);
+  },0);
+  const osImbalance=s.noS?0:Math.abs(s.tO-s.tS);
+  return crossJumps*100+distSum*3+osImbalance;
 }
 
 const pts=s=>s.tO+s.tS+s.tE*.5;
 
-function balanceBucket(st, total, prop, minProp, capFn, lockCheck){
+function balanceBucket(st, total, prop, minProp, capFn, lockCheck, fl){
   const eligAll=st.filter(s=>!lockCheck(s));
   const n=eligAll.length;
+  const off=dateOffset($('dt')?.value);
   st.forEach(s=>{
     const minV=s[minProp]||0;
     if(lockCheck(s)) s[prop]=Math.max(minV,Math.min(total,s[prop]||0));
     else s[prop]=Math.max(minV,Math.min(capFn(s),s[prop]||0));
   });
   if(n>0){
-    const targets=fairTargets(total,n);
+    const targets=fairTargets(total,n,off);
     eligAll.forEach((s,i)=>{
       const minV=s[minProp]||0;
       s[prop]=Math.max(minV,Math.min(targets[i],capFn(s)));
@@ -575,12 +599,12 @@ function balanceBucket(st, total, prop, minProp, capFn, lockCheck){
     if(diff>0){
       const cands=st.filter(s=>!lockCheck(s) && (s[prop]||0) < capFn(s));
       if(!cands.length)break;
-      cands.sort((a,b)=>((a[prop]||0)-(b[prop]||0)) || (pts(a)-pts(b)) || (a.oi-b.oi));
+      cands.sort((a,b)=>((a[prop]||0)-(b[prop]||0)) || (travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE)) || (pts(a)-pts(b)) || (off%2?b.oi-a.oi:a.oi-b.oi));
       cands[0][prop]++; diff--;
     }else{
       const cands=st.filter(s=>!lockCheck(s) && (s[prop]||0) > (s[minProp]||0));
       if(!cands.length)break;
-      cands.sort((a,b)=>((b[prop]||0)-(a[prop]||0)) || (pts(b)-pts(a)) || (a.oi-b.oi));
+      cands.sort((a,b)=>((b[prop]||0)-(a[prop]||0)) || (travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE)) || (pts(b)-pts(a)) || (off%2?b.oi-a.oi:a.oi-b.oi));
       cands[0][prop]--; diff++;
     }
   }
@@ -650,15 +674,14 @@ function calc(fr,ptp,markDirty=false){
     s.tE=(uE&&!s.noS&&s.r.dataset.ce!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE;
   });
 
-  balanceBucket(st, gO, 'tO', 'cO', s=>Math.min(s.cO1, s.cap-(s.tS+s.tE)), s=>s.r.dataset.co!==undefined);
-  balanceBucket(st, tS, 'tS', 'cS', s=>s.noS?0:Math.min(s.cS1, s.cap-(s.tO+s.tE)), s=>s.noS||s.r.dataset.cs!==undefined);
+  balanceBucket(st, gO, 'tO', 'cO', s=>Math.min(s.cO1, s.cap-(s.tS+s.tE)), s=>s.r.dataset.co!==undefined, fl);
+  balanceBucket(st, tS, 'tS', 'cS', s=>s.noS?0:Math.min(s.cS1, s.cap-(s.tO+s.tE)), s=>s.noS||s.r.dataset.cs!==undefined, fl);
   if(uE){
-    balanceBucket(st, tE, 'tE', 'cE', s=>s.noS?0:Math.min(s.cE1, s.cap-(s.tO+s.tS)), s=>s.noS||s.r.dataset.ce!==undefined);
+    balanceBucket(st, tE, 'tE', 'cE', s=>s.noS?0:Math.min(s.cE1, s.cap-(s.tO+s.tS)), s=>s.noS||s.r.dataset.ce!==undefined, fl);
   }else{
     st.forEach(s=>s.tE=0);
   }
 
-  // Cap/locked staff लाई छोडेर बाँकी सबैलाई ±1 भित्र मिलाउने exact smoothing pass
   let tGuard = 800;
   while (tGuard-- > 0) {
     const canGive = st.filter(s =>
@@ -676,8 +699,8 @@ function calc(fr,ptp,markDirty=false){
     );
     if (!canGive.length || !canTake.length) break;
 
-    canGive.sort((a, b) => (b.tO + b.tS + (uE ? b.tE : 0)) - (a.tO + a.tS + (uE ? a.tE : 0)));
-    canTake.sort((a, b) => (a.tO + a.tS + (uE ? a.tE : 0)) - (b.tO + b.tS + (uE ? b.tE : 0)));
+    canGive.sort((a, b) => (b.tO + b.tS + (uE ? b.tE : 0)) - (a.tO + a.tS + (uE ? a.tE : 0)) || travelPenalty(b, fl, uE) - travelPenalty(a, fl, uE));
+    canTake.sort((a, b) => (a.tO + a.tS + (uE ? a.tE : 0)) - (b.tO + b.tS + (uE ? b.tE : 0)) || travelPenalty(a, fl, uE) - travelPenalty(b, fl, uE));
 
     const hi = canGive[0];
     const lo = canTake[0];
