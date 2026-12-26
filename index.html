@@ -51,13 +51,14 @@ th{background:#0040dd;color:#fff}
 .fchk{width:18px;height:18px;margin:0;flex:0 0 18px;accent-color:#34c759;cursor:pointer}
 .fr.done-f{background:#f0fdf4;border-radius:6px;padding:2px}
 .upd-bar{font-size:11px;color:#1e8e3e;font-weight:600}
-#resBox,#appBox,#adminCreateBox{display:none}
-#resBox.show,#appBox.show,#adminCreateBox.show{display:block}
+#resBox,#appBox,#adminCreateBox,#histBox{display:none}
+#resBox.show,#appBox.show,#adminCreateBox.show,#histBox.show{display:block}
 .st-msg{font-size:12px;font-weight:600;color:#856404;margin:4px 0}
 .badge{display:inline-block;padding:3px 8px;border-radius:999px;background:#e5f1ff;color:#0040dd;font-size:12px;font-weight:700}
 .err{color:#ff3b30;font-size:12px;font-weight:600;margin-top:4px}
 .ok{color:#1e8e3e;font-size:12px;font-weight:600;margin-top:4px}
 .hr-line{border:0;border-top:1px solid #e5e5ea;margin:10px 0}
+.hist-item{border:1px solid #e5e5ea;background:#fff;border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:12px}
 </style>
 </head>
 <body>
@@ -111,9 +112,15 @@ th{background:#0040dd;color:#fff}
         <button type="button" class="et" id="eb" onclick="tE()">Eco: ON</button>
         <button type="button" class="lt" id="lb" onclick="tL()">LO: ON</button>
         <input type="date" id="dt" onchange="markLocalEdit()" style="max-width:128px;font-size:12px;padding:4px">
+        <button type="button" class="gy" style="padding:5px 8px;font-size:11px" onclick="toggleHistory()">History</button>
         <button type="button" class="gy" style="padding:5px 8px;font-size:11px" onclick="pullCloud(true)">Sync</button>
         <button type="button" class="r" style="padding:5px 8px;font-size:11px" onclick="logoutBranch()">Logout</button>
       </div>
+    </div>
+
+    <div class="c" id="histBox">
+      <div class="sub">Saved Reports</div>
+      <div id="histList">No saved reports yet.</div>
     </div>
 
     <div class="c" id="flCard">
@@ -202,8 +209,9 @@ const q=(s,p=document)=>p.querySelector(s);
 const bt=(c,t,f)=>mk('button',{type:'button',className:c,textContent:t,onclick:f});
 
 let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false, isSaved=false;
-let session=null, reportCache=[], pushTimer=null, sse=null;
+let session=null, reportCache=[], pushTimer=null, undoTimer=null, sse=null;
 let lastUpdatedAt='', lastStateKey='', isApplyingRemote=false, pendingRemoteRow=null;
+let lastResultBackup=null, isSharing=false, shareGraceUntil=0;
 let undoStack=[], redoStack=[], isHistoryAction=false;
 const clientId='c_'+Math.random().toString(36).slice(2,9);
 
@@ -212,7 +220,41 @@ const rtdbUrl=p=>`${RTDB_URL.replace(/\/+$/,'')}/${p.replace(/^\/+/,'')}.json`;
 async function rtdbReq(p,m='GET',b=null){const o={method:m,headers:{'Content-Type':'application/json'}};if(b!==null)o.body=JSON.stringify(b);const r=await fetch(rtdbUrl(p),o);if(!r.ok)throw new Error(await r.text()||`HTTP ${r.status}`);return r.json()}
 async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
+function backupResultBox(){
+  if(!hasCalc||!tx||!$('tb').children.length)return;
+  lastResultBackup={
+    tx,
+    summary:$('sum').textContent,
+    staffTotals:Array.isArray(window.__lastStaffTotals)?window.__lastStaffTotals.slice():[],
+    tbodyHtml:$('tb').innerHTML
+  };
+}
+
+function ensureResultBoxVisible(){
+  if(!hasCalc)return;
+  $('resBox').classList.add('show');
+  if(!$('tb').children.length&&lastResultBackup){
+    tx=lastResultBackup.tx;
+    window.__lastStaffTotals=lastResultBackup.staffTotals.slice();
+    $('sum').textContent=lastResultBackup.summary;
+    $('tb').innerHTML=lastResultBackup.tbodyHtml;
+    syncShareState();
+  }
+}
+
 function toggleAdminPanel(){$('adminCreateBox').classList.toggle('show');$('adminMsg').textContent=''}
+function toggleHistory(){$('histBox').classList.toggle('show');renderHistory()}
+function renderHistory(){
+  const el=$('histList');
+  if(!Array.isArray(reportCache)||!reportCache.length){el.textContent='No saved reports yet.';return}
+  el.innerHTML='';
+  reportCache.slice(0,25).forEach(item=>{
+    const d=mk('div',{className:'hist-item'});
+    d.innerHTML=`<b>${item.date||''}</b> (${item.savedAt||''}) — by <b>${item.by||'Staff'}</b><br><span>${item.summary||''}</span>`;
+    el.append(d);
+  });
+}
+
 function stopLiveStream(){if(sse){sse.close();sse=null}}
 function startLiveStream(){
   if(!session)return;
@@ -304,8 +346,9 @@ function enterApp(row){
 }
 
 function logoutBranch(){
-  stopLiveStream(); clearTimeout(pushTimer); pushTimer=null;
-  session=null; lastUpdatedAt=''; lastStateKey=''; pendingRemoteRow=null; undoStack=[]; redoStack=[];
+  stopLiveStream(); clearTimeout(pushTimer); pushTimer=null; clearTimeout(undoTimer); undoTimer=null;
+  session=null; lastUpdatedAt=''; lastStateKey=''; pendingRemoteRow=null; lastResultBackup=null;
+  isSharing=false; shareGraceUntil=0; undoStack=[]; redoStack=[];
   localStorage.removeItem(SESSION_K);
   $('appBox').classList.remove('show'); $('loginBox').style.display='block'; loadBranchList();
 }
@@ -313,28 +356,44 @@ function logoutBranch(){
 function applyRemoteRow(row,force=false){
   if(!row)return;
   if(row.pin_hash&&session&&row.pin_hash!==session.pinHash){logoutBranch();return}
-  if(Array.isArray(row.report_entries))reportCache=row.report_entries;
-  if(!force&&row.updated_by&&row.updated_by===clientId)return;
-  if(!force&&row.updated_at&&row.updated_at===lastUpdatedAt)return;
-  if(!force&&(pushTimer||hasActiveInputFocus())){
+  if(Array.isArray(row.report_entries)){reportCache=row.report_entries;if($('histBox').classList.contains('show'))renderHistory()}
+  if(!force&&row.updated_by&&row.updated_by===clientId){ensureResultBoxVisible();return}
+  if(!force&&row.updated_at&&row.updated_at===lastUpdatedAt){ensureResultBoxVisible();return}
+  if(!force&&(isSharing||Date.now()<shareGraceUntil||pushTimer||hasActiveInputFocus())){
     pendingRemoteRow=row;
-    $('syncStatus').textContent='Paused (typing)...'; return;
+    $('syncStatus').textContent=isSharing?'Paused (sharing)...':'Paused (typing)...';
+    ensureResultBoxVisible();
+    return;
   }
   pendingRemoteRow=null;
   lastUpdatedAt=row.updated_at||String(Date.now());
   const nextState=row.state||defaultState();
   const nextKey=JSON.stringify(nextState);
-  if(!force&&nextKey===lastStateKey){$('syncStatus').textContent='Live '+new Date().toLocaleTimeString();return}
+  if(!force&&nextKey===lastStateKey){
+    $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
+    ensureResultBoxVisible();
+    return;
+  }
   lastStateKey=nextKey;
   isApplyingRemote=true; loadState(nextState); isApplyingRemote=false;
+  ensureResultBoxVisible();
   $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
 }
 
-function flushPendingRemote(){if(pendingRemoteRow&&!pushTimer&&!hasActiveInputFocus()){const r=pendingRemoteRow;pendingRemoteRow=null;applyRemoteRow(r)}}
+function flushPendingRemote(){if(pendingRemoteRow&&!isSharing&&Date.now()>=shareGraceUntil&&!pushTimer&&!hasActiveInputFocus()){const r=pendingRemoteRow;pendingRemoteRow=null;applyRemoteRow(r)}}
 async function pullCloud(manual){if(!session)return;try{const r=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);if(!r||r.pin_hash!==session.pinHash){logoutBranch();return}applyRemoteRow(r,!!manual);if(manual)$('syncStatus').textContent='Synced '+new Date().toLocaleTimeString()}catch(_){$('syncStatus').textContent='Offline'}}
 
 function syncUndoButtons(){$('bUndo').disabled=!undoStack.length;$('bRedo').disabled=!redoStack.length}
-function pushUndoSnapshot(j){if(isHistoryAction)return;if(undoStack[undoStack.length-1]!==j){undoStack.push(j);if(undoStack.length>20)undoStack.shift();redoStack=[];syncUndoButtons()}}
+function pushUndoSnapshot(j,debounced=false){
+  if(isHistoryAction)return;
+  const commit=()=>{
+    const snap=typeof j==='function'?j():j;
+    if(undoStack[undoStack.length-1]!==snap){undoStack.push(snap);if(undoStack.length>20)undoStack.shift();redoStack=[];syncUndoButtons()}
+  };
+  if(!debounced){clearTimeout(undoTimer);undoTimer=null;commit();return}
+  clearTimeout(undoTimer);
+  undoTimer=setTimeout(()=>{undoTimer=null;commit()},400);
+}
 function undoState(){if(!undoStack.length)return;const c=JSON.stringify(snapshotState()),p=undoStack.pop();redoStack.push(c);syncUndoButtons();isHistoryAction=true;loadState(JSON.parse(p));isHistoryAction=false;scheduleCloudPush(true)}
 function redoState(){if(!redoStack.length)return;const c=JSON.stringify(snapshotState()),n=redoStack.pop();undoStack.push(c);syncUndoButtons();isHistoryAction=true;loadState(JSON.parse(n));isHistoryAction=false;scheduleCloudPush(true)}
 
@@ -358,7 +417,7 @@ async function pushCloud(nextReports=null,force=false){
   try{
     await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`,'PATCH',payload);
     lastStateKey=snapKey; lastUpdatedAt=now;
-    if(nextReports!==null)reportCache=nextReports;
+    if(nextReports!==null){reportCache=nextReports;if($('histBox').classList.contains('show'))renderHistory()}
     $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
   }catch(_){$('syncStatus').textContent='Save failed'}
 }
@@ -374,7 +433,7 @@ function renderUpdatedFloors(){
   $('updFloors').textContent='Updated: '+(names.length?names.join(', '):'None');
 }
 
-function defaultState(){return{ue:true,ul:true,date:new Date().toLocaleDateString('en-CA'),t:3,f:[{n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{n:'Staff 1',f:'0',mx:'',ns:false,off:false},{n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[]}}
+function defaultState(){return{ue:true,ul:true,hasCalc:false,date:new Date().toLocaleDateString('en-CA'),t:3,f:[{n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{n:'Staff 1',f:'0',mx:'',ns:false,off:false},{n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[]}}
 function loadState(d){
   uE=d.ue===false||d.ue===0?0:1; uL=d.ul===false||d.ul===0?0:1;
   $('box').classList.toggle('no-e',!uE); $('eb').classList.toggle('off',!uE); $('eb').textContent=uE?'Eco: ON':'Eco: OFF';
@@ -402,7 +461,9 @@ function loadState(d){
   $('st').value=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));
   updS(staffList,true);
   $('hl').innerHTML=''; (d.h||[]).forEach(x=>addH(x.s,x.f,x.c,x.tp||'o',true));
-  calc(null,null,false);
+  hasCalc=!!d.hasCalc;
+  $('resBox').classList.toggle('show',hasCalc);
+  if(hasCalc){calc(null,null,false);backupResultBox()}
 }
 function syncShareState(){$('bs').disabled=!isSaved||!tx;$('bSave').textContent=isSaved?'Saved':'Save';$('stMsg').textContent=hasCalc?(isSaved?'Saved — Ready to share':'Save before sharing'):'';$('stMsg').style.color=isSaved?'#1e8e3e':'#856404'}
 const tDel=(cId,bId)=>{const c=$(cId),on=c.classList.toggle('show-del');$(bId).textContent=on?'Done':'Edit';$(bId).style.background=on?'#ff3b30':'#8e8e93'};
@@ -418,11 +479,12 @@ function addF(n='',o='',s='',e='',dd='',lo='',done=false){
   const f=$('fls'),r=mk('div',{className:'row fr'}),styles=['','','','border-color:#ff9500','border-color:#ff3b30'],cls=['fo','fs','fe ec','flo lc','fdd'];
   const chk=mk('input',{type:'checkbox',className:'fchk',checked:!!done,title:'Mark floor updated',onchange:()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));renderUpdatedFloors();calc(null,null,true)}});
   const cw=mk('span',{className:'chk-w'});cw.append(chk);
+  const beforeSnap=JSON.stringify(snapshotState());
   const onNum=()=>{
     const hasVal=[q('.fo',r),q('.fs',r),q('.fe',r),q('.flo',r),q('.fdd',r)].some(inp=>(+inp.value||0)>0);
     chk.checked=hasVal;
     renderUpdatedFloors();
-    pushUndoSnapshot(JSON.stringify(snapshotState()));
+    pushUndoSnapshot(beforeSnap,true);
     calc(null,null,true);
   };
   r.append(
@@ -459,24 +521,40 @@ function updS(sv,skipCalc=false){
   }
   qa('.hr').forEach(r=>sHO(r)); if(!skipCalc)calc(null,null,true);
 }
+
+function fairTargets(total, n){
+  const base=Math.floor(total/n), rem=total%n;
+  return Array.from({length:n},(_,i)=>base+(i<rem?1:0));
+}
+
 const pts=s=>s.tO+s.tS+s.tE*.5;
 function alc(st,tot,k,cap,opts={}){
   const {avg=0,avgO=0,avgS=0,extraTracker=null}=opts;
   while(tot>0){
     const eligible=st.filter(s=>cap(s)>0);if(!eligible.length)break;
-    let pool=eligible;if(extraTracker){const fresh=eligible.filter(s=>!(extraTracker.get(s)?.size));if(fresh.length)pool=fresh}
+    let pool=eligible;
+    if(extraTracker){
+      const fresh=eligible.filter(s=>!(extraTracker.get(s.oi)?.size));
+      if(fresh.length)pool=fresh;
+    }
     const chosen=pool.slice().sort((a,b)=>{
       const pa=pts(a),pb=pts(b);
-      if(Math.abs(pa-pb)>=1)return pa-pb; // Help-aware total fairness first
+      if(Math.abs(pa-pb)>=1)return pa-pb;
       if(k==='tE'){if(a.tE!==b.tE)return a.tE-b.tE;if(avg>0){const ua=pa<avg?0:1,ub=pb<avg?0:1;if(ua!==ub)return ua-ub}return pa-pb}
       if(k==='tS'&&avgO>0){const ao=a.tO>avgO?1:0,bo=b.tO>avgO?1:0;if(ao!==bo)return ao-bo}
       if(k==='tO'){const as=(a.tS>(a.bS??0)||(avgS>0&&a.tS>avgS))?1:0,bs=(b.tS>(b.bS??0)||(avgS>0&&b.tS>avgS))?1:0;if(as!==bs)return as-bs}
-      if(extraTracker){const ca=extraTracker.get(a)?.size||0,cb=extraTracker.get(b)?.size||0;if(ca!==cb)return ca-cb}
+      if(extraTracker){const ca=extraTracker.get(a.oi)?.size||0,cb=extraTracker.get(b.oi)?.size||0;if(ca!==cb)return ca-cb}
       return pa-pb;
     })[0];
-    chosen[k]++;if(extraTracker){if(!extraTracker.has(chosen))extraTracker.set(chosen,new Set());extraTracker.get(chosen).add(k)}tot--;
+    chosen[k]++;
+    if(extraTracker){
+      if(!extraTracker.has(chosen.oi))extraTracker.set(chosen.oi,new Set());
+      extraTracker.get(chosen.oi).add(k);
+    }
+    tot--;
   }
 }
+
 function takeFromFloor(fl,s,fi,need,useE){
   const f=fl[fi];if(!f)return;
   const to=Math.min(need.o,f.o);f.o-=to;s.map[fi].o+=to;s.cO+=to;need.o-=to;
@@ -513,7 +591,15 @@ function adj(r,tp,cur,d){
     calc(null,null,true);
   }
 }
-function snapshotState(){return{ue:uE,ul:uL,date:$('dt').value,t:$('st').value,f:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),s:qa('.sr').map(r=>({n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o'}))}}
+function snapshotState(){
+  return{
+    ue:uE,ul:uL,hasCalc:!!hasCalc,date:$('dt').value,t:$('st').value,
+    f:qa('.fr').map(r=>({n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),
+    s:qa('.sr').map(r=>({n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),
+    h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o'}))
+  };
+}
+
 function calc(fr,ptp,markDirty=false){
   const rFl=gRF(),aSr=qa('.sr');if(!rFl.length||!aSr.length)return;
   if(markDirty&&!isApplyingRemote){scheduleCloudPush();if(hasCalc){isSaved=false;syncShareState()}}
@@ -525,18 +611,47 @@ function calc(fr,ptp,markDirty=false){
   let tHO=0,tHS=0;
   st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;s.hS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;s.hO+=tk;tHO+=tk}}}));
   const pO=fl.reduce((a,b)=>a+b.o,0),pS=fl.reduce((a,b)=>a+b.s,0),tE=uE?fl.reduce((a,b)=>a+b.e,0):0;
-  const gO=pO+tHO,tS=pS+tHS,avg=(gO+tS+tE*.5)/(sr.length||1),avgO=gO/(sr.length||1),avgS=tS/(sr.length||1);
-  // Count help rooms inside each staff's target budget so remaining pool balances total workload
+  const gO=pO+tHO,tS=pS+tHS,nAct=st.length||1;
+  const avg=(gO+tS+tE*.5)/nAct,avgO=gO/nAct,avgS=tS/nAct;
   const extraTracker=new Map();
-  const bs=st.map(s=>({noS:s.noS,cap:s.cap,tO:s.cO,tS:s.cS,tE:0,bO:s.cO,bS:s.cS,bE:0}));
-  alc(bs,pO,'tO',s=>s.cap-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
-  alc(bs,pS,'tS',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
-  if(uE)alc(bs,tE,'tE',s=>s.noS?0:s.cap-(s.tO+s.tS+s.tE),{avg,avgO,avgS,extraTracker});
-  st.forEach((s,i)=>{s.bO=bs[i].tO;s.bS=bs[i].tS;s.bE=bs[i].tE;s.tO=s.r.dataset.co!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO});
-  alc(st.filter(s=>s.r.dataset.co===undefined),gO-st.reduce((a,b)=>a+b.tO,0),'tO',s=>Math.min(s.cO1-s.tO,s.cap-(s.tO+s.tS+s.tE)),{avgO,avgS,extraTracker});
-  st.forEach(s=>{s.tS=(s.r.dataset.cs!==undefined&&!s.noS)?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS});
-  alc(st.filter(s=>s.r.dataset.cs===undefined),tS-st.reduce((a,b)=>a+b.tS,0),'tS',s=>s.noS?0:Math.min(s.cS1,s.cap)-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
-  if(uE){st.forEach(s=>{if(s.r.dataset.ce!==undefined&&!s.noS)s.tE=Math.min(tE,s.cE1)});alc(st.filter(s=>s.r.dataset.ce===undefined),tE-st.reduce((a,b)=>a+b.tE,0),'tE',s=>s.noS?0:Math.min(s.cE1,s.cap)-(s.tO+s.tS+s.tE),{avg,avgO,avgS,extraTracker})}
+
+  // Fair Out targets first
+  const oTargets=fairTargets(gO,nAct);
+  st.forEach((s,i)=>{
+    if(s.r.dataset.co!==undefined) s.tO=Math.max(s.cO,Math.min(gO,s.cO1));
+    else s.tO=Math.max(s.cO,Math.min(s.cO1,s.cap,oTargets[i]));
+  });
+  let remO=gO-st.reduce((a,b)=>a+b.tO,0);
+  if(remO>0) alc(st.filter(s=>s.r.dataset.co===undefined),remO,'tO',s=>Math.min(s.cO1-s.tO,s.cap-(s.tO+s.tS+s.tE)),{avgO,avgS,extraTracker});
+  while(remO<0){
+    const hi=st.filter(s=>s.r.dataset.co===undefined&&s.tO>s.cO).sort((a,b)=>b.tO-a.tO)[0];
+    if(!hi)break; hi.tO--; remO++;
+  }
+
+  // Fair Stay targets next (respecting No Stay)
+  const stayElig=st.filter(s=>!s.noS);
+  const sTargets=fairTargets(tS,stayElig.length||1);
+  let si=0;
+  st.forEach(s=>{
+    if(s.noS){s.tS=s.cS;return}
+    const tgt=sTargets[si++]??0;
+    if(s.r.dataset.cs!==undefined) s.tS=Math.max(s.cS,Math.min(tS,s.cS1));
+    else s.tS=Math.max(s.cS,Math.min(s.cS1,s.cap-s.tO,tgt));
+  });
+  let remS=tS-st.reduce((a,b)=>a+b.tS,0);
+  if(remS>0) alc(st.filter(s=>s.r.dataset.cs===undefined),remS,'tS',s=>s.noS?0:Math.min(s.cS1,s.cap)-(s.tO+s.tS+s.tE),{avgO,avgS,extraTracker});
+  while(remS<0){
+    const hi=st.filter(s=>s.r.dataset.cs===undefined&&!s.noS&&s.tS>s.cS).sort((a,b)=>b.tS-a.tS)[0];
+    if(!hi)break; hi.tS--; remS++;
+  }
+
+  // Eco allocation
+  if(uE){
+    st.forEach(s=>{if(s.r.dataset.ce!==undefined&&!s.noS)s.tE=Math.min(tE,s.cE1)});
+    const remE=tE-st.reduce((a,b)=>a+b.tE,0);
+    if(remE>0) alc(st.filter(s=>s.r.dataset.ce===undefined),remE,'tE',s=>s.noS?0:Math.min(s.cE1,s.cap)-(s.tO+s.tS+s.tE),{avg,avgO,avgS,extraTracker});
+  }
+
   dstAll(fl,st,uE);rO=fl.reduce((a,b)=>a+b.o,0);rS=fl.reduce((a,b)=>a+b.s,0);rE=uE?fl.reduce((a,b)=>a+b.e,0):0;
   const rb=$('rm');rb.innerHTML='';
   if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`,`Stay:${rS}`];if(uE)rt.push(`Eco:${rE}`);rb.append(`Remaining [${rt.join(', ')}] Assign to? `);st.forEach(s=>{if(s.r===fr||((ptp==='s'||ptp==='e')&&s.noS))return;const b=bt('aj ap','+ '+s.name,()=>{const k=ptp||(rO?'o':(rS?'s':'e'));const curVal=k==='o'?s.cO:(k==='s'?s.cS:s.cE);s.r.dataset['c'+k]=curVal+1;calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';
@@ -560,22 +675,61 @@ function calc(fr,ptp,markDirty=false){
     ln.push(`👤 *${s.name}*${nt} — *${tot}* (O:${s.cO}, S:${s.cS}${uE?`, E:${s.cE}`:''})\n   ${pt.length?pt.join(' • '):'0'}`);
     staffTotals.push({name:s.name,o:s.cO,s:s.cS,e:uE?s.cE:0,tot});
   });
-  tx=ln.join('\n'); window.__lastStaffTotals=staffTotals; syncShareState();
+  tx=ln.join('\n');
+  window.__lastStaffTotals=staffTotals;
+  backupResultBox();
+  $('resBox').classList.add('show');
+  syncShareState();
 }
 
 async function saveReport(){
+  ensureResultBoxVisible();
   if(!hasCalc||!tx)return;
+  backupResultBox();
   clearTimeout(pushTimer); pushTimer=null;
   const entry={id:Date.now(),date:$('dt').value,savedAt:new Date().toLocaleTimeString(),by:session?.staffName||'Staff',summary:$('sum').textContent,staffTotals:window.__lastStaffTotals||[]};
   const next=[entry,...reportCache].slice(0,200);
-  await pushCloud(next,true); isSaved=true; syncShareState(); flushPendingRemote();
+  await pushCloud(next,true);
+  isSaved=true;
+  ensureResultBoxVisible();
+  syncShareState();
+  if(!isSharing&&Date.now()>=shareGraceUntil)flushPendingRemote();
 }
+
+const shr=async()=>{
+  ensureResultBoxVisible();
+  if(!isSaved||!tx){syncShareState();return}
+  backupResultBox();
+  isSharing=true;
+  shareGraceUntil=Date.now()+4000;
+  try{
+    if(navigator.share){
+      await navigator.share({title:'Room Distribution',text:tx});
+    }else if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(tx);
+      $('bs').textContent='Copied';
+      setTimeout(()=>{$('bs').textContent='LINE/WA Share'},1500);
+    }
+  }catch(_){}
+  finally{
+    isSharing=false;
+    shareGraceUntil=Date.now()+2000;
+    ensureResultBoxVisible();
+    setTimeout(()=>{if(!isSharing&&Date.now()>=shareGraceUntil)flushPendingRemote()},2100);
+  }
+};
 
 document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=>x.classList.remove('open'))}});
 document.addEventListener('focusout',()=>setTimeout(flushPendingRemote,120));
-const shr=()=>{if(!isSaved||!tx){syncShareState();return}if(navigator.share)navigator.share({title:'Room Distribution',text:tx}).catch(()=>{});else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(tx);$('bs').textContent='Copied';setTimeout(()=>$('bs').textContent='LINE/WA Share',1500)}};
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    ensureResultBoxVisible();
+    setTimeout(()=>{if(!isSharing&&Date.now()>=shareGraceUntil)flushPendingRemote()},500);
+  }
+});
+
 const ref=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));actKey='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true)};
-const rst=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));actKey='';hasCalc=false;isSaved=false;tx='';$('resBox').classList.remove('show');qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');qa('.fchk').forEach(c=>c.checked=false);renderUpdatedFloors();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true);syncShareState()};
+const rst=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));actKey='';hasCalc=false;isSaved=false;tx='';lastResultBackup=null;$('resBox').classList.remove('show');qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');qa('.fchk').forEach(c=>c.checked=false);renderUpdatedFloors();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true);syncShareState()};
 
 window.addEventListener('beforeunload',stopLiveStream);
 window.onload=()=>{
