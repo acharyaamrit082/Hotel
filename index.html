@@ -658,26 +658,43 @@ function calc(fr,ptp,markDirty=false){
     st.forEach(s=>s.tE=0);
   }
 
-  let tGuard=800;
-  while(tGuard-- > 0){
-    const totals=st.map(s=>s.tO+s.tS+(uE?s.tE:0));
-    const maxV=Math.max(...totals), minV=Math.min(...totals);
-    if(maxV-minV<=1)break;
+  // Cap/locked staff लाई छोडेर बाँकी सबैलाई ±1 भित्र मिलाउने exact smoothing pass
+  let tGuard = 800;
+  while (tGuard-- > 0) {
+    const canGive = st.filter(s =>
+      (s.tO > s.cO && s.r.dataset.co === undefined) ||
+      (!s.noS && s.tS > s.cS && s.r.dataset.cs === undefined) ||
+      (uE && !s.noS && s.tE > s.cE && s.r.dataset.ce === undefined)
+    );
+    const canTake = st.filter(s =>
+      (s.tO + s.tS + (uE ? s.tE : 0)) < s.cap &&
+      (
+        s.r.dataset.co === undefined ||
+        (!s.noS && s.r.dataset.cs === undefined) ||
+        (uE && !s.noS && s.r.dataset.ce === undefined)
+      )
+    );
+    if (!canGive.length || !canTake.length) break;
 
-    const hi=st[totals.indexOf(maxV)], lo=st[totals.indexOf(minV)];
-    let moved=false;
+    canGive.sort((a, b) => (b.tO + b.tS + (uE ? b.tE : 0)) - (a.tO + a.tS + (uE ? a.tE : 0)));
+    canTake.sort((a, b) => (a.tO + a.tS + (uE ? a.tE : 0)) - (b.tO + b.tS + (uE ? b.tE : 0)));
 
-    if(uE && !lo.noS && lo.r.dataset.ce===undefined && hi.r.dataset.ce===undefined &&
-       hi.tE>0 && (lo.tO+lo.tS+lo.tE+1)<=lo.cap){
-      hi.tE--; lo.tE++; moved=true;
-    }else if(!lo.noS && lo.r.dataset.cs===undefined && hi.r.dataset.cs===undefined &&
-       hi.tS>0 && (lo.tO+lo.tS+lo.tE+1)<=lo.cap){
-      hi.tS--; lo.tS++; moved=true;
-    }else if(lo.r.dataset.co===undefined && hi.r.dataset.co===undefined &&
-       hi.tO>0 && (lo.tO+lo.tS+lo.tE+1)<=lo.cap){
-      hi.tO--; lo.tO++; moved=true;
+    const hi = canGive[0];
+    const lo = canTake[0];
+    const hiTot = hi.tO + hi.tS + (uE ? hi.tE : 0);
+    const loTot = lo.tO + lo.tS + (uE ? lo.tE : 0);
+
+    if (hiTot - loTot <= 1) break;
+
+    if (uE && !lo.noS && lo.r.dataset.ce === undefined && hi.r.dataset.ce === undefined && hi.tE > hi.cE) {
+      hi.tE--; lo.tE++;
+    } else if (!lo.noS && lo.r.dataset.cs === undefined && hi.r.dataset.cs === undefined && hi.tS > hi.cS) {
+      hi.tS--; lo.tS++;
+    } else if (lo.r.dataset.co === undefined && hi.r.dataset.co === undefined && hi.tO > hi.cO) {
+      hi.tO--; lo.tO++;
+    } else {
+      break;
     }
-    if(!moved)break;
   }
 
   dstAll(fl,st,uE);rO=fl.reduce((a,b)=>a+b.o,0);rS=fl.reduce((a,b)=>a+b.s,0);rE=uE?fl.reduce((a,b)=>a+b.e,0):0;
