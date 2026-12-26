@@ -105,6 +105,7 @@ th{background:#0040dd;color:#fff}
       <div class="row" style="margin:0">
         <h2>Room Distribution</h2>
         <span class="badge" id="branchBadge">-</span>
+        <span id="onlineUsers" style="font-size:11px;color:#0040dd;font-weight:600">Online: -</span>
         <span id="syncStatus" style="font-size:11px;color:#1e8e3e;font-weight:600">Connecting...</span>
       </div>
       <div class="row" style="margin:0">
@@ -201,8 +202,8 @@ const q=(s,p=document)=>p.querySelector(s);
 const bt=(c,t,f)=>mk('button',{type:'button',className:c,textContent:t,onclick:f});
 
 let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false;
-let session=null, pushTimer=null, undoTimer=null, sse=null;
-let lastUpdatedAt='', lastStateKey='', isApplyingRemote=false, pendingRemoteRow=null;
+let session=null, pushTimer=null, undoTimer=null, hbTimer=null, sse=null;
+let presenceMap={}, lastUpdatedAt='', lastStateKey='', isApplyingRemote=false, pendingRemoteRow=null;
 let lastResultBackup=null, isSharing=false, shareGraceUntil=0;
 let undoStack=[], redoStack=[], isHistoryAction=false;
 const clientId='c_'+Math.random().toString(36).slice(2,9);
@@ -211,6 +212,43 @@ const hasActiveInputFocus=()=>{const el=document.activeElement;return !!(el&&$('
 const rtdbUrl=p=>`${RTDB_URL.replace(/\/+$/,'')}/${p.replace(/^\/+/,'')}.json`;
 async function rtdbReq(p,m='GET',b=null){const o={method:m,headers:{'Content-Type':'application/json'}};if(b!==null)o.body=JSON.stringify(b);const r=await fetch(rtdbUrl(p),o);if(!r.ok)throw new Error(await r.text()||`HTTP ${r.status}`);return r.json()}
 async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+function sendPresence(remove=false){
+  if(!session)return;
+  const path=`branch_rooms/${encodeURIComponent(session.branchKey)}/presence/${encodeURIComponent(clientId)}`;
+  if(remove){
+    fetch(rtdbUrl(path),{method:'DELETE',keepalive:true}).catch(()=>{});
+    return;
+  }
+  const now=Date.now();
+  const payload={name:session.staffName||'Staff',clientId,at:now,lastSeen:new Date(now).toLocaleTimeString()};
+  presenceMap[clientId]=payload;
+  renderPresence();
+  rtdbReq(path,'PUT',payload).catch(()=>{});
+}
+
+function renderPresence(){
+  const el=$('onlineUsers');if(!el)return;
+  const now=Date.now(), staleMs=60000;
+  const active=Object.values(presenceMap||{})
+    .filter(p=>p&&p.name&&(now-(Number(p.at)||0))<staleMs)
+    .sort((a,b)=>a.name.localeCompare(b.name));
+  if(!active.length){el.textContent='Online: -';el.title='';return}
+  const names=active.map(p=>p.clientId===clientId?`${p.name} (you)`:p.name);
+  el.textContent=`Online (${active.length}): ${names.join(', ')}`;
+  el.title=active.map(p=>`${p.name} — ${p.lastSeen||''}`).join('\n');
+}
+
+function startPresenceLoop(){
+  stopPresenceLoop();
+  sendPresence(false);
+  hbTimer=setInterval(()=>{
+    if(!document.hidden&&session)sendPresence(false);
+    renderPresence();
+  },15000);
+}
+
+function stopPresenceLoop(){clearInterval(hbTimer);hbTimer=null}
 
 function backupResultBox(){
   if(!hasCalc||!tx||!$('tb').children.length)return;
@@ -234,7 +272,19 @@ function startLiveStream(){
   if(!session)return;
   stopLiveStream();
   sse=new EventSource(rtdbUrl(`branch_rooms/${encodeURIComponent(session.branchKey)}`));
-  const onMsg=e=>{try{const m=JSON.parse(e.data);if(!m||!m.data)return;if(m.path==='/')applyRemoteRow(m.data);else if(m.path==='/state')applyRemoteRow({branch_name:session.branchName,pin_hash:session.pinHash,state:m.data,updated_at:String(Date.now())})}catch(_){}};
+  const onMsg=e=>{
+    try{
+      const m=JSON.parse(e.data);if(!m)return;
+      if(m.path==='/'){applyRemoteRow(m.data);return}
+      if(m.path==='/presence'){presenceMap=m.data||{};renderPresence();return}
+      if(m.path&&m.path.startsWith('/presence/')){
+        const k=decodeURIComponent(m.path.slice('/presence/'.length).split('/')[0]||'');
+        if(k){if(m.data===null)delete presenceMap[k];else presenceMap[k]=m.data;renderPresence()}
+        return;
+      }
+      if(m.path==='/state'&&m.data)applyRemoteRow({branch_name:session.branchName,pin_hash:session.pinHash,state:m.data,updated_at:String(Date.now())});
+    }catch(_){}
+  };
   sse.addEventListener('put',onMsg); sse.addEventListener('patch',onMsg);
   sse.onerror=()=>{$('syncStatus').textContent='Reconnecting...'};
 }
@@ -316,12 +366,14 @@ async function loginBranch(){
 function enterApp(row){
   $('loginBox').style.display='none'; $('appBox').classList.add('show');
   $('branchBadge').textContent=`Branch: ${session.branchName}`;
-  applyRemoteRow(row,true); startLiveStream();
+  applyRemoteRow(row,true); startPresenceLoop(); startLiveStream();
 }
 
 function logoutBranch(){
-  stopLiveStream(); clearTimeout(pushTimer); pushTimer=null; clearTimeout(undoTimer); undoTimer=null;
-  session=null; lastUpdatedAt=''; lastStateKey=''; pendingRemoteRow=null; lastResultBackup=null;
+  sendPresence(true); stopPresenceLoop(); stopLiveStream();
+  clearTimeout(pushTimer); pushTimer=null; clearTimeout(undoTimer); undoTimer=null;
+  session=null; presenceMap={}; renderPresence();
+  lastUpdatedAt=''; lastStateKey=''; pendingRemoteRow=null; lastResultBackup=null;
   isSharing=false; shareGraceUntil=0; undoStack=[]; redoStack=[];
   localStorage.removeItem(SESSION_K);
   $('appBox').classList.remove('show'); $('loginBox').style.display='block'; loadBranchList();
@@ -330,6 +382,7 @@ function logoutBranch(){
 function applyRemoteRow(row,force=false){
   if(!row)return;
   if(row.pin_hash&&session&&row.pin_hash!==session.pinHash){logoutBranch();return}
+  if(row.presence&&typeof row.presence==='object'){presenceMap=row.presence;renderPresence()}
   if(!force&&row.updated_by&&row.updated_by===clientId){ensureResultBoxVisible();return}
   if(!force&&row.updated_at&&row.updated_at===lastUpdatedAt){ensureResultBoxVisible();return}
   if(!force&&(isSharing||Date.now()<shareGraceUntil||pushTimer||hasActiveInputFocus())){
@@ -663,6 +716,8 @@ document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=
 document.addEventListener('focusout',()=>setTimeout(flushPendingRemote,120));
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden){
+    sendPresence(false);
+    renderPresence();
     ensureResultBoxVisible();
     setTimeout(()=>{if(!isSharing&&Date.now()>=shareGraceUntil)flushPendingRemote()},500);
   }
@@ -694,12 +749,12 @@ const shr=async()=>{
 const ref=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));actKey='';qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true)};
 const rst=()=>{pushUndoSnapshot(JSON.stringify(snapshotState()));actKey='';hasCalc=false;tx='';lastResultBackup=null;$('resBox').classList.remove('show');qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');qa('.fchk').forEach(c=>c.checked=false);renderUpdatedFloors();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');qa('.sr').forEach(r=>['co','cs','ce'].forEach(k=>delete r.dataset[k]));calc(null,null,true);syncShareState()};
 
-window.addEventListener('beforeunload',stopLiveStream);
+window.addEventListener('beforeunload',()=>{stopPresenceLoop();stopLiveStream();sendPresence(true)});
 window.onload=()=>{
   loadBranchList(); syncUndoButtons();
   try{
     const saved=JSON.parse(localStorage.getItem(SESSION_K)||'null');
-    if(saved?.branchKey&&saved?.pinHash){session=saved;$('loginBox').style.display='none';$('appBox').classList.add('show');$('branchBadge').textContent=`Branch: ${session.branchName}`;pullCloud(true);startLiveStream()}
+    if(saved?.branchKey&&saved?.pinHash){session=saved;$('loginBox').style.display='none';$('appBox').classList.add('show');$('branchBadge').textContent=`Branch: ${session.branchName}`;startPresenceLoop();pullCloud(true);startLiveStream()}
   }catch(_){}
 };
 </script>
