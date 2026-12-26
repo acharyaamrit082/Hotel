@@ -658,18 +658,23 @@ function calc(fr,ptp,markDirty=false){
     st.forEach(s=>s.tE=0);
   }
 
-  let tGuard=400;
+  let tGuard=800;
   while(tGuard-- > 0){
     const totals=st.map(s=>s.tO+s.tS+(uE?s.tE:0));
     const maxV=Math.max(...totals), minV=Math.min(...totals);
     if(maxV-minV<=1)break;
+
     const hi=st[totals.indexOf(maxV)], lo=st[totals.indexOf(minV)];
     let moved=false;
-    if(uE && !lo.noS && lo.r.dataset.ce===undefined && hi.r.dataset.ce===undefined && hi.tE>hi.cE && lo.tO+lo.tS+lo.tE<lo.cap){
+
+    if(uE && !lo.noS && lo.r.dataset.ce===undefined && hi.r.dataset.ce===undefined &&
+       hi.tE>0 && (lo.tO+lo.tS+lo.tE+1)<=lo.cap){
       hi.tE--; lo.tE++; moved=true;
-    }else if(!lo.noS && lo.r.dataset.cs===undefined && hi.r.dataset.cs===undefined && hi.tS>hi.cS && lo.tO+lo.tS+lo.tE<lo.cap){
+    }else if(!lo.noS && lo.r.dataset.cs===undefined && hi.r.dataset.cs===undefined &&
+       hi.tS>0 && (lo.tO+lo.tS+lo.tE+1)<=lo.cap){
       hi.tS--; lo.tS++; moved=true;
-    }else if(lo.r.dataset.co===undefined && hi.r.dataset.co===undefined && hi.tO>hi.cO && lo.tO+lo.tS+lo.tE<lo.cap){
+    }else if(lo.r.dataset.co===undefined && hi.r.dataset.co===undefined &&
+       hi.tO>0 && (lo.tO+lo.tS+lo.tE+1)<=lo.cap){
       hi.tO--; lo.tO++; moved=true;
     }
     if(!moved)break;
