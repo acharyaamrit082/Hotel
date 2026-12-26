@@ -497,7 +497,6 @@ function fairTargets(total, n){
 
 const pts=s=>s.tO+s.tS+s.tE*.5;
 
-// Hamilton / Largest-Remainder-style balance pass with exact cap clamp
 function balanceBucket(st, total, prop, minProp, capFn, lockCheck){
   const eligAll=st.filter(s=>!lockCheck(s));
   const n=eligAll.length;
@@ -588,14 +587,12 @@ function calc(fr,ptp,markDirty=false){
   const pO=fl.reduce((a,b)=>a+b.o,0),pS=fl.reduce((a,b)=>a+b.s,0),tE=uE?fl.reduce((a,b)=>a+b.e,0):0;
   const gO=pO+tHO,tS=pS+tHS;
 
-  // Seed overrides
   st.forEach(s=>{
     s.tO=s.r.dataset.co!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;
     s.tS=(s.noS)?s.cS:(s.r.dataset.cs!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);
     s.tE=(uE&&!s.noS&&s.r.dataset.ce!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE;
   });
 
-  // Exact Cap Clamp + Hamilton/Largest-Remainder balance pass for Out, Stay, Eco
   balanceBucket(st, gO, 'tO', 'cO', s=>Math.min(s.cO1, s.cap-(s.tS+s.tE)), s=>s.r.dataset.co!==undefined);
   balanceBucket(st, tS, 'tS', 'cS', s=>s.noS?0:Math.min(s.cS1, s.cap-(s.tO+s.tE)), s=>s.noS||s.r.dataset.cs!==undefined);
   if(uE){
@@ -604,7 +601,6 @@ function calc(fr,ptp,markDirty=false){
     st.forEach(s=>s.tE=0);
   }
 
-  // Final total-workload ±1 smoothing pass across non-locked buckets
   let tGuard=400;
   while(tGuard-- > 0){
     const totals=st.map(s=>s.tO+s.tS+(uE?s.tE:0));
@@ -629,10 +625,16 @@ function calc(fr,ptp,markDirty=false){
   const sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''} | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}${uE?` | Eco: ${tE}`:''} | Total: ${gO+tS+tE}`;
   $('sum').textContent=sum;$('tb').innerHTML='';
   const branchLabel=session?.branchName||'Branch';
-  const ln=[`🏨 *${branchLabel} — Room Distribution* (${$('dt').value})`,`📊 ${sum}`,'────────────────────'];
+  const ln=[
+    `🏨 *${branchLabel} — Room Distribution*`,
+    `📅 ${$('dt').value}`,
+    `📊 ${sum}`,
+    '━━━━━━━━━━━━━━━',
+    ''
+  ];
   st.forEach(s=>{
     const tr=mk('tr'),td3=mk('td'),pt=[];
-    s.map.forEach((m,j)=>{if(m.o||m.s||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`${fl[j].name} (${p.join(', ')})`)}});
+    s.map.forEach((m,j)=>{if(m.o||m.s||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`   • ${fl[j].name}: ${p.join(', ')}`)}});
     if(!td3.children.length)td3.textContent='0';
     const tot=s.cO+s.cS+(uE?s.cE:0),nt=(s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');
     s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;
@@ -641,9 +643,17 @@ function calc(fr,ptp,markDirty=false){
     tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',innerHTML:`${l}: <b>${v}</b>`,title:'Tap to adjust',onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});
     const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));
     tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);
-    ln.push(`👤 *${s.name}*${nt} — *${tot}* (O:${s.cO}, S:${s.cS}${uE?`, E:${s.cE}`:''})\n   ${pt.length?pt.join(' • '):'0'}`);
+
+    const counts=[`O: ${s.cO}`,`S: ${s.cS}`];
+    if(uE)counts.push(`E: ${s.cE}`);
+    ln.push(
+      `👤 *${s.name}* (${s.fn})${nt} — *${tot}*`,
+      `   ${counts.join(' | ')}`,
+      ...(pt.length?pt:['   • 0']),
+      ''
+    );
   });
-  tx=ln.join('\n');
+  tx=ln.join('\n').trim();
   backupResultBox();
   $('resBox').classList.add('show');
   syncShareState();
