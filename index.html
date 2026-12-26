@@ -508,8 +508,6 @@ function addF(n='',o='',s='',e='',dd='',lo='',done=false){
   const cw=mk('span',{className:'chk-w'});cw.append(chk);
   const beforeSnap=JSON.stringify(snapshotState());
   const onNum=()=>{
-    const hasVal=[q('.fo',r),q('.fs',r),q('.fe',r),q('.flo',r),q('.fdd',r)].some(inp=>(+inp.value||0)>0);
-    chk.checked=hasVal;
     renderUpdatedFloors();
     pushUndoSnapshot(beforeSnap,true);
     calc(null,null,true);
