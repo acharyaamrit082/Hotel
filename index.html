@@ -194,6 +194,7 @@ th{background:#0040dd;color:#fff}
 const RTDB_URL = 'https://hotel-room-fb040-default-rtdb.firebaseio.com';
 const ADMIN_MASTER_PIN = '1998';
 const SESSION_K = 'rm_rtdb_pro_session_v1';
+const CID_K = 'rm_rtdb_cid_v1';
 
 const $=id=>document.getElementById(id);
 const mk=(t,p={})=>Object.assign(document.createElement(t),p);
@@ -206,7 +207,7 @@ let session=null, pushTimer=null, undoTimer=null, hbTimer=null, sse=null;
 let presenceMap={}, lastUpdatedAt='', lastStateKey='', isApplyingRemote=false, pendingRemoteRow=null;
 let lastResultBackup=null, isSharing=false, shareGraceUntil=0;
 let undoStack=[], redoStack=[], isHistoryAction=false;
-const clientId='c_'+Math.random().toString(36).slice(2,9);
+const clientId=(()=>{try{let id=localStorage.getItem(CID_K);if(!id){id='c_'+Math.random().toString(36).slice(2,9);localStorage.setItem(CID_K,id)}return id}catch(_){return 'c_'+Math.random().toString(36).slice(2,9)}})();
 
 const hasActiveInputFocus=()=>{const el=document.activeElement;return !!(el&&$('appBox').contains(el)&&(el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='TEXTAREA'))};
 const rtdbUrl=p=>`${RTDB_URL.replace(/\/+$/,'')}/${p.replace(/^\/+/,'')}.json`;
@@ -230,9 +231,14 @@ function sendPresence(remove=false){
 function renderPresence(){
   const el=$('onlineUsers');if(!el)return;
   const now=Date.now(), staleMs=60000;
-  const active=Object.values(presenceMap||{})
-    .filter(p=>p&&p.name&&(now-(Number(p.at)||0))<staleMs)
-    .sort((a,b)=>a.name.localeCompare(b.name));
+  const byKey=new Map();
+  Object.values(presenceMap||{}).forEach(p=>{
+    if(!p||!p.name||(now-(Number(p.at)||0))>=staleMs)return;
+    const dedupKey=`${(p.name||'').trim().toLowerCase()}|${p.clientId||''}`;
+    const prev=byKey.get(dedupKey);
+    if(!prev||(Number(p.at)||0)>(Number(prev.at)||0))byKey.set(dedupKey,p);
+  });
+  const active=[...byKey.values()].sort((a,b)=>a.name.localeCompare(b.name));
   if(!active.length){el.textContent='Online: -';el.title='';return}
   const names=active.map(p=>p.clientId===clientId?`${p.name} (you)`:p.name);
   el.textContent=`Online (${active.length}): ${names.join(', ')}`;
