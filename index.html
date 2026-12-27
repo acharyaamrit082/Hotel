@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Room Distribution (Smooth Pro v3.3 Live)</title>
+<title>Room Distribution (Smooth Pro v3.3 Live Fixed)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -103,7 +103,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
           <button type="button" class="et" id="eb" onclick="tE()">Eco: ON</button>
           <button type="button" class="lt" id="lb" onclick="tL()">LO: ON</button>
         </div>
-        <input type="date" id="dt" onchange="sendSubPatch('state',{date:this.value})" style="max-width:132px;font-size:12px;padding:6px">
+        <input type="date" id="dt" onchange="sendSubPatch('state',{date:this.value},true)" style="max-width:132px;font-size:12px;padding:6px">
         <button type="button" class="p" style="padding:6px 10px;font-size:12px" onclick="toggleHistory()">History</button>
         <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="toggleAuditLog()">Logs</button>
         <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="pullCloud(true)">Sync</button>
@@ -258,8 +258,8 @@ function applyNamesLockUI(){
 }
 function toggleNamesLock(){
   if(namesLocked){if(!confirm('Floor र Staff को नाम UNLOCK गरेर edit गर्ने हो?'))return;namesLocked=false;writeAudit('Unlocked names')}
-  else{namesLocked=true;saveNamesBackup();sendSubPatch('state',{f:snapshotState().f,s:snapshotState().s,namesLocked:true});writeAudit('Locked names')}
-  applyNamesLockUI();sendSubPatch('state',{namesLocked});
+  else{namesLocked=true;saveNamesBackup();sendSubPatch('state',{f:snapshotState().f,s:snapshotState().s,namesLocked:true},true);writeAudit('Locked names')}
+  applyNamesLockUI();sendSubPatch('state',{namesLocked},true);
 }
 
 function applyModeFlags(){
@@ -410,7 +410,7 @@ function renderPresence(){
 function startPresenceLoop(){
   stopPresenceLoop();sendPresence(false);
   hbTimer=setInterval(()=>{if(!document.hidden&&session)sendPresence(false);renderPresence()},20000);
-  pollTimer=setInterval(()=>{if(!document.hidden&&session&&!hasActiveTyping()&&Date.now()-lastLocalPatchAt>2500)smartPoll()},3500);
+  pollTimer=setInterval(()=>{if(!document.hidden&&session&&Date.now()-lastLocalPatchAt>1500)smartPoll()},3500);
 }
 function stopPresenceLoop(){clearInterval(hbTimer);clearInterval(pollTimer);hbTimer=null;pollTimer=null}
 
@@ -418,7 +418,7 @@ async function smartPoll(){
   if(!session||!navigator.onLine)return;
   try{
     const meta=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/updated_at`);
-    if(meta&&meta!==lastUpdatedAt&&Date.now()-lastLocalPatchAt>2500)pullCloud(false);
+    if(meta&&meta!==lastUpdatedAt&&Date.now()-lastLocalPatchAt>1500)pullCloud(false);
   }catch(_){}
 }
 
@@ -489,11 +489,16 @@ function applyRemoteRow(row,force=false){
   if(!row)return;
   if(row.pin_hash&&session&&row.pin_hash!==session.pinHash){logoutBranch();return}
   if(row.presence&&typeof row.presence==='object'){presenceMap=row.presence;renderPresence()}
+  const remoteF=row.state?.f?(Array.isArray(row.state.f)?row.state.f:Object.values(row.state.f)):[];
+  const remoteH=row.state?.h?(Array.isArray(row.state.h)?row.state.h:Object.values(row.state.h)):[];
+  remoteF.forEach(x=>{if(x?.id&&x.done)dirtyFloors.delete(x.id)});
+  remoteH.forEach(x=>{if(x?.id&&x.done)dirtyHelps.delete(x.id)});
   if(!force&&row.updated_by&&row.updated_by===clientId){ensureResultBoxVisible();return}
   if(!force&&row.updated_at&&row.updated_at===lastUpdatedAt){ensureResultBoxVisible();return}
-  if(!force&&(isSharing||Date.now()<shareGraceUntil||hasActiveTyping())){hasPendingRemote=true;return}
+  if(!force&&(isSharing||Date.now()<shareGraceUntil)){hasPendingRemote=true;return}
   hasPendingRemote=false;
   lastUpdatedAt=row.updated_at||String(Date.now());
+  floorCache=remoteF.map((x,i)=>({...x,id:x?.id||floorCache[i]?.id||uid('fl')}));
   isApplyingRemote=true;loadState(row.state||defaultState());isApplyingRemote=false;
   ensureResultBoxVisible();$('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
 }
@@ -586,11 +591,13 @@ function updF(fv,skipSync=false){
   if(existing.length===c){
     existing.forEach((r,i)=>{
       const item=floorCache[i];if(!item)return;
+      if(item.id)r.dataset.fid=item.id;
       const fn=q('.fn',r);if(fn&&document.activeElement!==fn&&item.n!==undefined)fn.value=item.n;
       if(item.done)dirtyFloors.delete(r.dataset.fid);
-      if(dirtyFloors.has(r.dataset.fid)&&!item.done)return;
       const set=(sel,v)=>{const el=q(sel,r);if(el&&document.activeElement!==el)el.value=(v==0||v===undefined||v===null?'':String(v))};
-      set('.fo',item.o);set('.fs',item.s);set('.fe',item.e);set('.flo',item.lo);set('.fdd',item.dd);
+      if(item.done||!dirtyFloors.has(r.dataset.fid)){
+        set('.fo',item.o);set('.fs',item.s);set('.fe',item.e);set('.flo',item.lo);set('.fdd',item.dd);
+      }
       if(item.done!==undefined)q('.fchk',r).checked=!!item.done;
     });
     sA();applyNamesLockUI();renderUpdatedFloors();saveNamesBackup();return;
@@ -660,9 +667,9 @@ function updS(sv,skipSync=false){
     const item=staffCache[i]||{},sid=item.id||uid('st'),ns=item.ns||0,off=item.off||0;
     const r=mk('div',{className:'row sr'+(off?' off-r':'')});r.dataset.sid=sid;r.dataset.ns=ns?'1':'0';r.dataset.off=off?'1':'0';
     const syncRow=()=>{staffCache[i]={id:sid,n:snInp.value,f:s.value,mx:mxInput.value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'};saveNamesBackup();sendSubPatch('state',{s:snapshotState().s,t:c})};
-    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];syncRow();sendSubPatch('state',{adj:manualAdj});writeAudit(`${snInp.value}: ${x?'OFF':'ON'}`)});
+    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];syncRow();sendSubPatch('state',{adj:manualAdj},true);writeAudit(`${snInp.value}: ${x?'OFF':'ON'}`)});
     const s=mk('select',{className:'sf',onchange:syncRow});fS(s,fl,item.f!==undefined?item.f:(i<fl.length?i:'-1'));
-    const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce}syncRow();sendSubPatch('state',{adj:manualAdj});writeAudit(`${snInp.value}: ${x?'No Stay':'Stay OK'}`)});
+    const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce}syncRow();sendSubPatch('state',{adj:manualAdj},true);writeAudit(`${snInp.value}: ${x?'No Stay':'Stay OK'}`)});
     const mxInput=ni('mx',item.mx??'','',()=>{delete manualAdj[sid];syncRow();sendSubPatch('state',{adj:manualAdj})});mxInput.placeholder='Max';
     const snInp=mk('input',{className:'sn'+(namesLocked?' locked-name':''),readOnly:namesLocked,value:item.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>{if(namesLocked)return;sA();syncRow()}});
     r.append(ob,snInp,s,mxInput,b);d.append(r);
@@ -848,14 +855,14 @@ function bindRealtimeBranch(branchKey) {
       presenceMap = row.presence;
       renderPresence();
     }
+    const remoteF = row.state?.f ? (Array.isArray(row.state.f) ? row.state.f : Object.values(row.state.f)) : [];
+    const remoteH = row.state?.h ? (Array.isArray(row.state.h) ? row.state.h : Object.values(row.state.h)) : [];
+    remoteF.forEach(x => { if (x?.id && x.done) dirtyFloors.delete(x.id); });
+    remoteH.forEach(x => { if (x?.id && x.done) dirtyHelps.delete(x.id); });
+
     if (!row.updated_at || row.updated_at === lastUpdatedAt) return;
-    const remoteHasTick = Object.values(row.state?.f || {}).some(x => x && x.done)
-      || Object.values(row.state?.h || {}).some(x => x && x.done);
+    const remoteHasTick = remoteF.some(x => x && x.done) || remoteH.some(x => x && x.done);
     if ((isSharing || Date.now() < shareGraceUntil) && !remoteHasTick) {
-      hasPendingRemote = true;
-      return;
-    }
-    if (hasActiveTyping() && !remoteHasTick) {
       hasPendingRemote = true;
       return;
     }
