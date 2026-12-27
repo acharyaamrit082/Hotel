@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Room Distribution (Smooth Pro)</title>
+<title>Room Distribution (Smooth Pro v3)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -24,7 +24,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .gy{background:#8e8e93}
 .lk-btn{background:#1c1c1e;padding:5px 8px;font-size:11px;border-radius:5px}
 .lk-btn.unlocked{background:#d97706}
-.mode-box{display:inline-flex;align-items:center;gap:3px;background:#eef2f7;border:1px solid #cbd5e1;padding:3px;border-radius:8px}
+.mode-box{display:inline-flex;align-items:center;gap:3px;background:#eef2f7;border:1px solid #cbd5e1;padding:3px;border-radius:8px;flex-wrap:wrap}
 .mode-box button{padding:4px 7px;font-size:11px;border-radius:5px}
 .sb{min-width:68px;font-size:11px;padding:8px 5px}
 .ob{min-width:46px;font-size:11px;padding:8px 5px}
@@ -63,6 +63,7 @@ th{background:#0040dd;color:#fff}
 .del-btn{display:none}
 .show-del .del-btn{display:inline-block}
 pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px;font-size:12px;max-height:240px;overflow:auto;margin:6px 0 0}
+.hdr-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 </style>
 </head>
 <body>
@@ -89,7 +90,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <span id="onlineUsers" style="font-size:11px;color:#0040dd;font-weight:600">Online: -</span>
         <span id="syncStatus" style="font-size:11px;color:#1e8e3e;font-weight:600">Ready</span>
       </div>
-      <div class="row" style="margin:0">
+      <div class="hdr-actions">
         <button type="button" class="lk-btn" id="bLockNames" onclick="toggleNamesLock()">Names: LOCKED</button>
         <div class="mode-box">
           <button type="button" class="st-t" id="sbToggle" onclick="tSMode()">Stay: ON</button>
@@ -201,9 +202,9 @@ let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, uS=1, actKey='', hasCalc=false;
 let namesLocked=true;
 let manualAdj={}, staffCache=[], floorCache=[], historyCache=[];
 let session=null, hbTimer=null, pollTimer=null, countTimer=null;
-let presenceMap={}, lastUpdatedAt='', lastLocalPatchAt=0, isApplyingRemote=false, pendingOps=[];
+let presenceMap={}, lastUpdatedAt='', lastLocalPatchAt=0, isApplyingRemote=false, hasPendingRemote=false;
 let lastResultBackup=null, isSharing=false, shareGraceUntil=0;
-const subPatchTimers=new Map(), subPatchBuf=new Map(), dirtyFloors=new Set();
+const subPatchTimers=new Map(), subPatchBuf=new Map(), dirtyFloors=new Set(), dirtyHelps=new Set();
 const clientId=(()=>{try{let id=localStorage.getItem(CID_K);if(!id){id='c_'+Math.random().toString(36).slice(2,9);localStorage.setItem(CID_K,id)}return id}catch(_){return 'c_'+Math.random().toString(36).slice(2,9)}})();
 
 const uid=(p='id')=>p+'_'+Math.random().toString(36).slice(2,8);
@@ -211,14 +212,17 @@ const rtdbUrl=p=>`${RTDB_URL.replace(/\/+$/,'')}/${p.replace(/^\/+/,'')}.json`;
 async function rtdbReq(p,m='GET',b=null){const o={method:m,headers:{'Content-Type':'application/json'}};if(b!==null)o.body=JSON.stringify(b);const r=await fetch(rtdbUrl(p),o);if(!r.ok)throw new Error(await r.text()||`HTTP ${r.status}`);return r.json()}
 async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
-function loadQueue(){try{return JSON.parse(localStorage.getItem(QUEUE_K)||'[]')}catch(_){return[]}}
+function loadQueue(){try{const arr=JSON.parse(localStorage.getItem(QUEUE_K)||'[]');return Array.isArray(arr)?arr:[]}catch(_){return[]}}
 function saveQueue(qArr){try{localStorage.setItem(QUEUE_K,JSON.stringify(qArr.slice(-50)))}catch(_){}}
-function enqueueOp(path,method,body){const qArr=loadQueue();qArr.push({path,method,body,at:Date.now()});saveQueue(qArr)}
+function enqueueOp(path,method,body){const qArr=loadQueue();qArr.push({branchKey:session?.branchKey||'',path,method,body,at:Date.now()});saveQueue(qArr)}
 async function flushQueue(){
   if(!navigator.onLine||!session)return;
   const qArr=loadQueue();if(!qArr.length)return;
   const rem=[];
-  for(const item of qArr){try{await rtdbReq(item.path,item.method,item.body)}catch(_){rem.push(item)}}
+  for(const item of qArr){
+    if(item.branchKey&&item.branchKey!==session.branchKey){rem.push(item);continue}
+    try{await rtdbReq(item.path,item.method,item.body)}catch(_){rem.push(item)}
+  }
   saveQueue(rem);
 }
 
@@ -313,7 +317,10 @@ async function loadHistory(){
   if(!session||!navigator.onLine)return;
   try{
     const d=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/history`);
-    historyCache=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')).slice(0,10):[];
+    const entries=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];
+    historyCache=entries.slice(0,10);
+    const stale=entries.slice(10);
+    stale.forEach(s=>rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/history/${encodeURIComponent(s.id)}`,'DELETE').catch(()=>{}));
     const sel=$('histSel');sel.innerHTML='';
     if(!historyCache.length){sel.add(new Option('No saved shifts',''));$('histView').textContent='No archive selected.';return}
     historyCache.forEach((h,i)=>sel.add(new Option(`${h.date||'-'} | ${h.by||'Staff'} | ${(h.sum||'').slice(0,38)}`,String(i))));
@@ -354,8 +361,8 @@ async function loginBranch(){
 function enterApp(row){$('loginBox').style.display='none';$('appBox').classList.add('show');$('branchBadge').textContent=`Branch: ${session.branchName}`;applyRemoteRow(row,true);flushQueue();startPresenceLoop()}
 function logoutBranch(){
   sendPresence(true);stopPresenceLoop();
-  subPatchTimers.forEach(t=>clearTimeout(t));subPatchTimers.clear();subPatchBuf.clear();dirtyFloors.clear();
-  session=null;presenceMap={};renderPresence();lastUpdatedAt='';pendingOps=[];lastResultBackup=null;manualAdj={};staffCache=[];floorCache=[];
+  subPatchTimers.forEach(t=>clearTimeout(t));subPatchTimers.clear();subPatchBuf.clear();dirtyFloors.clear();dirtyHelps.clear();
+  session=null;presenceMap={};renderPresence();lastUpdatedAt='';hasPendingRemote=false;lastResultBackup=null;manualAdj={};staffCache=[];floorCache=[];
   isSharing=false;shareGraceUntil=0;localStorage.removeItem(SESSION_K);
   $('appBox').classList.remove('show');$('loginBox').style.display='block';loadBranchList();
 }
@@ -366,10 +373,17 @@ function applyRemoteRow(row,force=false){
   if(row.presence&&typeof row.presence==='object'){presenceMap=row.presence;renderPresence()}
   if(!force&&row.updated_by&&row.updated_by===clientId){ensureResultBoxVisible();return}
   if(!force&&row.updated_at&&row.updated_at===lastUpdatedAt){ensureResultBoxVisible();return}
-  if(!force&&hasActiveTyping())return;
+  if(!force&&(isSharing||Date.now()<shareGraceUntil||hasActiveTyping())){hasPendingRemote=true;return}
+  hasPendingRemote=false;
   lastUpdatedAt=row.updated_at||String(Date.now());
   isApplyingRemote=true;loadState(row.state||defaultState());isApplyingRemote=false;
   ensureResultBoxVisible();$('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
+}
+
+function flushPendingOps(){
+  if(!hasPendingRemote||isSharing||Date.now()<shareGraceUntil||hasActiveTyping())return;
+  hasPendingRemote=false;
+  pullCloud(false);
 }
 
 async function pullCloud(manual){
@@ -388,8 +402,11 @@ async function syncFullStateToCloud(){
   const body={state:snapshotState(),updated_at:now,updated_by:clientId};
   const path=`branch_rooms/${encodeURIComponent(session.branchKey)}`;
   if(!navigator.onLine){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Queued (Offline)';return}
-  await rtdbReq(path,'PATCH',body);
-  lastUpdatedAt=now;
+  try{
+    await rtdbReq(path,'PATCH',body);
+    lastUpdatedAt=now;
+    $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
+  }catch(_){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Queued (Retry)'}
 }
 
 function renderUpdatedFloors(){
@@ -397,7 +414,8 @@ function renderUpdatedFloors(){
   let fDone=0;
   fRows.forEach(r=>{const fid=r.dataset.fid,on=!!q('.fchk',r)?.checked;r.classList.toggle('done-f',on);r.classList.toggle('draft-f',dirtyFloors.has(fid)&&!on);if(on)fDone++});
   const hRows=qa('.hr'),hTotal=hRows.length;
-  const hDone=hRows.filter(r=>{const on=!!q('.hchk',r)?.checked;r.classList.toggle('done-f',on);r.classList.toggle('draft-f',!on);return on}).length;
+  let hDone=0;
+  hRows.forEach(r=>{const hid=r.dataset.hid,on=!!q('.hchk',r)?.checked;r.classList.toggle('done-f',on);r.classList.toggle('draft-f',dirtyHelps.has(hid)||!on);if(on)hDone++});
   const allDone=fTotal>0&&fDone===fTotal&&hDone===hTotal;
   $('updFloors').textContent=`Floor (${fDone}/${fTotal}) | Help (${hDone}/${hTotal})`;
   $('bCalc').disabled=!allDone;$('bCalc').textContent=allDone?'Calculate':`Calculate (F:${fDone}/${fTotal} H:${hDone}/${hTotal} ✓)`;
@@ -412,13 +430,18 @@ function loadState(d){
   const bak=loadNamesBackup();
   const rawF=d.f?(Array.isArray(d.f)?d.f:Object.values(d.f)):[];
   const flData=rawF.length?rawF:(bak?.f?.length?bak.f:defaultState().f);
+  flData.forEach(x=>{if(x&&x.id&&x.done===false)dirtyFloors.add(x.id)});
   $('flCount').value=Math.min(50,Math.max(1,Number(d.fl)||flData.length||1));
   updF(flData,true);
   const rawS=d.s?(Array.isArray(d.s)?d.s:Object.values(d.s)):[];
   const staffList=rawS.length?rawS:(bak?.s?.length?bak.s:defaultState().s);
   $('st').value=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));
   updS(staffList,true);
-  $('hl').innerHTML='';(d.h?(Array.isArray(d.h)?d.h:Object.values(d.h)):[]).forEach(x=>addH(x.s,x.f,x.c,x.tp||'o',!!x.done,true));
+  const rawH=d.h?(Array.isArray(d.h)?d.h:Object.values(d.h)):[];
+  if(!dirtyHelps.size){
+    $('hl').innerHTML='';
+    rawH.forEach(x=>addH(x.s,x.f,x.c,x.tp||'o',!!x.done,true,x.id||uid('hl')));
+  }
   manualAdj=d.adj&&typeof d.adj==='object'?d.adj:{};
   hasCalc=!!d.hasCalc;$('resBox').classList.toggle('show',hasCalc);
   if(hasCalc){calc(null,null,false);if(d.result?.by)$('stMsg').textContent=`Calculated by ${d.result.by}`;backupResultBox()}
@@ -447,7 +470,7 @@ function updF(fv,skipSync=false){
   if(!$('flCount').value)return;
   const c=Math.min(50,Math.max(1,clampNonNeg($('flCount').value)||1));$('fc').textContent=c;
   qa('.fr').forEach((r,idx)=>{floorCache[idx]={id:r.dataset.fid,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,lo:q('.flo',r).value,dd:q('.fdd',r).value,done:!!q('.fchk',r)?.checked}});
-  if(fv&&Array.isArray(fv))fv.forEach((item,idx)=>{floorCache[idx]={...(floorCache[idx]||{}),...item}});
+  if(fv&&Array.isArray(fv))fv.forEach((item,idx)=>{if(item)floorCache[idx]={...(floorCache[idx]||{}),...item}});
   else{const bak=loadNamesBackup();if(bak?.f?.length)bak.f.forEach((item,idx)=>{if(!floorCache[idx])floorCache[idx]=item})}
   const d=$('fls'),existing=qa('.fr');
   if(existing.length===c){
@@ -480,14 +503,18 @@ function updF(fv,skipSync=false){
   if(!skipSync)sendSubPatch('state',{f:snapshotState().f,fl:c});
 }
 
-function addH(si='0',fi='0',c=1,tp='o',done=false,skipSync=false){
-  const r=mk('div',{className:'row hr'});
-  const chk=mk('input',{type:'checkbox',className:'fchk hchk',checked:!!done,onchange:()=>{renderUpdatedFloors();if(chk.checked)sendSubPatch('state',{h:snapshotState().h})}});
+function addH(si='0',fi='0',c=1,tp='o',done=false,skipSync=false,hid=uid('hl')){
+  const r=mk('div',{className:'row hr'});r.dataset.hid=hid;
+  if(!done)dirtyHelps.add(hid);
+  const chk=mk('input',{type:'checkbox',className:'fchk hchk',checked:!!done,onchange:()=>{
+    if(chk.checked){dirtyHelps.delete(hid);renderUpdatedFloors();sendSubPatch('state',{h:snapshotState().h})}
+    else{dirtyHelps.add(hid);renderUpdatedFloors();sendSubPatch('state',{h:snapshotState().h})}
+  }});
   const cw=mk('span',{className:'chk-w'});cw.append(chk);
-  const markHelpDraft=()=>{if(chk.checked)chk.checked=false;renderUpdatedFloors();$('syncStatus').textContent='Help Draft (tick ✓ to publish)'};
+  const markHelpDraft=()=>{dirtyHelps.add(hid);if(chk.checked)chk.checked=false;renderUpdatedFloors();$('syncStatus').textContent='Help Draft (tick ✓ to publish)'};
   const tpSel=mk('select',{className:'htp',onchange:markHelpDraft});
   tpSel.add(new Option('O','o',tp==='o',tp==='o'));tpSel.add(new Option('S','s',tp==='s',tp==='s'));tpSel.value=(tp==='s')?'s':'o';
-  r.append(mk('select',{className:'hs',onchange:markHelpDraft}),mk('select',{className:'hf',onchange:markHelpDraft}),tpSel,ni('hc',c,'flex:.8',markHelpDraft),cw,bt('r del-btn','X',()=>{r.remove();renderUpdatedFloors();sendSubPatch('state',{h:snapshotState().h})}));
+  r.append(mk('select',{className:'hs',onchange:markHelpDraft}),mk('select',{className:'hf',onchange:markHelpDraft}),tpSel,ni('hc',c,'flex:.8',markHelpDraft),cw,bt('r del-btn','X',()=>{dirtyHelps.delete(hid);r.remove();renderUpdatedFloors();sendSubPatch('state',{h:snapshotState().h})}));
   $('hl').append(r);sHO(r,si,fi);renderUpdatedFloors();
   if(!skipSync&&chk.checked)sendSubPatch('state',{h:snapshotState().h});
 }
@@ -500,7 +527,7 @@ function updS(sv,skipSync=false){
   if(!$('st').value)return;
   const c=Math.min(50,Math.max(1,clampNonNeg($('st').value)||1));$('sc').textContent=c;
   qa('.sr').forEach((r,idx)=>{staffCache[idx]={id:r.dataset.sid,n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'}});
-  if(sv&&Array.isArray(sv))sv.forEach((item,idx)=>{staffCache[idx]={...(staffCache[idx]||{}),...item}});
+  if(sv&&Array.isArray(sv))sv.forEach((item,idx)=>{if(item)staffCache[idx]={...(staffCache[idx]||{}),...item}});
   else{const bak=loadNamesBackup();if(bak?.s?.length)bak.s.forEach((item,idx)=>{if(!staffCache[idx])staffCache[idx]=item})}
   const d=$('sts'),fl=gRF(),existingRows=qa('.sr');
   if(existingRows.length===c){
@@ -581,7 +608,7 @@ function snapshotState(){
     v:2,namesLocked,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,fl:$('flCount').value,t:$('st').value,adj:manualAdj,
     f:qa('.fr').map(r=>({id:r.dataset.fid,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),
     s:qa('.sr').map(r=>({id:r.dataset.sid,n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),
-    h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked}))
+    h:qa('.hr').map(r=>({id:r.dataset.hid,s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked}))
   };
 }
 function calc(fr,ptp,pushCalcFlag=false){
@@ -643,7 +670,7 @@ function calc(fr,ptp,pushCalcFlag=false){
 }
 
 document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=>x.classList.remove('open'))}});
-document.addEventListener('focusout',()=>setTimeout(()=>{if(!pendingOps.length||isSharing||Date.now()<shareGraceUntil||hasActiveTyping())return;const list=pendingOps.splice(0,pendingOps.length);list.forEach(op=>applyRemoteRow({state:op.data,updated_at:String(Date.now())},false))},250));
+document.addEventListener('focusout',()=>setTimeout(flushPendingOps,250));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session){sendPresence(false);renderPresence();ensureResultBoxVisible();flushQueue();smartPoll()}});
 window.addEventListener('online',()=>{flushQueue();smartPoll()});
 
@@ -654,13 +681,14 @@ const shr=async()=>{
   catch(_){}finally{isSharing=false;shareGraceUntil=Date.now()+2000;ensureResultBoxVisible()}
 };
 const ref=()=>{actKey='';manualAdj={};calc(null,null,true)};
-const rst=()=>{
+const rst=async()=>{
   if(!confirm('सबै Floor/Help को कोठा संख्या, tick, र result reset गर्ने हो? (Floor र Staff को नाम सुरक्षित रहनेछ)'))return;
-  actKey='';hasCalc=false;tx='';lastResultBackup=null;manualAdj={};dirtyFloors.clear();
+  actKey='';hasCalc=false;tx='';lastResultBackup=null;manualAdj={};dirtyFloors.clear();dirtyHelps.clear();
   $('resBox').classList.remove('show');$('stMsg').textContent='';
   qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');qa('.fchk,.hchk').forEach(c=>c.checked=false);
   renderUpdatedFloors();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');
-  syncShareState();syncFullStateToCloud();
+  syncShareState();
+  try{await syncFullStateToCloud()}catch(_){$('syncStatus').textContent='Queued (Offline)'}
 };
 
 window.addEventListener('beforeunload',()=>{stopPresenceLoop();sendPresence(true)});
