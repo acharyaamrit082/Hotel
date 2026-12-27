@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Room Distribution (Smooth Pro v3)</title>
+<title>Room Distribution (Smooth Pro v3.1)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -251,24 +251,31 @@ function applyModeFlags(){
 function sendSubPatch(subPath,obj){
   if(!session||isApplyingRemote)return;
   lastLocalPatchAt=Date.now();
-  subPatchBuf.set(subPath,{...(subPatchBuf.get(subPath)||{}),...obj});
+  if(obj===null){
+    subPatchBuf.set(subPath,null);
+  }else{
+    const prev=subPatchBuf.get(subPath);
+    subPatchBuf.set(subPath,{...(prev&&typeof prev==='object'?prev:{}),...obj});
+  }
   $('syncStatus').textContent='Saving...';
   clearTimeout(subPatchTimers.get(subPath));
   subPatchTimers.set(subPath,setTimeout(async()=>{
     subPatchTimers.delete(subPath);
     const data=subPatchBuf.get(subPath);subPatchBuf.delete(subPath);
-    if(!data||!session)return;
+    if(data===undefined||!session)return;
     const now=new Date().toISOString();
     const p1=`branch_rooms/${encodeURIComponent(session.branchKey)}/${subPath}`;
     const p2=`branch_rooms/${encodeURIComponent(session.branchKey)}`;
     const meta={updated_at:now,updated_by:clientId};
-    if(!navigator.onLine){enqueueOp(p1,'PATCH',data);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Offline)';return}
+    const method=data===null?'DELETE':'PATCH';
+    const body=data===null?null:data;
+    if(!navigator.onLine){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Offline)';return}
     try{
-      await rtdbReq(p1,'PATCH',data);
+      await rtdbReq(p1,method,body);
       lastUpdatedAt=now;
       await rtdbReq(p2,'PATCH',meta).catch(()=>{});
       $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
-    }catch(_){enqueueOp(p1,'PATCH',data);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Retry)'}
+    }catch(_){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Retry)'}
   },300));
 }
 
@@ -399,7 +406,10 @@ async function syncFullStateToCloud(){
   if(!session)return;
   lastLocalPatchAt=Date.now();
   const now=new Date().toISOString();
-  const body={state:snapshotState(),updated_at:now,updated_by:clientId};
+  const snap=snapshotState();
+  const hMap={};
+  snap.h.forEach(x=>{hMap[x.id]=x});
+  const body={state:{...snap,h:hMap},updated_at:now,updated_by:clientId};
   const path=`branch_rooms/${encodeURIComponent(session.branchKey)}`;
   if(!navigator.onLine){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Queued (Offline)';return}
   try{
@@ -421,7 +431,7 @@ function renderUpdatedFloors(){
   $('bCalc').disabled=!allDone;$('bCalc').textContent=allDone?'Calculate':`Calculate (F:${fDone}/${fTotal} H:${hDone}/${hTotal} ✓)`;
 }
 
-function defaultState(){return{v:2,namesLocked:true,ue:true,ul:true,us:true,hasCalc:false,date:new Date().toLocaleDateString('en-CA'),fl:1,t:3,f:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{id:uid('st'),n:'Staff 1',f:'0',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[],adj:{},result:null}}
+function defaultState(){return{v:2,namesLocked:true,ue:true,ul:true,us:true,hasCalc:false,date:new Date().toLocaleDateString('en-CA'),fl:1,t:3,f:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{id:uid('st'),n:'Staff 1',f:'0',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:{},adj:{},result:null}}
 function loadState(d){
   if(!d||typeof d!=='object')d=defaultState();
   namesLocked=d.namesLocked!==false;
@@ -437,7 +447,7 @@ function loadState(d){
   const staffList=rawS.length?rawS:(bak?.s?.length?bak.s:defaultState().s);
   $('st').value=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));
   updS(staffList,true);
-  const rawH=d.h?(Array.isArray(d.h)?d.h:Object.values(d.h)):[];
+  const rawH=d.h?(Array.isArray(d.h)?d.h.map((x,i)=>({id:x?.id||`h_${i}`,...x})):Object.entries(d.h).map(([k,v])=>({id:v?.id||k,...v}))):[];
   if(!dirtyHelps.size){
     $('hl').innerHTML='';
     rawH.forEach(x=>addH(x.s,x.f,x.c,x.tp||'o',!!x.done,true,x.id||uid('hl')));
@@ -489,13 +499,31 @@ function updF(fv,skipSync=false){
   for(let i=0;i<c;i++){
     const item=floorCache[i]||{},fid=item.id||uid('fl'),r=mk('div',{className:'row fr'});r.dataset.fid=fid;
     const chk=mk('input',{type:'checkbox',className:'fchk',checked:!!item.done,onchange:()=>{
-      floorCache[i]={...floorCache[i],id:fid,done:chk.checked};
-      if(chk.checked){dirtyFloors.delete(fid);renderUpdatedFloors();sendSubPatch('state',{f:snapshotState().f,fl:c})}
-      else{dirtyFloors.add(fid);renderUpdatedFloors();sendSubPatch(`state/f/${i}`,{done:false})}
+      const floorPayload={
+        id:fid,
+        n:q('.fn',r).value,
+        o:q('.fo',r).value,
+        s:q('.fs',r).value,
+        e:q('.fe',r).value,
+        lo:q('.flo',r).value,
+        dd:q('.fdd',r).value,
+        done:chk.checked
+      };
+      floorCache[i]={...floorCache[i],...floorPayload};
+      if(chk.checked){
+        dirtyFloors.delete(fid);
+        renderUpdatedFloors();
+        sendSubPatch(`state/f/${i}`,floorPayload);
+        sendSubPatch('state',{fl:c});
+      }else{
+        dirtyFloors.add(fid);
+        renderUpdatedFloors();
+        sendSubPatch(`state/f/${i}`,{done:false});
+      }
     }});
     const cw=mk('span',{className:'chk-w'});cw.append(chk);
     const markDraft=()=>{dirtyFloors.add(fid);if(chk.checked){chk.checked=false;sendSubPatch(`state/f/${i}`,{done:false})}renderUpdatedFloors();$('syncStatus').textContent='Draft (tick ✓ to publish)'};
-    const nameInp=mk('input',{className:'fn'+(namesLocked?' locked-name':''),readOnly:namesLocked,value:item.n||('Floor '+(i+1)),style:'flex:1.4',oninput:()=>{if(namesLocked)return;floorCache[i]={...floorCache[i],id:fid,n:nameInp.value};sA();saveNamesBackup();sendSubPatch('state',{f:snapshotState().f,fl:c})}});
+    const nameInp=mk('input',{className:'fn'+(namesLocked?' locked-name':''),readOnly:namesLocked,value:item.n||('Floor '+(i+1)),style:'flex:1.4',oninput:()=>{if(namesLocked)return;floorCache[i]={...floorCache[i],id:fid,n:nameInp.value};sA();saveNamesBackup();sendSubPatch(`state/f/${i}`,{id:fid,n:nameInp.value});sendSubPatch('state',{fl:c})}});
     r.append(nameInp,...[item.o,item.s,item.e,item.lo,item.dd].map((v,k)=>ni(cls[k],v==0||v===undefined?'':v,styles[k],markDraft)),cw);
     d.append(r);
   }
@@ -506,17 +534,32 @@ function updF(fv,skipSync=false){
 function addH(si='0',fi='0',c=1,tp='o',done=false,skipSync=false,hid=uid('hl')){
   const r=mk('div',{className:'row hr'});r.dataset.hid=hid;
   if(!done)dirtyHelps.add(hid);
+  const readHelpPayload=()=>({
+    id:hid,
+    s:q('.hs',r).value,
+    f:q('.hf',r).value,
+    c:q('.hc',r).value,
+    tp:q('.htp',r)?.value||'o',
+    done:!!q('.hchk',r)?.checked
+  });
   const chk=mk('input',{type:'checkbox',className:'fchk hchk',checked:!!done,onchange:()=>{
-    if(chk.checked){dirtyHelps.delete(hid);renderUpdatedFloors();sendSubPatch('state',{h:snapshotState().h})}
-    else{dirtyHelps.add(hid);renderUpdatedFloors();sendSubPatch('state',{h:snapshotState().h})}
+    if(chk.checked){
+      dirtyHelps.delete(hid);
+      renderUpdatedFloors();
+      sendSubPatch(`state/h/${hid}`,readHelpPayload());
+    }else{
+      dirtyHelps.add(hid);
+      renderUpdatedFloors();
+      sendSubPatch(`state/h/${hid}`,{done:false});
+    }
   }});
   const cw=mk('span',{className:'chk-w'});cw.append(chk);
-  const markHelpDraft=()=>{dirtyHelps.add(hid);if(chk.checked)chk.checked=false;renderUpdatedFloors();$('syncStatus').textContent='Help Draft (tick ✓ to publish)'};
+  const markHelpDraft=()=>{dirtyHelps.add(hid);if(chk.checked){chk.checked=false;sendSubPatch(`state/h/${hid}`,{done:false})}renderUpdatedFloors();$('syncStatus').textContent='Help Draft (tick ✓ to publish)'};
   const tpSel=mk('select',{className:'htp',onchange:markHelpDraft});
   tpSel.add(new Option('O','o',tp==='o',tp==='o'));tpSel.add(new Option('S','s',tp==='s',tp==='s'));tpSel.value=(tp==='s')?'s':'o';
-  r.append(mk('select',{className:'hs',onchange:markHelpDraft}),mk('select',{className:'hf',onchange:markHelpDraft}),tpSel,ni('hc',c,'flex:.8',markHelpDraft),cw,bt('r del-btn','X',()=>{dirtyHelps.delete(hid);r.remove();renderUpdatedFloors();sendSubPatch('state',{h:snapshotState().h})}));
+  r.append(mk('select',{className:'hs',onchange:markHelpDraft}),mk('select',{className:'hf',onchange:markHelpDraft}),tpSel,ni('hc',c,'flex:.8',markHelpDraft),cw,bt('r del-btn','X',()=>{dirtyHelps.delete(hid);r.remove();renderUpdatedFloors();sendSubPatch(`state/h/${hid}`,null)}));
   $('hl').append(r);sHO(r,si,fi);renderUpdatedFloors();
-  if(!skipSync&&chk.checked)sendSubPatch('state',{h:snapshotState().h});
+  if(!skipSync&&chk.checked)sendSubPatch(`state/h/${hid}`,readHelpPayload());
 }
 function sHO(r,ds,df){const fl=qa('.fr').map((x,i)=>q('.fn',x).value.trim()||'Floor '+(i+1)),st=qa('.sr').map((x,i)=>q('.sn',x).value.trim()||'Staff '+(i+1));[['.hs',st,ds],['.hf',fl,df]].forEach(([c,a,d])=>{const s=q(c,r),v=d!==undefined?d:s.value;s.innerHTML='';a.forEach((m,x)=>s.add(new Option(m,x,String(v)===String(x),String(v)===String(x))));if(Number(s.value)>=a.length&&a.length)s.value='0'})}
 function sA(){const fl=gRF();qa('.sf').forEach(s=>fS(s,fl,s.value));qa('.hr').forEach(r=>sHO(r))}
@@ -688,6 +731,7 @@ const rst=async()=>{
   qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');qa('.fchk,.hchk').forEach(c=>c.checked=false);
   renderUpdatedFloors();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');
   syncShareState();
+  sendSubPatch('state/h',null);
   try{await syncFullStateToCloud()}catch(_){$('syncStatus').textContent='Queued (Offline)'}
 };
 
