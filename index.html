@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Room Distribution (Smooth Pro v3.5 Monthly PDF)</title>
+<title>Room Distribution (Smooth Pro v3.6 Safe Monthly PDF)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -240,6 +240,7 @@ const qa=(s,p=document)=>[...p.querySelectorAll(s)];
 const q=(s,p=document)=>p.querySelector(s);
 const bt=(c,t,f)=>mk('button',{type:'button',className:c,textContent:t,onclick:f});
 const clampNonNeg=v=>Math.max(0,Math.floor(Number(v)||0));
+const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, uS=1, actKey='', hasCalc=false;
 let namesLocked=true, autoResetInFlight=false;
@@ -267,7 +268,7 @@ async function performAutoDateReset(newDate,{archivePrev=true}={}){
   autoResetInFlight=true;
   try{
     if(archivePrev&&hasCalc&&tx){
-      await saveShiftArchive({sum:$('sum')?.textContent||'',tx,at:new Date().toISOString(),by:`Auto-Archive (${session.staffName||clientId})`});
+      saveShiftArchive({sum:$('sum')?.textContent||'',tx,at:new Date().toISOString(),by:`Auto-Archive (${session.staffName||clientId})`});
     }
     actKey='';hasCalc=false;tx='';lastResultBackup=null;manualAdj={};dirtyFloors.clear();dirtyHelps.clear();
     window.__remoteLastResetDate=newDate;markAutoResetDate(newDate);
@@ -511,7 +512,7 @@ function renderMonthlyReport(){
   if(!list.length){tb.innerHTML='<tr><td colspan="6">No records in selected range.</td></tr>';return}
   list.forEach(x=>{
     const tr=mk('tr');
-    tr.append(mk('td',{textContent:x.name}),mk('td',{textContent:String(x.days)}),mk('td',{textContent:String(x.o)}),mk('td',{textContent:String(x.s)}),mk('td',{textContent:String(x.e)}),mk('td',{innerHTML:`<b>${x.total}</b>`}));
+    tr.append(mk('td',{textContent:x.name}),mk('td',{textContent:String(x.days)}),mk('td',{textContent:String(x.o)}),mk('td',{textContent:String(x.s)}),mk('td',{textContent:String(x.e)}),mk('td',{innerHTML:`<b>${Number(x.total)||0}</b>`}));
     tb.append(tr);
   });
 }
@@ -529,7 +530,7 @@ async function loadHistory(){
   }catch(_){$('histView').textContent='History load failed.'}
 }
 function renderSelectedHistory(){const item=historyCache[Number($('histSel').value)];$('histView').textContent=item?(item.tx||item.sum||''):'No archive selected.'}
-async function saveShiftArchive(computedResult){
+function saveShiftArchive(computedResult){
   if(!session)return;
   const dateStr=$('dt')?.value||getTodayStr();
   const archiveId=`sh_${dateStr.replace(/[^0-9-]/g,'')}`;
@@ -537,7 +538,7 @@ async function saveShiftArchive(computedResult){
   const entry={date:dateStr,sum:computedResult.sum,tx:computedResult.tx,staffRows,by:computedResult.by,at:computedResult.at};
   const path=`branch_rooms/${encodeURIComponent(session.branchKey)}/history/${archiveId}`;
   if(!navigator.onLine){enqueueOp(path,'PUT',entry);return}
-  await rtdbReq(path,'PUT',entry).catch(()=>{});
+  rtdbReq(path,'PUT',entry).catch(()=>enqueueOp(path,'PUT',entry));
 }
 function exportStaffPdf(){
   if(!session)return;
@@ -550,21 +551,22 @@ function exportStaffPdf(){
     const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');
     for(const r of rows){
       if(staffPick!=='__ALL__'&&r.name.toLowerCase()!==staffPick.toLowerCase())continue;
-      grandTotal+=Number(r.total)||0;
+      const tot=Number(r.total)||0,o=Number(r.o)||0,s=Number(r.s)||0,e=Number(r.e)||0;
+      grandTotal+=tot;
       const cur=agg.get(r.name)||{name:r.name,days:0,o:0,s:0,e:0,total:0};
-      cur.days+=1;cur.o+=Number(r.o)||0;cur.s+=Number(r.s)||0;cur.e+=Number(r.e)||0;cur.total+=Number(r.total)||0;
+      cur.days+=1;cur.o+=o;cur.s+=s;cur.e+=e;cur.total+=tot;
       agg.set(r.name,cur);
-      detailRows.push(`<tr><td>${h.date}</td><td>${r.name}</td><td>${r.floor||'-'}</td><td>${r.counts||`O:${r.o} | S:${r.s} | E:${r.e}`}</td><td><b>${r.total}</b></td></tr>`);
+      detailRows.push(`<tr><td>${escHtml(h.date)}</td><td>${escHtml(r.name)}</td><td>${escHtml(r.floor||'-')}</td><td>${escHtml(r.counts||`O:${o} | S:${s} | E:${e}`)}</td><td><b>${tot}</b></td></tr>`);
     }
   }
-  const sumRows=[...agg.values()].sort((a,b)=>b.total-a.total).map(x=>`<tr><td>${x.name}</td><td>${x.days}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td><b>${x.total}</b></td></tr>`).join('');
+  const sumRows=[...agg.values()].sort((a,b)=>b.total-a.total).map(x=>`<tr><td>${escHtml(x.name)}</td><td>${x.days}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td><b>${x.total}</b></td></tr>`).join('');
   const win=window.open('','_blank');
   if(!win){alert('Popup block भयो; browser मा popup allow गर्नुहोस्।');return}
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Staff Monthly Report</title>
     <style>body{font-family:system-ui,sans-serif;padding:20px;color:#111}h2,h3{margin:0 0 8px}table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:13px}
     th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#0040dd;color:#fff}</style></head><body>
-    <h2>${session.branchName} — 1-Month Staff Room Report</h2>
-    <div><b>Staff:</b> ${staffPick==='__ALL__'?'All Staff':staffPick} | <b>Period:</b> ${fromD} to ${toD} | <b>Grand Total:</b> ${grandTotal}</div>
+    <h2>${escHtml(session.branchName)} — 1-Month Staff Room Report</h2>
+    <div><b>Staff:</b> ${escHtml(staffPick==='__ALL__'?'All Staff':staffPick)} | <b>Period:</b> ${escHtml(fromD)} to ${escHtml(toD)} | <b>Grand Total:</b> ${grandTotal}</div>
     <h3>Summary</h3>
     <table><thead><tr><th>Staff</th><th>Days</th><th>Out</th><th>Stay</th><th>Eco</th><th>Total</th></tr></thead><tbody>${sumRows||'<tr><td colspan="6">No data</td></tr>'}</tbody></table>
     <h3>Daily Breakdown</h3>
