@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Room Distribution (Floor + Help Tick Safe)</title>
+<title>Room Distribution (No Lock + Confirm Reset)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e}
@@ -22,8 +22,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .p{background:#5856d6}
 .sv{background:#0ea5e9}
 .gy{background:#8e8e93}
-.lk{background:#111827}
-.lk.on{background:#d97706}
 .sb{min-width:68px;font-size:11px;padding:8px 5px}
 .ob{min-width:46px;font-size:11px;padding:8px 5px}
 .mx{max-width:56px;text-align:center}
@@ -61,7 +59,6 @@ th{background:#0040dd;color:#fff}
 .err{color:#ff3b30;font-size:12px;font-weight:600;margin-top:4px}
 .ok{color:#1e8e3e;font-size:12px;font-weight:600;margin-top:4px}
 .hr-line{border:0;border-top:1px solid #e5e5ea;margin:10px 0}
-.locked-ui .guard-act{opacity:.55;pointer-events:none}
 .draft-tip{font-size:11px;color:#b45309;font-weight:600;margin-top:3px}
 </style>
 </head>
@@ -114,7 +111,6 @@ th{background:#0040dd;color:#fff}
         <span id="syncStatus" style="font-size:11px;color:#1e8e3e;font-weight:600">Connecting...</span>
       </div>
       <div class="row" style="margin:0">
-        <button type="button" class="lk" id="bLock" onclick="toggleBranchLock()">Lock: OFF</button>
         <button type="button" class="et" id="eb" onclick="tE()">Eco: ON</button>
         <button type="button" class="lt" id="lb" onclick="tL()">LO: ON</button>
         <input type="date" id="dt" onchange="sendSubPatch('state',{date:this.value})" style="max-width:128px;font-size:12px;padding:4px">
@@ -126,7 +122,7 @@ th{background:#0040dd;color:#fff}
     <div class="c" id="flCard">
       <div class="top" style="margin-bottom:4px">
         <span style="font-size:12px;font-weight:700;color:#555">Floor & Room Input</span>
-        <button type="button" class="ts guard-act" id="bDelF" onclick="tDel('flCard','bDelF')">Edit</button>
+        <button type="button" class="ts" id="bDelF" onclick="tDel('flCard','bDelF')">Edit</button>
       </div>
       <div class="row lb">
         <span style="flex:1.4">Floor</span><span>Out</span><span>Stay</span>
@@ -137,7 +133,7 @@ th{background:#0040dd;color:#fff}
       <div id="fls"></div>
       <div class="draft-tip">⚠ Data टाइप गरेपछि DD पछाडिको ✓ tick touch गरेपछि मात्र अरू staff लाई देखिन्छ।</div>
       <div class="top" style="margin-top:6px">
-        <button type="button" class="g guard-act" onclick="addFloorAndSync()">+ Floor</button>
+        <button type="button" class="g" onclick="addFloorAndSync()">+ Floor</button>
         <div id="updFloors" class="upd-bar">Floor (0/1) | Help (0/0)</div>
       </div>
     </div>
@@ -147,7 +143,7 @@ th{background:#0040dd;color:#fff}
         <div class="row" style="margin:0">
           <b style="font-size:13px">Staff (<span id="sc">3</span>)</b>
           <span id="sbx" style="display:none"><input type="number" id="st" value="3" min="1" max="50" oninput="updS()" style="max-width:60px;padding:4px"></span>
-          <button type="button" class="ts guard-act" id="tb1" onclick="tS()">Edit</button>
+          <button type="button" class="ts" id="tb1" onclick="tS()">Edit</button>
         </div>
         <span style="font-size:11px;color:#555">On/Off | Floor | Max | Stay</span>
       </div>
@@ -156,9 +152,9 @@ th{background:#0040dd;color:#fff}
 
     <div class="row">
       <button type="button" class="b" id="bCalc" onclick="showCalc()" disabled>Calculate (F:0/1 H:0/0 ✓)</button>
-      <button type="button" class="o guard-act" onclick="rst()">Reset Rooms</button>
-      <button type="button" class="gy guard-act" id="bUndo" onclick="undoLocal()" disabled>Undo</button>
-      <button type="button" class="gy guard-act" id="bRedo" onclick="redoLocal()" disabled>Redo</button>
+      <button type="button" class="o" onclick="rst()">Reset Rooms</button>
+      <button type="button" class="gy" id="bUndo" onclick="undoLocal()" disabled>Undo</button>
+      <button type="button" class="gy" id="bRedo" onclick="redoLocal()" disabled>Redo</button>
     </div>
 
     <div class="c" id="resBox">
@@ -184,8 +180,8 @@ th{background:#0040dd;color:#fff}
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0">Staff Help (Deduct Floor O/S & + Staff O/S)</div>
         <div class="row" style="margin:0">
-          <button type="button" class="ts guard-act" id="bDelH" onclick="tDel('hCard','bDelH')">Edit</button>
-          <button type="button" class="g guard-act" style="padding:4px 8px;font-size:12px" onclick="addH()">+ Add Help</button>
+          <button type="button" class="ts" id="bDelH" onclick="tDel('hCard','bDelH')">Edit</button>
+          <button type="button" class="g" style="padding:4px 8px;font-size:12px" onclick="addH()">+ Add Help</button>
         </div>
       </div>
       <div class="row lb" style="margin-top:4px">
@@ -210,7 +206,8 @@ const qa=(s,p=document)=>[...p.querySelectorAll(s)];
 const q=(s,p=document)=>p.querySelector(s);
 const bt=(c,t,f)=>mk('button',{type:'button',className:c,textContent:t,onclick:f});
 
-let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false, branchLocked=false;
+let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false;
+const branchLocked=false;
 let manualAdj={};
 let session=null, hbTimer=null, sse=null;
 let presenceMap={}, lastUpdatedAt='', isApplyingRemote=false, pendingOps=[];
@@ -227,22 +224,6 @@ async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new Tex
 function hasActiveTyping(){
   const el=document.activeElement;
   return !!(el&&$('appBox').contains(el)&&(el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='TEXTAREA'));
-}
-
-function applyLockUI(locked){
-  branchLocked=!!locked;
-  $('box').classList.toggle('locked-ui',branchLocked);
-  $('bLock').classList.toggle('on',branchLocked);
-  $('bLock').textContent=branchLocked?'Lock: ON':'Lock: OFF';
-}
-
-async function toggleBranchLock(){
-  const next=!branchLocked;
-  applyLockUI(next);
-  if(session){
-    await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/state`,'PATCH',{locked:next});
-    await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`,'PATCH',{updated_at:new Date().toISOString(),updated_by:clientId}).catch(()=>{});
-  }
 }
 
 function sendSubPatch(subPath, obj){
@@ -422,7 +403,7 @@ function applyRemoteStateEvent(path, data){
   try{
     const parts=path.replace(/^\/state\/?/,'').split('/').filter(Boolean);
     if(!parts.length&&data&&typeof data==='object'){loadState(data)}
-    else if(parts[0]==='locked'){applyLockUI(!!data)}
+    else if(parts[0]==='locked'){/* lock UI disabled */}
     else if(parts[0]==='ue'){uE=data?1:0;$('box').classList.toggle('no-e',!uE);$('eb').classList.toggle('off',!uE);$('eb').textContent=uE?'Eco: ON':'Eco: OFF'}
     else if(parts[0]==='ul'){uL=data?1:0;$('box').classList.toggle('no-l',!uL);$('lb').classList.toggle('off',!uL);$('lb').textContent=uL?'LO: ON':'LO: OFF'}
     else if(parts[0]==='date'&&data){$('dt').value=data}
@@ -523,7 +504,6 @@ function renderUpdatedFloors(){
 
 function defaultState(){return{locked:false,ue:true,ul:true,hasCalc:false,date:new Date().toLocaleDateString('en-CA'),t:3,f:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{id:uid('st'),n:'Staff 1',f:'0',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[],adj:{},result:null}}
 function loadState(d){
-  applyLockUI(!!d.locked);
   uE=d.ue===false||d.ue===0?0:1; uL=d.ul===false||d.ul===0?0:1;
   $('box').classList.toggle('no-e',!uE); $('eb').classList.toggle('off',!uE); $('eb').textContent=uE?'Eco: ON':'Eco: OFF';
   $('box').classList.toggle('no-l',!uL); $('lb').classList.toggle('off',!uL); $('lb').textContent=uL?'LO: ON':'LO: OFF';
@@ -556,7 +536,7 @@ function loadState(d){
 }
 
 function syncShareState(){$('bs').disabled=!tx;if(hasCalc&&!$('stMsg').textContent)$('stMsg').textContent='Ready to share';}
-const tDel=(cId,bId)=>{if(branchLocked)return;const c=$(cId),on=c.classList.toggle('show-del');$(bId).textContent=on?'Done':'Edit';$(bId).style.background=on?'#ff3b30':'#8e8e93'};
+const tDel=(cId,bId)=>{const c=$(cId),on=c.classList.toggle('show-del');$(bId).textContent=on?'Done':'Edit';$(bId).style.background=on?'#ff3b30':'#8e8e93'};
 const showCalc=()=>{
   const fRows=qa('.fr'), fDone=fRows.filter(r=>q('.fchk',r)?.checked).length;
   const hRows=qa('.hr'), hDone=hRows.filter(r=>q('.hchk',r)?.checked).length;
@@ -571,11 +551,10 @@ const ni=(c,v,s,onIn,onBlur)=>mk('input',{className:c,type:'number',inputMode:'n
 
 const tE=()=>{pushLocalUndo();uE=!uE;$('box').classList.toggle('no-e',!uE);$('eb').classList.toggle('off',!uE);$('eb').textContent=uE?'Eco: ON':'Eco: OFF';sendSubPatch('state',{ue:!!uE});if(hasCalc)calc(null,null,false)};
 const tL=()=>{pushLocalUndo();uL=!uL;$('box').classList.toggle('no-l',!uL);$('lb').classList.toggle('off',!uL);$('lb').textContent=uL?'LO: ON':'LO: OFF';sendSubPatch('state',{ul:!!uL});if(hasCalc)calc(null,null,false)};
-const tS=()=>{if(branchLocked)return;const b=$('sbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tb1').textContent=h?'Done':'Edit';if(h)$('st').focus()};
+const tS=()=>{const b=$('sbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tb1').textContent=h?'Done':'Edit';if(h)$('st').focus()};
 const tAdj=()=>{$('resBox').classList.toggle('show-all-adj');$('bAdj').style.background=$('resBox').classList.contains('show-all-adj')?'#0040dd':'#8e8e93'};
 
 function addFloorAndSync(){
-  if(branchLocked)return;
   pushLocalUndo();
   const id=uid('fl'); addF('Floor '+(qa('.fr').length+1),'','','','','',false,id);
   const row=qa(`.fr[data-fid="${id}"]`)[0];
@@ -610,8 +589,8 @@ function addF(n='',o='',s='',e='',dd='',lo='',done=false,fid=uid('fl')){
   };
   const nameInp=mk('input',{className:'fn',value:n||'Floor '+(f.children.length+1),style:'flex:1.4',oninput:()=>{markDraft();sA()}});
   const numInps=[o,s,e,lo,dd].map((v,i)=>ni(cls[i],v==0?'':v,styles[i],markDraft,()=>flushPendingOps()));
-  r.append(nameInp,...numInps,cw,bt('r del-btn guard-act','X',()=>{
-    if(branchLocked||qa('.fr').length<=1)return;
+  r.append(nameInp,...numInps,cw,bt('r del-btn','X',()=>{
+    if(qa('.fr').length<=1)return;
     pushLocalUndo(); r.remove(); dirtyFloors.delete(fid); renderUpdatedFloors();
     rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/state/f/${fid}`,'DELETE').catch(()=>{});
     sA();
@@ -624,7 +603,7 @@ function addH(si='0',fi='0',c=1,tp='o',done=false,skipSync=false){
   const chk=mk('input',{type:'checkbox',className:'fchk hchk',checked:!!done,title:'Tick to confirm & publish help',onchange:()=>{
     pushLocalUndo();
     renderUpdatedFloors();
-    if(chk.checked&&!branchLocked)sendSubPatch('state',{h:snapshotState().h});
+    if(chk.checked)sendSubPatch('state',{h:snapshotState().h});
   }});
   const cw=mk('span',{className:'chk-w'});cw.append(chk);
   const markHelpDraft=()=>{
@@ -632,15 +611,15 @@ function addH(si='0',fi='0',c=1,tp='o',done=false,skipSync=false){
     renderUpdatedFloors();
     $('syncStatus').textContent='Help Draft (tick ✓ to save)';
   };
-  const tpSel=mk('select',{className:'htp guard-act',onchange:markHelpDraft});
+  const tpSel=mk('select',{className:'htp',onchange:markHelpDraft});
   tpSel.add(new Option('O','o',tp==='o',tp==='o')); tpSel.add(new Option('S','s',tp==='s',tp==='s')); tpSel.value=(tp==='s')?'s':'o';
   r.append(
-    mk('select',{className:'hs guard-act',onchange:markHelpDraft}),
-    mk('select',{className:'hf guard-act',onchange:markHelpDraft}),
+    mk('select',{className:'hs',onchange:markHelpDraft}),
+    mk('select',{className:'hf',onchange:markHelpDraft}),
     tpSel,
-    ni('hc guard-act',c,'flex:.8',markHelpDraft),
+    ni('hc',c,'flex:.8',markHelpDraft),
     cw,
-    bt('r del-btn guard-act','X',()=>{if(branchLocked)return;pushLocalUndo();r.remove();renderUpdatedFloors();sendSubPatch('state',{h:snapshotState().h})})
+    bt('r del-btn','X',()=>{pushLocalUndo();r.remove();renderUpdatedFloors();sendSubPatch('state',{h:snapshotState().h})})
   );
   $('hl').append(r); sHO(r,si,fi); renderUpdatedFloors();
   if(!skipSync&&chk.checked)sendSubPatch('state',{h:snapshotState().h});
@@ -656,11 +635,11 @@ function updS(sv,skipSync=false){
   for(let i=0;i<c;i++){
     const sid=old[i]?.id||uid('st'), ns=old[i]?.ns||0, off=old[i]?.off||0;
     const r=mk('div',{className:'row sr'+(off?' off-r':'')}); r.dataset.sid=sid; r.dataset.ns=ns?'1':'0'; r.dataset.off=off?'1':'0';
-    const ob=bt('ob guard-act'+(off?' off':''),off?'OFF':'ON',()=>{if(branchLocked)return;pushLocalUndo();const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];sendSubPatch('state',{s:snapshotState().s,adj:manualAdj})});
-    const s=mk('select',{className:'sf guard-act',onchange:()=>{if(!branchLocked)sendSubPatch('state',{s:snapshotState().s})}}); fS(s,fl,old[i]?old[i].f:(i<fl.length?i:'-1'));
-    const b=bt('sb guard-act'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{if(branchLocked)return;pushLocalUndo();const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce}sendSubPatch('state',{s:snapshotState().s,adj:manualAdj})});
-    const mxInput=ni('mx guard-act',old[i]?.mx??'','',()=>{if(branchLocked)return;delete manualAdj[sid];sendSubPatch('state',{s:snapshotState().s,adj:manualAdj})}); mxInput.placeholder='Max';
-    const snInp=mk('input',{className:'sn guard-act',value:old[i]?.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>{if(branchLocked)return;sA();sendSubPatch('state',{s:snapshotState().s})}});
+    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{pushLocalUndo();const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];sendSubPatch('state',{s:snapshotState().s,adj:manualAdj})});
+    const s=mk('select',{className:'sf',onchange:()=>sendSubPatch('state',{s:snapshotState().s})}); fS(s,fl,old[i]?old[i].f:(i<fl.length?i:'-1'));
+    const b=bt('sb'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{pushLocalUndo();const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce}sendSubPatch('state',{s:snapshotState().s,adj:manualAdj})});
+    const mxInput=ni('mx',old[i]?.mx??'','',()=>{delete manualAdj[sid];sendSubPatch('state',{s:snapshotState().s,adj:manualAdj})}); mxInput.placeholder='Max';
+    const snInp=mk('input',{className:'sn',value:old[i]?.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>{sA();sendSubPatch('state',{s:snapshotState().s})}});
     r.append(ob,snInp,s,mxInput,b); d.append(r);
   }
   qa('.hr').forEach(r=>sHO(r)); if(!skipSync)sendSubPatch('state',{s:snapshotState().s});
@@ -742,7 +721,7 @@ function adj(r,tp,cur,d){
 
 function snapshotState(){
   return{
-    locked:branchLocked,ue:uE,ul:uL,hasCalc:!!hasCalc,date:$('dt').value,t:$('st').value,adj:manualAdj,
+    locked:false,ue:uE,ul:uL,hasCalc:!!hasCalc,date:$('dt').value,t:$('st').value,adj:manualAdj,
     f:qa('.fr').map(r=>({id:r.dataset.fid,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),
     s:qa('.sr').map(r=>({id:r.dataset.sid,n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),
     h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked}))
@@ -834,7 +813,15 @@ const shr=async()=>{
 };
 
 const ref=()=>{pushLocalUndo();actKey='';manualAdj={};calc(null,null,true)};
-const rst=()=>{if(branchLocked)return;pushLocalUndo();actKey='';hasCalc=false;tx='';lastResultBackup=null;manualAdj={};dirtyFloors.clear();$('resBox').classList.remove('show');$('stMsg').textContent='';qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');qa('.fchk').forEach(c=>c.checked=false);renderUpdatedFloors();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');syncShareState();syncFullStateToCloud()};
+const rst=()=>{
+  if(!confirm('सबै Floor/Help को कोठा संख्या, tick, र result reset गर्ने हो?'))return;
+  pushLocalUndo();actKey='';hasCalc=false;tx='';lastResultBackup=null;manualAdj={};dirtyFloors.clear();
+  $('resBox').classList.remove('show');$('stMsg').textContent='';
+  qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');
+  qa('.fchk,.hchk').forEach(c=>c.checked=false);
+  renderUpdatedFloors();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');
+  syncShareState();syncFullStateToCloud();
+};
 
 window.addEventListener('beforeunload',()=>{stopPresenceLoop();stopLiveStream();sendPresence(true)});
 window.onload=()=>{
