@@ -24,6 +24,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .gy{background:#8e8e93}
 .lk-btn{background:#1c1c1e;padding:5px 8px;font-size:11px;border-radius:5px}
 .lk-btn.unlocked{background:#d97706}
+.mode-box{display:inline-flex;align-items:center;gap:3px;background:#eef2f7;border:1px solid #cbd5e1;padding:3px;border-radius:8px}
+.mode-box button{padding:4px 7px;font-size:11px;border-radius:5px}
 .sb{min-width:68px;font-size:11px;padding:8px 5px}
 .ob{min-width:46px;font-size:11px;padding:8px 5px}
 .mx{max-width:56px;text-align:center}
@@ -89,9 +91,11 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       </div>
       <div class="row" style="margin:0">
         <button type="button" class="lk-btn" id="bLockNames" onclick="toggleNamesLock()">Names: LOCKED</button>
-        <button type="button" class="st-t" id="sbToggle" onclick="tSMode()">Stay: ON</button>
-        <button type="button" class="et" id="eb" onclick="tE()">Eco: ON</button>
-        <button type="button" class="lt" id="lb" onclick="tL()">LO: ON</button>
+        <div class="mode-box">
+          <button type="button" class="st-t" id="sbToggle" onclick="tSMode()">Stay: ON</button>
+          <button type="button" class="et" id="eb" onclick="tE()">Eco: ON</button>
+          <button type="button" class="lt" id="lb" onclick="tL()">LO: ON</button>
+        </div>
         <input type="date" id="dt" onchange="sendSubPatch('state',{date:this.value})" style="max-width:128px;font-size:12px;padding:4px">
         <button type="button" class="p" style="padding:5px 8px;font-size:11px" onclick="toggleHistory()">History</button>
         <button type="button" class="gy" style="padding:5px 8px;font-size:11px" onclick="pullCloud(true)">Sync</button>
@@ -207,7 +211,6 @@ const rtdbUrl=p=>`${RTDB_URL.replace(/\/+$/,'')}/${p.replace(/^\/+/,'')}.json`;
 async function rtdbReq(p,m='GET',b=null){const o={method:m,headers:{'Content-Type':'application/json'}};if(b!==null)o.body=JSON.stringify(b);const r=await fetch(rtdbUrl(p),o);if(!r.ok)throw new Error(await r.text()||`HTTP ${r.status}`);return r.json()}
 async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
-/* Offline Queue */
 function loadQueue(){try{return JSON.parse(localStorage.getItem(QUEUE_K)||'[]')}catch(_){return[]}}
 function saveQueue(qArr){try{localStorage.setItem(QUEUE_K,JSON.stringify(qArr.slice(-50)))}catch(_){}}
 function enqueueOp(path,method,body){const qArr=loadQueue();qArr.push({path,method,body,at:Date.now()});saveQueue(qArr)}
@@ -305,11 +308,7 @@ function ensureResultBoxVisible(){
   if(!$('tb').children.length&&lastResultBackup){tx=lastResultBackup.tx;$('sum').textContent=lastResultBackup.summary;$('tb').innerHTML=lastResultBackup.tbodyHtml;syncShareState()}
 }
 
-/* History Archive */
-function toggleHistory(){
-  const b=$('histBox');b.classList.toggle('show');
-  if(b.classList.contains('show'))loadHistory();
-}
+function toggleHistory(){const b=$('histBox');b.classList.toggle('show');if(b.classList.contains('show'))loadHistory()}
 async function loadHistory(){
   if(!session||!navigator.onLine)return;
   try{
@@ -321,11 +320,7 @@ async function loadHistory(){
     renderSelectedHistory();
   }catch(_){$('histView').textContent='History load failed.'}
 }
-function renderSelectedHistory(){
-  const idx=Number($('histSel').value);
-  const item=historyCache[idx];
-  $('histView').textContent=item?(item.tx||item.sum||''):'No archive selected.';
-}
+function renderSelectedHistory(){const idx=Number($('histSel').value);const item=historyCache[idx];$('histView').textContent=item?(item.tx||item.sum||''):'No archive selected.'}
 async function saveShiftArchive(computedResult){
   if(!session)return;
   const entry={date:$('dt').value,sum:computedResult.sum,tx:computedResult.tx,by:computedResult.by,at:computedResult.at};
@@ -430,11 +425,7 @@ function loadState(d){
   applyNamesLockUI();renderUpdatedFloors();saveNamesBackup();
 }
 
-function debounceCount(kind){
-  clearTimeout(countTimer);
-  countTimer=setTimeout(()=>kind==='fl'?updF():updS(),350);
-}
-
+function debounceCount(kind){clearTimeout(countTimer);countTimer=setTimeout(()=>kind==='fl'?updF():updS(),350)}
 function syncShareState(){$('bs').disabled=!tx;if(hasCalc&&!$('stMsg').textContent)$('stMsg').textContent='Ready to share'}
 const tDel=(cId,bId)=>{const c=$(cId),on=c.classList.toggle('show-del');$(bId).textContent=on?'Done':'Edit';$(bId).style.background=on?'#ff3b30':'#8e8e93'};
 const showCalc=()=>{
