@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Room Distribution (Locked Names + Tick Rooms)</title>
+<title>Room Distribution (Floor Count Input)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e}
@@ -46,8 +46,6 @@ th{background:#0040dd;color:#fff}
 .val-tap{cursor:pointer;padding:2px 5px;border-radius:4px;border:1px dashed transparent;display:inline-block}
 .val-tap:hover,.ar.open .val-tap{background:#eef4ff;border-color:#0040dd}
 .htp{max-width:60px;font-weight:700;text-align:center}
-.del-btn{display:none}
-.show-del .del-btn{display:inline-block}
 .chk-w{display:inline-flex;align-items:center;justify-content:center;width:28px;flex:0 0 28px}
 .fchk{width:20px;height:20px;margin:0;flex:0 0 20px;accent-color:#34c759;cursor:pointer}
 .fr.done-f,.hr.done-f{background:#f0fdf4;border-radius:6px;padding:2px}
@@ -59,6 +57,8 @@ th{background:#0040dd;color:#fff}
 .badge{display:inline-block;padding:3px 8px;border-radius:999px;background:#e5f1ff;color:#0040dd;font-size:12px;font-weight:700}
 .err{color:#ff3b30;font-size:12px;font-weight:600;margin-top:4px}
 .draft-tip{font-size:11px;color:#b45309;font-weight:600;margin-top:3px}
+.del-btn{display:none}
+.show-del .del-btn{display:inline-block}
 </style>
 </head>
 <body>
@@ -98,21 +98,20 @@ th{background:#0040dd;color:#fff}
 
     <div class="c" id="flCard">
       <div class="top" style="margin-bottom:4px">
-        <span style="font-size:12px;font-weight:700;color:#555">Floor & Room Input (Names Locked)</span>
-        <button type="button" class="ts" id="bDelF" onclick="tDel('flCard','bDelF')">Edit</button>
+        <div class="row" style="margin:0">
+          <b style="font-size:13px">Floors (<span id="fc">1</span>)</b>
+          <span id="fbx" style="display:none"><input type="number" id="flCount" value="1" min="1" max="50" oninput="updF()" style="max-width:60px;padding:4px"></span>
+          <button type="button" class="ts" id="tbF" onclick="tF()">Edit</button>
+        </div>
+        <div id="updFloors" class="upd-bar">Floor (0/1) | Help (0/0)</div>
       </div>
       <div class="row lb">
         <span style="flex:1.4">Floor</span><span>Out</span><span class="sc">Stay</span>
         <span class="ec">Eco</span><span class="lc" style="color:#d97706">LO</span><span style="color:#ff3b30">DD</span>
         <span class="chk-w" title="Tick to publish rooms">✓</span>
-        <span class="del-btn" style="width:28px"></span>
       </div>
       <div id="fls"></div>
-      <div class="draft-tip">⚠ Floor/Staff को नाम LOCK छ। Out/Stay/Eco/LO/DD टाइप गरेपछि ✓ tick लगाउँदा मात्र अरू staff लाई update हुन्छ।</div>
-      <div class="top" style="margin-top:6px">
-        <button type="button" class="g" onclick="addFloorAndSync()">+ Floor</button>
-        <div id="updFloors" class="upd-bar">Floor (0/1) | Help (0/0)</div>
-      </div>
+      <div class="draft-tip">⚠ Floor/Staff को नाम LOCK छ। Floor संख्या बदल्न Floors को Edit मा संख्या type गर्नुहोस्। Out/Stay/Eco/LO/DD मा ✓ tick लगाएपछि मात्र publish हुन्छ।</div>
     </div>
 
     <div class="c">
@@ -182,7 +181,7 @@ const bt=(c,t,f)=>mk('button',{type:'button',className:c,textContent:t,onclick:f
 
 let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, uS=1, actKey='', hasCalc=false;
 let namesLocked=true;
-let manualAdj={}, staffCache=[];
+let manualAdj={}, staffCache=[], floorCache=[];
 let session=null, hbTimer=null, sse=null;
 let presenceMap={}, lastUpdatedAt='', isApplyingRemote=false, pendingOps=[];
 let lastResultBackup=null, isSharing=false, shareGraceUntil=0;
@@ -197,7 +196,7 @@ async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new Tex
 const namesBackupKey=()=>session?`rm_names_bak_${session.branchKey}`:'';
 function saveNamesBackup(){
   if(!session)return;
-  try{localStorage.setItem(namesBackupKey(),JSON.stringify({f:qa('.fr').map(r=>({id:r.dataset.fid,n:q('.fn',r).value})),s:staffCache}))}catch(_){}
+  try{localStorage.setItem(namesBackupKey(),JSON.stringify({f:floorCache,s:staffCache}))}catch(_){}
 }
 function loadNamesBackup(){
   if(!session)return null;
@@ -207,27 +206,13 @@ function hasActiveTyping(){const el=document.activeElement;return !!(el&&$('appB
 
 function applyNamesLockUI(){
   const btn=$('bLockNames');
-  if(btn){
-    btn.textContent=namesLocked?'Names: LOCKED':'Names: UNLOCKED';
-    btn.classList.toggle('unlocked',!namesLocked);
-  }
-  qa('.fn, .sn').forEach(inp=>{
-    inp.readOnly=namesLocked;
-    inp.classList.toggle('locked-name',namesLocked);
-  });
+  if(btn){btn.textContent=namesLocked?'Names: LOCKED':'Names: UNLOCKED';btn.classList.toggle('unlocked',!namesLocked)}
+  qa('.fn, .sn').forEach(inp=>{inp.readOnly=namesLocked;inp.classList.toggle('locked-name',namesLocked)});
 }
-
 function toggleNamesLock(){
-  if(namesLocked){
-    if(!confirm('Floor र Staff को नाम UNLOCK गरेर edit गर्ने हो?'))return;
-    namesLocked=false;
-  }else{
-    namesLocked=true;
-    saveNamesBackup();
-    sendSubPatch('state',{f:snapshotState().f,s:snapshotState().s,namesLocked:true});
-  }
-  applyNamesLockUI();
-  sendSubPatch('state',{namesLocked});
+  if(namesLocked){if(!confirm('Floor र Staff को नाम UNLOCK गरेर edit गर्ने हो?'))return;namesLocked=false}
+  else{namesLocked=true;saveNamesBackup();sendSubPatch('state',{f:snapshotState().f,s:snapshotState().s,namesLocked:true})}
+  applyNamesLockUI();sendSubPatch('state',{namesLocked});
 }
 
 function applyModeFlags(){
@@ -331,7 +316,7 @@ function enterApp(row){$('loginBox').style.display='none';$('appBox').classList.
 function logoutBranch(){
   sendPresence(true);stopPresenceLoop();stopLiveStream();
   subPatchTimers.forEach(t=>clearTimeout(t));subPatchTimers.clear();subPatchBuf.clear();dirtyFloors.clear();
-  session=null;presenceMap={};renderPresence();lastUpdatedAt='';pendingOps=[];lastResultBackup=null;manualAdj={};staffCache=[];
+  session=null;presenceMap={};renderPresence();lastUpdatedAt='';pendingOps=[];lastResultBackup=null;manualAdj={};staffCache=[];floorCache=[];
   isSharing=false;shareGraceUntil=0;localStorage.removeItem(SESSION_K);
   $('appBox').classList.remove('show');$('loginBox').style.display='block';loadBranchList();
 }
@@ -345,18 +330,6 @@ function applyRemoteRow(row,force=false){
   lastUpdatedAt=row.updated_at||String(Date.now());
   isApplyingRemote=true;loadState(row.state||defaultState());isApplyingRemote=false;
   ensureResultBoxVisible();$('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
-}
-
-function applyFloorFromRemote(row,data){
-  if(!row||!data)return;
-  const fid=row.dataset.fid,fn=q('.fn',row);
-  if(fn&&document.activeElement!==fn&&data.n!==undefined)fn.value=String(data.n);
-  if(dirtyFloors.has(fid))return;
-  const set=(sel,v)=>{const el=q(sel,row);if(el&&document.activeElement!==el)el.value=(v==0||v===undefined||v===null?'':String(v))};
-  if(data.o!==undefined)set('.fo',data.o);if(data.s!==undefined)set('.fs',data.s);if(data.e!==undefined)set('.fe',data.e);
-  if(data.lo!==undefined)set('.flo',data.lo);if(data.dd!==undefined)set('.fdd',data.dd);
-  if(data.done!==undefined)q('.fchk',row).checked=!!data.done;
-  renderUpdatedFloors();saveNamesBackup();
 }
 
 function applyRemoteStateEvent(path,data){
@@ -375,18 +348,9 @@ function applyRemoteStateEvent(path,data){
     else if(parts[0]==='result'&&data&&typeof data==='object'){
       hasCalc=true;if(data.sum!==undefined)$('sum').textContent=data.sum||'';if(data.tx!==undefined)tx=data.tx||'';
       $('resBox').classList.add('show');if(data.by)$('stMsg').textContent=`Calculated by ${data.by}`;backupResultBox();syncShareState();
-    }else if(parts[0]==='f'){
-      if(parts.length===1&&data&&typeof data==='object'){
-        (Array.isArray(data)?data:Object.values(data)).forEach(x=>{
-          const ex=qa(`.fr[data-fid="${x.id}"]`)[0];
-          if(ex)applyFloorFromRemote(ex,x);else addF(x.n,x.o,x.s,x.e||'',x.dd||'',x.lo||'',!!x.done,x.id||uid('fl'));
-        });sA();
-      }else if(parts.length>=2){
-        const fid=parts[1],row=qa(`.fr[data-fid="${fid}"]`)[0];
-        if(data===null&&row&&qa('.fr').length>1){row.remove();dirtyFloors.delete(fid);renderUpdatedFloors();sA();saveNamesBackup()}
-        else if(row&&parts.length===2&&data&&typeof data==='object'){applyFloorFromRemote(row,data);sA()}
-        else if(!row&&parts.length===2&&data&&typeof data==='object'){addF(data.n,data.o,data.s,data.e||'',data.dd||'',data.lo||'',!!data.done,fid);sA()}
-      }
+    }else if(parts[0]==='f'&&data&&typeof data==='object'){
+      const arr=Array.isArray(data)?data:Object.values(data);
+      if(arr.length){$('flCount').value=arr.length;updF(arr,true)}
     }else if(parts[0]==='s'&&data&&typeof data==='object'){
       const arr=Array.isArray(data)?data:Object.values(data);
       if(arr.length){$('st').value=arr.length;updS(arr,true)}
@@ -423,24 +387,20 @@ function renderUpdatedFloors(){
   $('bCalc').disabled=!allDone;$('bCalc').textContent=allDone?'Calculate':`Calculate (F:${fDone}/${fTotal} H:${hDone}/${hTotal} ✓)`;
 }
 
-function defaultState(){return{namesLocked:true,ue:true,ul:true,us:true,hasCalc:false,date:new Date().toLocaleDateString('en-CA'),t:3,f:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{id:uid('st'),n:'Staff 1',f:'0',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[],adj:{},result:null}}
+function defaultState(){return{namesLocked:true,ue:true,ul:true,us:true,hasCalc:false,date:new Date().toLocaleDateString('en-CA'),fl:1,t:3,f:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{id:uid('st'),n:'Staff 1',f:'0',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[],adj:{},result:null}}
 function loadState(d){
   namesLocked=d.namesLocked!==false;
   uE=d.ue===false||d.ue===0?0:1;uL=d.ul===false||d.ul===0?0:1;uS=d.us===false||d.us===0?0:1;applyModeFlags();
   $('dt').value=d.date||new Date().toLocaleDateString('en-CA');
+  const bak=loadNamesBackup();
   const rawF=d.f?(Array.isArray(d.f)?d.f:Object.values(d.f)):[];
-  const flData=rawF.length?rawF:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}];
-  const bak=loadNamesBackup(),drafts={};
-  qa('.fr').forEach(r=>{const fid=r.dataset.fid;if(dirtyFloors.has(fid))drafts[fid]={n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,lo:q('.flo',r).value,dd:q('.fdd',r).value}});
-  $('fls').innerHTML='';
-  flData.forEach(x=>{
-    const dr=drafts[x.id],bakName=bak?.f?.find(b=>b.id===x.id)?.n;
-    if(dr)addF(dr.n||x.n||bakName,dr.o,dr.s,dr.e,dr.dd,dr.lo,false,x.id);
-    else addF(x.n||bakName,x.o,x.s,x.e||'',x.dd||'',x.lo||'',!!x.done,x.id||uid('fl'));
-  });
+  const flData=rawF.length?rawF:(bak?.f?.length?bak.f:defaultState().f);
+  $('flCount').value=Math.min(50,Math.max(1,Number(d.fl)||flData.length||1));
+  updF(flData,true);
   const rawS=d.s?(Array.isArray(d.s)?d.s:Object.values(d.s)):[];
   const staffList=rawS.length?rawS:(bak?.s?.length?bak.s:defaultState().s);
-  $('st').value=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));updS(staffList,true);
+  $('st').value=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));
+  updS(staffList,true);
   $('hl').innerHTML='';(d.h?(Array.isArray(d.h)?d.h:Object.values(d.h)):[]).forEach(x=>addH(x.s,x.f,x.c,x.tp||'o',!!x.done,true));
   manualAdj=d.adj&&typeof d.adj==='object'?d.adj:{};
   hasCalc=!!d.hasCalc;$('resBox').classList.toggle('show',hasCalc);
@@ -461,50 +421,60 @@ const ni=(c,v,s,onIn,onBlur)=>mk('input',{className:c,type:'number',inputMode:'n
 const tSMode=()=>{uS=!uS;applyModeFlags();sendSubPatch('state',{us:!!uS});if(hasCalc)calc(null,null,false)};
 const tE=()=>{uE=!uE;applyModeFlags();sendSubPatch('state',{ue:!!uE});if(hasCalc)calc(null,null,false)};
 const tL=()=>{uL=!uL;applyModeFlags();sendSubPatch('state',{ul:!!uL});if(hasCalc)calc(null,null,false)};
+const tF=()=>{const b=$('fbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tbF').textContent=h?'Done':'Edit';if(h)$('flCount').focus()};
 const tS=()=>{const b=$('sbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tb1').textContent=h?'Done':'Edit';if(h)$('st').focus()};
 const tAdj=()=>{$('resBox').classList.toggle('show-all-adj');$('bAdj').style.background=$('resBox').classList.contains('show-all-adj')?'#0040dd':'#8e8e93'};
 
-function addFloorAndSync(){
-  const id=uid('fl');addF('Floor '+(qa('.fr').length+1),'','','','','',false,id);
-  const row=qa(`.fr[data-fid="${id}"]`)[0];
-  sendSubPatch(`state/f/${id}`,{id,n:q('.fn',row).value,o:'',s:'',e:'',dd:'',lo:'',done:false});
-  sA();saveNamesBackup();
-}
-function addF(n='',o='',s='',e='',dd='',lo='',done=false,fid=uid('fl')){
-  const f=$('fls'),r=mk('div',{className:'row fr'});r.dataset.fid=fid;
-  const styles=['','','','','border-color:#ff9500','border-color:#ff3b30'],cls=['fo','fs sc','fe ec','flo lc','fdd'];
-  const chk=mk('input',{type:'checkbox',className:'fchk',checked:!!done,onchange:()=>{
-    if(chk.checked){
-      dirtyFloors.delete(fid);renderUpdatedFloors();
-      sendSubPatch(`state/f/${fid}`,{id:fid,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,lo:q('.flo',r).value,dd:q('.fdd',r).value,done:true});
-    }else{
-      dirtyFloors.add(fid);renderUpdatedFloors();
-      sendSubPatch(`state/f/${fid}`,{done:false});
-    }
-  }});
-  const cw=mk('span',{className:'chk-w'});cw.append(chk);
-  const markDraft=()=>{dirtyFloors.add(fid);if(chk.checked){chk.checked=false;sendSubPatch(`state/f/${fid}`,{done:false})}renderUpdatedFloors();$('syncStatus').textContent='Draft (tick ✓ to publish)'};
-  const nameInp=mk('input',{
-    className:'fn'+(namesLocked?' locked-name':''),
-    readOnly:namesLocked,
-    value:n||'Floor '+(f.children.length+1),
-    style:'flex:1.4',
-    oninput:()=>{if(namesLocked)return;sA();saveNamesBackup();sendSubPatch(`state/f/${fid}`,{id:fid,n:nameInp.value})}
+function updF(fv,skipSync=false){
+  if(!$('flCount').value)return;
+  const c=Math.min(50,Math.max(1,+$('flCount').value||1));$('fc').textContent=c;
+  qa('.fr').forEach((r,idx)=>{
+    floorCache[idx]={id:r.dataset.fid,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,lo:q('.flo',r).value,dd:q('.fdd',r).value,done:!!q('.fchk',r)?.checked};
   });
-  r.append(nameInp,...[o,s,e,lo,dd].map((v,i)=>ni(cls[i],v==0?'':v,styles[i],markDraft,()=>flushPendingOps())),cw,bt('r del-btn','X',()=>{
-    if(qa('.fr').length<=1)return;r.remove();dirtyFloors.delete(fid);renderUpdatedFloors();
-    rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/state/f/${fid}`,'DELETE').catch(()=>{});
-    sA();saveNamesBackup();
-  }));
-  f.append(r);renderUpdatedFloors();
+  if(fv&&Array.isArray(fv))fv.forEach((item,idx)=>{floorCache[idx]={...(floorCache[idx]||{}),...item}});
+  else{const bak=loadNamesBackup();if(bak?.f?.length)bak.f.forEach((item,idx)=>{if(!floorCache[idx])floorCache[idx]=item})}
+
+  const d=$('fls'),existing=qa('.fr');
+  if(skipSync&&existing.length===c){
+    existing.forEach((r,i)=>{
+      const item=floorCache[i];if(!item)return;
+      const fn=q('.fn',r);if(fn&&document.activeElement!==fn&&item.n!==undefined)fn.value=item.n;
+      if(dirtyFloors.has(r.dataset.fid))return;
+      const set=(sel,v)=>{const el=q(sel,r);if(el&&document.activeElement!==el)el.value=(v==0||v===undefined||v===null?'':String(v))};
+      set('.fo',item.o);set('.fs',item.s);set('.fe',item.e);set('.flo',item.lo);set('.fdd',item.dd);
+      if(item.done!==undefined)q('.fchk',r).checked=!!item.done;
+    });
+    sA();applyNamesLockUI();renderUpdatedFloors();saveNamesBackup();return;
+  }
+
+  d.innerHTML='';
+  const styles=['','','','','border-color:#ff9500','border-color:#ff3b30'],cls=['fo','fs sc','fe ec','flo lc','fdd'];
+  for(let i=0;i<c;i++){
+    const item=floorCache[i]||{},fid=item.id||uid('fl');
+    const r=mk('div',{className:'row fr'});r.dataset.fid=fid;
+    const chk=mk('input',{type:'checkbox',className:'fchk',checked:!!item.done,onchange:()=>{
+      floorCache[i]={...floorCache[i],id:fid,done:chk.checked};
+      if(chk.checked){dirtyFloors.delete(fid);renderUpdatedFloors();sendSubPatch('state',{f:snapshotState().f,fl:c})}
+      else{dirtyFloors.add(fid);renderUpdatedFloors();sendSubPatch(`state/f/${i}/done`,false)}
+    }});
+    const cw=mk('span',{className:'chk-w'});cw.append(chk);
+    const markDraft=()=>{dirtyFloors.add(fid);if(chk.checked){chk.checked=false;sendSubPatch(`state/f/${i}/done`,false)}renderUpdatedFloors();$('syncStatus').textContent='Draft (tick ✓ to publish)'};
+    const nameInp=mk('input',{
+      className:'fn'+(namesLocked?' locked-name':''),readOnly:namesLocked,
+      value:item.n||('Floor '+(i+1)),style:'flex:1.4',
+      oninput:()=>{if(namesLocked)return;floorCache[i]={...floorCache[i],id:fid,n:nameInp.value};sA();saveNamesBackup();sendSubPatch('state',{f:snapshotState().f,fl:c})}
+    });
+    const vals=[item.o,item.s,item.e,item.lo,item.dd];
+    r.append(nameInp,...vals.map((v,k)=>ni(cls[k],v==0||v===undefined?'':v,styles[k],markDraft,()=>flushPendingOps())),cw);
+    d.append(r);
+  }
+  sA();applyNamesLockUI();renderUpdatedFloors();saveNamesBackup();
+  if(!skipSync)sendSubPatch('state',{f:snapshotState().f,fl:c});
 }
 
 function addH(si='0',fi='0',c=1,tp='o',done=false,skipSync=false){
   const r=mk('div',{className:'row hr'});
-  const chk=mk('input',{type:'checkbox',className:'fchk hchk',checked:!!done,onchange:()=>{
-    renderUpdatedFloors();
-    if(chk.checked)sendSubPatch('state',{h:snapshotState().h});
-  }});
+  const chk=mk('input',{type:'checkbox',className:'fchk hchk',checked:!!done,onchange:()=>{renderUpdatedFloors();if(chk.checked)sendSubPatch('state',{h:snapshotState().h})}});
   const cw=mk('span',{className:'chk-w'});cw.append(chk);
   const markHelpDraft=()=>{if(chk.checked)chk.checked=false;renderUpdatedFloors();$('syncStatus').textContent='Help Draft (tick ✓ to publish)'};
   const tpSel=mk('select',{className:'htp',onchange:markHelpDraft});
@@ -538,13 +508,7 @@ function updS(sv,skipSync=false){
     const s=mk('select',{className:'sf',onchange:syncRow});fS(s,fl,item.f!==undefined?item.f:(i<fl.length?i:'-1'));
     const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce}syncRow();sendSubPatch('state',{adj:manualAdj})});
     const mxInput=ni('mx',item.mx??'','',()=>{delete manualAdj[sid];syncRow();sendSubPatch('state',{adj:manualAdj})});mxInput.placeholder='Max';
-    const snInp=mk('input',{
-      className:'sn'+(namesLocked?' locked-name':''),
-      readOnly:namesLocked,
-      value:item.n||'Staff '+(i+1),
-      style:'flex:1.2',
-      oninput:()=>{if(namesLocked)return;sA();syncRow()}
-    });
+    const snInp=mk('input',{className:'sn'+(namesLocked?' locked-name':''),readOnly:namesLocked,value:item.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>{if(namesLocked)return;sA();syncRow()}});
     r.append(ob,snInp,s,mxInput,b);d.append(r);
   }
   qa('.hr').forEach(r=>sHO(r));applyNamesLockUI();saveNamesBackup();if(!skipSync)sendSubPatch('state',{s:snapshotState().s,t:c});
@@ -606,7 +570,7 @@ function adj(r,tp,cur,d){
 }
 function snapshotState(){
   return{
-    namesLocked,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,t:$('st').value,adj:manualAdj,
+    namesLocked,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,fl:$('flCount').value,t:$('st').value,adj:manualAdj,
     f:qa('.fr').map(r=>({id:r.dataset.fid,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),
     s:qa('.sr').map(r=>({id:r.dataset.sid,n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),
     h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked}))
