@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Room Distribution (No Lock + Confirm Reset)</title>
+<title>Room Distribution (Complete Safe Code)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e}
@@ -28,10 +28,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .off-r{opacity:.55;background:#f2f2f7;border-radius:6px}
 .aj{padding:2px 8px;border-radius:4px;margin-left:3px;font-size:13px;font-weight:700}
 .ar{margin-bottom:3px;font-size:13px}
-.ts,.et.off,.lt.off{background:#8e8e93}
-.ts,.et,.lt{padding:5px 8px;font-size:11px;border-radius:5px}
-.et{background:#af52de}.lt{background:#ff9500}
-.no-e .ec,.no-l .lc,.adj-grp{display:none!important}
+.ts,.et.off,.lt.off,.st-t.off{background:#8e8e93}
+.ts,.et,.lt,.st-t{padding:5px 8px;font-size:11px;border-radius:5px}
+.st-t{background:#16a34a}.et{background:#af52de}.lt{background:#ff9500}
+.no-e .ec,.no-l .lc,.no-s .sc,.adj-grp{display:none!important}
 .ar.open .adj-grp,.show-all-adj .adj-grp{display:inline-flex!important}
 .lb{font-size:12px;font-weight:600;color:#555}.lb span{flex:1}
 table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
@@ -111,6 +111,7 @@ th{background:#0040dd;color:#fff}
         <span id="syncStatus" style="font-size:11px;color:#1e8e3e;font-weight:600">Connecting...</span>
       </div>
       <div class="row" style="margin:0">
+        <button type="button" class="st-t" id="sbToggle" onclick="tSMode()">Stay: ON</button>
         <button type="button" class="et" id="eb" onclick="tE()">Eco: ON</button>
         <button type="button" class="lt" id="lb" onclick="tL()">LO: ON</button>
         <input type="date" id="dt" onchange="sendSubPatch('state',{date:this.value})" style="max-width:128px;font-size:12px;padding:4px">
@@ -125,13 +126,13 @@ th{background:#0040dd;color:#fff}
         <button type="button" class="ts" id="bDelF" onclick="tDel('flCard','bDelF')">Edit</button>
       </div>
       <div class="row lb">
-        <span style="flex:1.4">Floor</span><span>Out</span><span>Stay</span>
+        <span style="flex:1.4">Floor</span><span>Out</span><span class="sc">Stay</span>
         <span class="ec">Eco</span><span class="lc" style="color:#d97706">LO</span><span style="color:#ff3b30">DD</span>
         <span class="chk-w" title="Tick to save & publish floor">✓</span>
         <span class="del-btn" style="width:28px"></span>
       </div>
       <div id="fls"></div>
-      <div class="draft-tip">⚠ Data टाइप गरेपछि DD पछाडिको ✓ tick touch गरेपछि मात्र अरू staff लाई देखिन्छ।</div>
+      <div class="draft-tip">⚠ Data टाइप गरेपछि DD पछाडिको ✓ tick touch गरेपछि मात्र अरू staff लाई देखिन्छ। Floor को नाम चाहिँ तुरुन्तै save हुन्छ।</div>
       <div class="top" style="margin-top:6px">
         <button type="button" class="g" onclick="addFloorAndSync()">+ Floor</button>
         <div id="updFloors" class="upd-bar">Floor (0/1) | Help (0/0)</div>
@@ -145,7 +146,7 @@ th{background:#0040dd;color:#fff}
           <span id="sbx" style="display:none"><input type="number" id="st" value="3" min="1" max="50" oninput="updS()" style="max-width:60px;padding:4px"></span>
           <button type="button" class="ts" id="tb1" onclick="tS()">Edit</button>
         </div>
-        <span style="font-size:11px;color:#555">On/Off | Floor | Max | Stay</span>
+        <span style="font-size:11px;color:#555">On/Off | Floor | Max<span class="sc"> | Stay</span></span>
       </div>
       <div id="sts"></div>
     </div>
@@ -170,7 +171,7 @@ th{background:#0040dd;color:#fff}
       <div id="rm" class="rm"></div>
       <table>
         <thead>
-          <tr><th>Staff</th><th>Floor</th><th>Room Details</th><th>Total (O / S<span class="ec"> / E</span>)</th></tr>
+          <tr><th>Staff</th><th>Floor</th><th>Room Details</th><th>Total (O<span class="sc"> / S</span><span class="ec"> / E</span>)</th></tr>
         </thead>
         <tbody id="tb"></tbody>
       </table>
@@ -206,9 +207,10 @@ const qa=(s,p=document)=>[...p.querySelectorAll(s)];
 const q=(s,p=document)=>p.querySelector(s);
 const bt=(c,t,f)=>mk('button',{type:'button',className:c,textContent:t,onclick:f});
 
-let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, actKey='', hasCalc=false;
+let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, uS=1, actKey='', hasCalc=false;
 const branchLocked=false;
 let manualAdj={};
+let staffCache=[];
 let session=null, hbTimer=null, sse=null;
 let presenceMap={}, lastUpdatedAt='', isApplyingRemote=false, pendingOps=[];
 let lastResultBackup=null, isSharing=false, shareGraceUntil=0;
@@ -221,9 +223,31 @@ const rtdbUrl=p=>`${RTDB_URL.replace(/\/+$/,'')}/${p.replace(/^\/+/,'')}.json`;
 async function rtdbReq(p,m='GET',b=null){const o={method:m,headers:{'Content-Type':'application/json'}};if(b!==null)o.body=JSON.stringify(b);const r=await fetch(rtdbUrl(p),o);if(!r.ok)throw new Error(await r.text()||`HTTP ${r.status}`);return r.json()}
 async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
+const namesBackupKey=()=>session?`rm_names_bak_${session.branchKey}`:'';
+function saveNamesBackup(){
+  if(!session)return;
+  try{
+    const data={
+      f:qa('.fr').map(r=>({id:r.dataset.fid,n:q('.fn',r).value})),
+      s:staffCache
+    };
+    localStorage.setItem(namesBackupKey(),JSON.stringify(data));
+  }catch(_){}
+}
+function loadNamesBackup(){
+  if(!session)return null;
+  try{return JSON.parse(localStorage.getItem(namesBackupKey())||'null')}catch(_){return null}
+}
+
 function hasActiveTyping(){
   const el=document.activeElement;
   return !!(el&&$('appBox').contains(el)&&(el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='TEXTAREA'));
+}
+
+function applyModeFlags(){
+  $('box').classList.toggle('no-e',!uE); $('eb').classList.toggle('off',!uE); $('eb').textContent=uE?'Eco: ON':'Eco: OFF';
+  $('box').classList.toggle('no-l',!uL); $('lb').classList.toggle('off',!uL); $('lb').textContent=uL?'LO: ON':'LO: OFF';
+  $('box').classList.toggle('no-s',!uS); $('sbToggle').classList.toggle('off',!uS); $('sbToggle').textContent=uS?'Stay: ON':'Stay: OFF';
 }
 
 function sendSubPatch(subPath, obj){
@@ -365,7 +389,7 @@ function enterApp(row){$('loginBox').style.display='none';$('appBox').classList.
 function logoutBranch(){
   sendPresence(true);stopPresenceLoop();stopLiveStream();
   subPatchTimers.forEach(t=>clearTimeout(t));subPatchTimers.clear();subPatchBuf.clear();dirtyFloors.clear();
-  session=null;presenceMap={};renderPresence();lastUpdatedAt='';pendingOps=[];lastResultBackup=null;manualAdj={};
+  session=null;presenceMap={};renderPresence();lastUpdatedAt='';pendingOps=[];lastResultBackup=null;manualAdj={};staffCache=[];
   isSharing=false;shareGraceUntil=0;undoStack=[];redoStack=[];
   localStorage.removeItem(SESSION_K);$('appBox').classList.remove('show');$('loginBox').style.display='block';loadBranchList();
 }
@@ -385,9 +409,10 @@ function applyRemoteRow(row,force=false){
 function applyFloorFromRemote(row, data){
   if(!row||!data)return;
   const fid=row.dataset.fid;
+  const setName=(v)=>{const el=q('.fn',row);if(el&&document.activeElement!==el&&v!==undefined)el.value=String(v)};
+  setName(data.n);
   if(dirtyFloors.has(fid))return;
   const set=(sel,v)=>{const el=q(sel,row);if(el&&document.activeElement!==el)el.value=(v==0||v===undefined||v===null?'':String(v))};
-  if(data.n!==undefined)set('.fn',data.n);
   if(data.o!==undefined)set('.fo',data.o);
   if(data.s!==undefined)set('.fs',data.s);
   if(data.e!==undefined)set('.fe',data.e);
@@ -395,6 +420,7 @@ function applyFloorFromRemote(row, data){
   if(data.dd!==undefined)set('.fdd',data.dd);
   if(data.done!==undefined)q('.fchk',row).checked=!!data.done;
   renderUpdatedFloors();
+  saveNamesBackup();
 }
 
 function applyRemoteStateEvent(path, data){
@@ -404,8 +430,9 @@ function applyRemoteStateEvent(path, data){
     const parts=path.replace(/^\/state\/?/,'').split('/').filter(Boolean);
     if(!parts.length&&data&&typeof data==='object'){loadState(data)}
     else if(parts[0]==='locked'){/* lock UI disabled */}
-    else if(parts[0]==='ue'){uE=data?1:0;$('box').classList.toggle('no-e',!uE);$('eb').classList.toggle('off',!uE);$('eb').textContent=uE?'Eco: ON':'Eco: OFF'}
-    else if(parts[0]==='ul'){uL=data?1:0;$('box').classList.toggle('no-l',!uL);$('lb').classList.toggle('off',!uL);$('lb').textContent=uL?'LO: ON':'LO: OFF'}
+    else if(parts[0]==='ue'){uE=data?1:0;applyModeFlags();if(hasCalc)calc(null,null,false)}
+    else if(parts[0]==='ul'){uL=data?1:0;applyModeFlags();if(hasCalc)calc(null,null,false)}
+    else if(parts[0]==='us'){uS=data?1:0;applyModeFlags();if(hasCalc)calc(null,null,false)}
     else if(parts[0]==='date'&&data){$('dt').value=data}
     else if(parts[0]==='hasCalc'){hasCalc=!!data;$('resBox').classList.toggle('show',hasCalc);if(hasCalc)calc(null,null,false)}
     else if(parts[0]==='adj'){manualAdj=data||{};if(hasCalc)calc(null,null,false)}
@@ -428,7 +455,7 @@ function applyRemoteStateEvent(path, data){
         sA();
       }else if(parts.length>=2){
         const fid=parts[1], row=qa(`.fr[data-fid="${fid}"]`)[0];
-        if(data===null&&row&&qa('.fr').length>1){row.remove();dirtyFloors.delete(fid);renderUpdatedFloors();sA()}
+        if(data===null&&row&&qa('.fr').length>1){row.remove();dirtyFloors.delete(fid);renderUpdatedFloors();sA();saveNamesBackup()}
         else if(row&&parts.length===2&&data&&typeof data==='object'){
           applyFloorFromRemote(row,data); sA();
         }else if(!row&&parts.length===2&&data&&typeof data==='object'){
@@ -502,14 +529,14 @@ function renderUpdatedFloors(){
   }
 }
 
-function defaultState(){return{locked:false,ue:true,ul:true,hasCalc:false,date:new Date().toLocaleDateString('en-CA'),t:3,f:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{id:uid('st'),n:'Staff 1',f:'0',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[],adj:{},result:null}}
+function defaultState(){return{locked:false,ue:true,ul:true,us:true,hasCalc:false,date:new Date().toLocaleDateString('en-CA'),t:3,f:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{id:uid('st'),n:'Staff 1',f:'0',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:[],adj:{},result:null}}
 function loadState(d){
-  uE=d.ue===false||d.ue===0?0:1; uL=d.ul===false||d.ul===0?0:1;
-  $('box').classList.toggle('no-e',!uE); $('eb').classList.toggle('off',!uE); $('eb').textContent=uE?'Eco: ON':'Eco: OFF';
-  $('box').classList.toggle('no-l',!uL); $('lb').classList.toggle('off',!uL); $('lb').textContent=uL?'LO: ON':'LO: OFF';
+  uE=d.ue===false||d.ue===0?0:1; uL=d.ul===false||d.ul===0?0:1; uS=d.us===false||d.us===0?0:1;
+  applyModeFlags();
   $('dt').value=d.date||new Date().toLocaleDateString('en-CA');
   const rawF=d.f?(Array.isArray(d.f)?d.f:Object.values(d.f)):[];
   const flData=rawF.length?rawF:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}];
+  const bak=loadNamesBackup();
   const drafts={};
   qa('.fr').forEach(r=>{
     const fid=r.dataset.fid;
@@ -520,11 +547,12 @@ function loadState(d){
   $('fls').innerHTML='';
   flData.forEach(x=>{
     const dr=drafts[x.id];
-    if(dr)addF(dr.n,dr.o,dr.s,dr.e,dr.dd,dr.lo,false,x.id);
-    else addF(x.n,x.o,x.s,x.e||'',x.dd||'',x.lo||'',!!x.done,x.id||uid('fl'));
+    const bakName=bak?.f?.find(b=>b.id===x.id)?.n;
+    if(dr)addF(dr.n||x.n||bakName,dr.o,dr.s,dr.e,dr.dd,dr.lo,false,x.id);
+    else addF(x.n||bakName,x.o,x.s,x.e||'',x.dd||'',x.lo||'',!!x.done,x.id||uid('fl'));
   });
   const rawS=d.s?(Array.isArray(d.s)?d.s:Object.values(d.s)):[];
-  const staffList=rawS.length?rawS:defaultState().s;
+  const staffList=rawS.length?rawS:(bak?.s?.length?bak.s:defaultState().s);
   $('st').value=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));
   updS(staffList,true);
   const rawH=d.h?(Array.isArray(d.h)?d.h:Object.values(d.h)):[];
@@ -533,6 +561,7 @@ function loadState(d){
   hasCalc=!!d.hasCalc; $('resBox').classList.toggle('show',hasCalc);
   if(hasCalc){calc(null,null,false);if(d.result?.by)$('stMsg').textContent=`Calculated by ${d.result.by}`;backupResultBox()}
   renderUpdatedFloors();
+  saveNamesBackup();
 }
 
 function syncShareState(){$('bs').disabled=!tx;if(hasCalc&&!$('stMsg').textContent)$('stMsg').textContent='Ready to share';}
@@ -549,8 +578,9 @@ const showCalc=()=>{
 const nxt=e=>{if(e.key==='Enter'){e.preventDefault();const a=qa('#fls input[type="number"]').filter(x=>x.offsetParent);const i=a.indexOf(e.target);if(i>-1&&i<a.length-1)a[i+1].focus();else e.target.blur()}};
 const ni=(c,v,s,onIn,onBlur)=>mk('input',{className:c,type:'number',inputMode:'numeric',enterKeyHint:'next',min:0,value:v,style:s||'',onfocus:e=>e.target.select(),oninput:onIn,onblur:onBlur,onkeydown:nxt});
 
-const tE=()=>{pushLocalUndo();uE=!uE;$('box').classList.toggle('no-e',!uE);$('eb').classList.toggle('off',!uE);$('eb').textContent=uE?'Eco: ON':'Eco: OFF';sendSubPatch('state',{ue:!!uE});if(hasCalc)calc(null,null,false)};
-const tL=()=>{pushLocalUndo();uL=!uL;$('box').classList.toggle('no-l',!uL);$('lb').classList.toggle('off',!uL);$('lb').textContent=uL?'LO: ON':'LO: OFF';sendSubPatch('state',{ul:!!uL});if(hasCalc)calc(null,null,false)};
+const tSMode=()=>{pushLocalUndo();uS=!uS;applyModeFlags();sendSubPatch('state',{us:!!uS});if(hasCalc)calc(null,null,false)};
+const tE=()=>{pushLocalUndo();uE=!uE;applyModeFlags();sendSubPatch('state',{ue:!!uE});if(hasCalc)calc(null,null,false)};
+const tL=()=>{pushLocalUndo();uL=!uL;applyModeFlags();sendSubPatch('state',{ul:!!uL});if(hasCalc)calc(null,null,false)};
 const tS=()=>{const b=$('sbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tb1').textContent=h?'Done':'Edit';if(h)$('st').focus()};
 const tAdj=()=>{$('resBox').classList.toggle('show-all-adj');$('bAdj').style.background=$('resBox').classList.contains('show-all-adj')?'#0040dd':'#8e8e93'};
 
@@ -559,12 +589,12 @@ function addFloorAndSync(){
   const id=uid('fl'); addF('Floor '+(qa('.fr').length+1),'','','','','',false,id);
   const row=qa(`.fr[data-fid="${id}"]`)[0];
   sendSubPatch(`state/f/${id}`,{id,n:q('.fn',row).value,o:'',s:'',e:'',dd:'',lo:'',done:false});
-  sA();
+  sA(); saveNamesBackup();
 }
 
 function addF(n='',o='',s='',e='',dd='',lo='',done=false,fid=uid('fl')){
   const f=$('fls'),r=mk('div',{className:'row fr'}); r.dataset.fid=fid;
-  const styles=['','','','border-color:#ff9500','border-color:#ff3b30'],cls=['fo','fs','fe ec','flo lc','fdd'];
+  const styles=['','','','','border-color:#ff9500','border-color:#ff3b30'],cls=['fo','fs sc','fe ec','flo lc','fdd'];
   const chk=mk('input',{type:'checkbox',className:'fchk',checked:!!done,title:'Tick to publish this floor to all staff',onchange:()=>{
     pushLocalUndo();
     if(chk.checked){
@@ -587,13 +617,22 @@ function addF(n='',o='',s='',e='',dd='',lo='',done=false,fid=uid('fl')){
     renderUpdatedFloors();
     $('syncStatus').textContent='Draft (tick ✓ to save)';
   };
-  const nameInp=mk('input',{className:'fn',value:n||'Floor '+(f.children.length+1),style:'flex:1.4',oninput:()=>{markDraft();sA()}});
+  const nameInp=mk('input',{
+    className:'fn',
+    value:n||'Floor '+(f.children.length+1),
+    style:'flex:1.4',
+    oninput:()=>{
+      sA();
+      saveNamesBackup();
+      sendSubPatch(`state/f/${fid}`,{id:fid,n:nameInp.value});
+    }
+  });
   const numInps=[o,s,e,lo,dd].map((v,i)=>ni(cls[i],v==0?'':v,styles[i],markDraft,()=>flushPendingOps()));
   r.append(nameInp,...numInps,cw,bt('r del-btn','X',()=>{
     if(qa('.fr').length<=1)return;
     pushLocalUndo(); r.remove(); dirtyFloors.delete(fid); renderUpdatedFloors();
     rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/state/f/${fid}`,'DELETE').catch(()=>{});
-    sA();
+    sA(); saveNamesBackup();
   }));
   f.append(r); renderUpdatedFloors();
 }
@@ -626,35 +665,81 @@ function addH(si='0',fi='0',c=1,tp='o',done=false,skipSync=false){
 }
 function sHO(r,ds,df){const fl=qa('.fr').map((x,i)=>q('.fn',x).value.trim()||'Floor '+(i+1)),st=qa('.sr').map((x,i)=>q('.sn',x).value.trim()||'Staff '+(i+1));[['.hs',st,ds],['.hf',fl,df]].forEach(([c,a,d])=>{const s=q(c,r),v=d!==undefined?d:s.value;s.innerHTML='';a.forEach((m,x)=>s.add(new Option(m,x,String(v)===String(x),String(v)===String(x))));if(Number(s.value)>=a.length&&a.length)s.value='0'})}
 function sA(){const fl=gRF();qa('.sf').forEach(s=>fS(s,fl,s.value));qa('.hr').forEach(r=>sHO(r))}
-const gRF=()=>qa('.fr').map((r,i)=>({id:r.dataset.fid,name:q('.fn',r).value.trim()||'Floor '+(i+1),rO:Math.max(0,+q('.fo',r).value||0),rS:Math.max(0,+q('.fs',r).value||0),e:uE?Math.max(0,+q('.fe',r).value||0):0,dd:Math.max(0,+q('.fdd',r).value||0),lo:uL?Math.max(0,+q('.flo',r).value||0):0}));
+const gRF=()=>qa('.fr').map((r,i)=>({id:r.dataset.fid,name:q('.fn',r).value.trim()||'Floor '+(i+1),rO:Math.max(0,+q('.fo',r).value||0),rS:uS?Math.max(0,+q('.fs',r).value||0):0,e:uE?Math.max(0,+q('.fe',r).value||0):0,dd:uS?Math.max(0,+q('.fdd',r).value||0):0,lo:uL?Math.max(0,+q('.flo',r).value||0):0}));
 const fS=(s,fl,v)=>{s.innerHTML='';s.add(new Option('None','-1',String(v)==='-1',String(v)==='-1'));fl.forEach((x,j)=>s.add(new Option(x.name,j,String(v)===String(j),String(v)===String(j))))};
 
 function updS(sv,skipSync=false){
-  if(!$('st').value)return; const c=Math.min(50,Math.max(1,+$('st').value||1)); $('sc').textContent=c;
-  const d=$('sts'),fl=gRF(),old=sv||qa('.sr').map(r=>({id:r.dataset.sid,n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})); d.innerHTML='';
+  if(!$('st').value)return;
+  const c=Math.min(50,Math.max(1,+$('st').value||1));
+  $('sc').textContent=c;
+
+  qa('.sr').forEach((r,idx)=>{
+    staffCache[idx]={
+      id:r.dataset.sid,
+      n:q('.sn',r).value,
+      f:q('.sf',r).value,
+      mx:q('.mx',r).value,
+      ns:r.dataset.ns==='1',
+      off:r.dataset.off==='1'
+    };
+  });
+
+  if(sv&&Array.isArray(sv)){
+    sv.forEach((item,idx)=>{staffCache[idx]={...(staffCache[idx]||{}),...item}});
+  }else{
+    const bak=loadNamesBackup();
+    if(bak?.s?.length){bak.s.forEach((item,idx)=>{if(!staffCache[idx])staffCache[idx]=item})}
+  }
+
+  const d=$('sts'),fl=gRF(),existingRows=qa('.sr');
+
+  if(skipSync&&existingRows.length===c){
+    existingRows.forEach((r,i)=>{
+      const item=staffCache[i]; if(!item)return;
+      const snEl=q('.sn',r),sfEl=q('.sf',r),mxEl=q('.mx',r);
+      if(snEl&&document.activeElement!==snEl&&item.n!==undefined)snEl.value=item.n;
+      if(sfEl&&document.activeElement!==sfEl&&item.f!==undefined)fS(sfEl,fl,item.f);
+      if(mxEl&&document.activeElement!==mxEl&&item.mx!==undefined)mxEl.value=item.mx;
+    });
+    qa('.hr').forEach(r=>sHO(r));
+    saveNamesBackup();
+    return;
+  }
+
+  d.innerHTML='';
   for(let i=0;i<c;i++){
-    const sid=old[i]?.id||uid('st'), ns=old[i]?.ns||0, off=old[i]?.off||0;
+    const item=staffCache[i]||{};
+    const sid=item.id||uid('st'), ns=item.ns||0, off=item.off||0;
     const r=mk('div',{className:'row sr'+(off?' off-r':'')}); r.dataset.sid=sid; r.dataset.ns=ns?'1':'0'; r.dataset.off=off?'1':'0';
-    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{pushLocalUndo();const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];sendSubPatch('state',{s:snapshotState().s,adj:manualAdj})});
-    const s=mk('select',{className:'sf',onchange:()=>sendSubPatch('state',{s:snapshotState().s})}); fS(s,fl,old[i]?old[i].f:(i<fl.length?i:'-1'));
-    const b=bt('sb'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{pushLocalUndo();const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce}sendSubPatch('state',{s:snapshotState().s,adj:manualAdj})});
-    const mxInput=ni('mx',old[i]?.mx??'','',()=>{delete manualAdj[sid];sendSubPatch('state',{s:snapshotState().s,adj:manualAdj})}); mxInput.placeholder='Max';
-    const snInp=mk('input',{className:'sn',value:old[i]?.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>{sA();sendSubPatch('state',{s:snapshotState().s})}});
+
+    const syncStaffRow=()=>{
+      staffCache[i]={id:sid,n:snInp.value,f:s.value,mx:mxInput.value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'};
+      saveNamesBackup();
+      sendSubPatch('state',{s:snapshotState().s,t:c});
+    };
+
+    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{pushLocalUndo();const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];syncStaffRow();sendSubPatch('state',{adj:manualAdj})});
+    const s=mk('select',{className:'sf',onchange:syncStaffRow}); fS(s,fl,item.f!==undefined?item.f:(i<fl.length?i:'-1'));
+    const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{pushLocalUndo();const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce}syncStaffRow();sendSubPatch('state',{adj:manualAdj})});
+    const mxInput=ni('mx',item.mx??'','',()=>{delete manualAdj[sid];syncStaffRow();sendSubPatch('state',{adj:manualAdj})}); mxInput.placeholder='Max';
+    const snInp=mk('input',{className:'sn',value:item.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>{sA();syncStaffRow()}});
     r.append(ob,snInp,s,mxInput,b); d.append(r);
   }
-  qa('.hr').forEach(r=>sHO(r)); if(!skipSync)sendSubPatch('state',{s:snapshotState().s});
+  qa('.hr').forEach(r=>sHO(r));
+  saveNamesBackup();
+  if(!skipSync)sendSubPatch('state',{s:snapshotState().s,t:c});
 }
 
 function dateOffset(dateStr){const s=dateStr||'';let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
 function fairTargets(total, n, offset=0){const base=Math.floor(total/n),rem=total%n,shift=n?(offset%n):0;return Array.from({length:n},(_,i)=>base+((i-shift+n)%n<rem?1:0))}
 function travelPenalty(s, fl, useE){
-  const usedFloors=s.map.reduce((n,m)=>n+((m.o+m.s+(useE?m.e:0))>0?1:0),0);
+  const usedFloors=s.map.reduce((n,m)=>n+((m.o+(uS?m.s:0)+(useE?m.e:0))>0?1:0),0);
   const crossJumps=Math.max(0,usedFloors-1);
-  const distSum=s.map.reduce((sum,m,fi)=>{const cnt=m.o+m.s+(useE?m.e:0);if(!cnt)return sum;return sum+cnt*(s.fi>=0?Math.abs(s.fi-fi):2)},0);
-  const osImbalance=s.noS?0:Math.abs(s.tO-s.tS);
+  const distSum=s.map.reduce((sum,m,fi)=>{const cnt=m.o+(uS?m.s:0)+(useE?m.e:0);if(!cnt)return sum;return sum+cnt*(s.fi>=0?Math.abs(s.fi-fi):2)},0);
+  const osImbalance=(!uS||s.noS)?0:Math.abs(s.tO-s.tS);
   return crossJumps*100+distSum*3+osImbalance;
 }
-const pts=s=>s.tO+s.tS+s.tE*.5;
+const pts=s=>s.tO+(uS?s.tS:0)+s.tE*.5;
 
 function balanceBucket(st, total, prop, minProp, capFn, lockCheck, fl){
   const eligAll=st.filter(s=>!lockCheck(s)), n=eligAll.length, off=dateOffset($('dt')?.value);
@@ -677,13 +762,13 @@ function balanceBucket(st, total, prop, minProp, capFn, lockCheck, fl){
 function takeFromFloor(fl,s,fi,need,useE){
   const f=fl[fi];if(!f)return;
   const to=Math.min(need.o,f.o);f.o-=to;s.map[fi].o+=to;s.cO+=to;need.o-=to;
-  const ts=Math.min(need.s,f.s);f.s-=ts;s.map[fi].s+=ts;s.cS+=ts;need.s-=ts;
+  if(uS){const ts=Math.min(need.s,f.s);f.s-=ts;s.map[fi].s+=ts;s.cS+=ts;need.s-=ts}
   if(useE){const te=Math.min(need.e,f.e);f.e-=te;s.map[fi].e+=te;s.cE+=te;need.e-=te}
 }
 function dstAll(fl,st,useE){
-  const needs=st.map(s=>({o:Math.max(0,s.tO-s.cO),s:Math.max(0,s.tS-s.cS),e:useE?Math.max(0,s.tE-s.cE):0}));
+  const needs=st.map(s=>({o:Math.max(0,s.tO-s.cO),s:uS?Math.max(0,s.tS-s.cS):0,e:useE?Math.max(0,s.tE-s.cE):0}));
   st.forEach((s,i)=>{const nd=needs[i];if(s.fi>=0&&fl[s.fi]&&(nd.o+nd.s+nd.e)>0)takeFromFloor(fl,s,s.fi,nd,useE)});
-  const usedFloors=s=>s.map.reduce((acc,m)=>acc+((m.o+m.s+(useE?m.e:0))>0?1:0),0);
+  const usedFloors=s=>s.map.reduce((acc,m)=>acc+((m.o+(uS?m.s:0)+(useE?m.e:0))>0?1:0),0);
   let progress=true;
   while(progress){
     progress=false;
@@ -691,9 +776,9 @@ function dstAll(fl,st,useE){
     for(const {s,nd} of candidates){
       let bestFi=-1,bestScore=null;
       for(let fi=0;fi<fl.length;fi++){
-        const f=fl[fi],co=Math.min(nd.o,f.o),cs=Math.min(nd.s,f.s),ce=useE?Math.min(nd.e,f.e):0;
+        const f=fl[fi],co=Math.min(nd.o,f.o),cs=uS?Math.min(nd.s,f.s):0,ce=useE?Math.min(nd.e,f.e):0;
         if(co+cs+ce<=0)continue;
-        const score=[co===nd.o&&cs===nd.s&&(!useE||ce===nd.e)?1:0,(s.map[fi].o+s.map[fi].s+(useE?s.map[fi].e:0))>0?1:0,s.fi===fi?1:0,co+cs+ce,-(s.fi>=0?Math.abs(s.fi-fi):99)];
+        const score=[co===nd.o&&(!uS||cs===nd.s)&&(!useE||ce===nd.e)?1:0,(s.map[fi].o+(uS?s.map[fi].s:0)+(useE?s.map[fi].e:0))>0?1:0,s.fi===fi?1:0,co+cs+ce,-(s.fi>=0?Math.abs(s.fi-fi):99)];
         if(!bestScore||score.some((v,k)=>v!==bestScore[k]?v>bestScore[k]:false)){bestScore=score;bestFi=fi}
       }
       if(bestFi>=0){takeFromFloor(fl,s,bestFi,nd,useE);progress=true;break}
@@ -706,7 +791,7 @@ function adj(r,tp,cur,d){
   const sid=r.dataset.sid, ck='cur'+tp.toUpperCase(), rem=tp==='o'?rO:(tp==='s'?rS:rE);
   manualAdj[sid]=manualAdj[sid]||{};
   if(d<0){if(cur>0){manualAdj[sid]['c'+tp]=cur-1;calc(r,tp,true)}}
-  else if(!((tp==='s'||tp==='e')&&r.dataset.ns==='1')){
+  else if(!((tp==='s'||tp==='e')&&(!uS||r.dataset.ns==='1'))){
     if(rem>0)manualAdj[sid]['c'+tp]=cur+1;
     else{
       const dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];
@@ -721,7 +806,7 @@ function adj(r,tp,cur,d){
 
 function snapshotState(){
   return{
-    locked:false,ue:uE,ul:uL,hasCalc:!!hasCalc,date:$('dt').value,t:$('st').value,adj:manualAdj,
+    locked:false,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,t:$('st').value,adj:manualAdj,
     f:qa('.fr').map(r=>({id:r.dataset.fid,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),
     s:qa('.sr').map(r=>({id:r.dataset.sid,n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),
     h:qa('.hr').map(r=>({s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked}))
@@ -732,10 +817,10 @@ function calc(fr,ptp,pushCalcFlag=false){
   const rFl=gRF(),aSr=qa('.sr');if(!rFl.length||!aSr.length)return;
   if(!hasCalc)return;
   const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:Math.max(0,+q('.hc',r).value||0),tp:(q('.htp',r)?.value==='s'?'s':'o')}));
-  const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:Math.max(0,f.rS-f.dd-(uE?f.e:0)),e:uE?f.e:0}));
+  const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:uS?Math.max(0,f.rS-f.dd-(uE?f.e:0)):0,e:uE?f.e:0}));
   const sr=aSr.filter(r=>r.dataset.off!=='1');
   const st=sr.map(r=>{
-    const oi=aSr.indexOf(r), sid=r.dataset.sid, fi=+q('.sf',r).value, noS=r.dataset.ns==='1', mx=q('.mx',r).value.trim(), cap=mx===''?9999:Math.max(0,+mx||0);
+    const oi=aSr.indexOf(r), sid=r.dataset.sid, fi=+q('.sf',r).value, noS=!uS||r.dataset.ns==='1', mx=q('.mx',r).value.trim(), cap=mx===''?9999:Math.max(0,+mx||0);
     const ma=manualAdj[sid]||{};
     return{r,oi,sid,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',
       maO:ma.co,maS:ma.cs,maE:ma.ce,
@@ -743,49 +828,50 @@ function calc(fr,ptp,pushCalcFlag=false){
       fn:fl[fi]?.name||'None',tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))};
   });
   let tHO=0,tHS=0;
-  st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));
-  const pO=fl.reduce((a,b)=>a+b.o,0),pS=fl.reduce((a,b)=>a+b.s,0),tE=uE?fl.reduce((a,b)=>a+b.e,0):0,gO=pO+tHO,tS=pS+tHS;
-  st.forEach(s=>{s.tO=s.maO!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;s.tS=s.noS?s.cS:(s.maS!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);s.tE=(uE&&!s.noS&&s.maE!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE});
+  st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(!uS||s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));
+  const pO=fl.reduce((a,b)=>a+b.o,0),pS=uS?fl.reduce((a,b)=>a+b.s,0):0,tE=uE?fl.reduce((a,b)=>a+b.e,0):0,gO=pO+tHO,tS=uS?(pS+tHS):0;
+  st.forEach(s=>{s.tO=s.maO!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;s.tS=(!uS||s.noS)?s.cS:(s.maS!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);s.tE=(uE&&uS&&!s.noS&&s.maE!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE});
   balanceBucket(st,gO,'tO','cO',s=>Math.min(s.cO1,s.cap-(s.tS+s.tE)),s=>s.maO!==undefined,fl);
-  balanceBucket(st,tS,'tS','cS',s=>s.noS?0:Math.min(s.cS1,s.cap-(s.tO+s.tE)),s=>s.noS||s.maS!==undefined,fl);
+  if(uS)balanceBucket(st,tS,'tS','cS',s=>s.noS?0:Math.min(s.cS1,s.cap-(s.tO+s.tE)),s=>s.noS||s.maS!==undefined,fl);
+  else st.forEach(s=>s.tS=0);
   if(uE)balanceBucket(st,tE,'tE','cE',s=>s.noS?0:Math.min(s.cE1,s.cap-(s.tO+s.tS)),s=>s.noS||s.maE!==undefined,fl);
   else st.forEach(s=>s.tE=0);
 
   let tGuard=800;
   while(tGuard-- > 0){
-    const canGive=st.filter(s=>(s.tO>s.cO&&s.maO===undefined)||(!s.noS&&s.tS>s.cS&&s.maS===undefined)||(uE&&!s.noS&&s.tE>s.cE&&s.maE===undefined));
-    const canTake=st.filter(s=>(s.tO+s.tS+(uE?s.tE:0))<s.cap&&(s.maO===undefined||(!s.noS&&s.maS===undefined)||(uE&&!s.noS&&s.maE===undefined)));
+    const canGive=st.filter(s=>(s.tO>s.cO&&s.maO===undefined)||(uS&&!s.noS&&s.tS>s.cS&&s.maS===undefined)||(uE&&!s.noS&&s.tE>s.cE&&s.maE===undefined));
+    const canTake=st.filter(s=>(s.tO+s.tS+(uE?s.tE:0))<s.cap&&(s.maO===undefined||(uS&&!s.noS&&s.maS===undefined)||(uE&&!s.noS&&s.maE===undefined)));
     if(!canGive.length||!canTake.length)break;
     canGive.sort((a,b)=>(b.tO+b.tS+(uE?b.tE:0))-(a.tO+a.tS+(uE?a.tE:0))||travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE));
     canTake.sort((a,b)=>(a.tO+a.tS+(uE?a.tE:0))-(b.tO+b.tS+(uE?b.tE:0))||travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE));
     const hi=canGive[0],lo=canTake[0];
     if((hi.tO+hi.tS+(uE?hi.tE:0))-(lo.tO+lo.tS+(uE?lo.tE:0))<=1)break;
     if(uE&&!lo.noS&&lo.maE===undefined&&hi.maE===undefined&&hi.tE>hi.cE){hi.tE--;lo.tE++}
-    else if(!lo.noS&&lo.maS===undefined&&hi.maS===undefined&&hi.tS>hi.cS){hi.tS--;lo.tS++}
+    else if(uS&&!lo.noS&&lo.maS===undefined&&hi.maS===undefined&&hi.tS>hi.cS){hi.tS--;lo.tS++}
     else if(lo.maO===undefined&&hi.maO===undefined&&hi.tO>hi.cO){hi.tO--;lo.tO++}
     else break;
   }
 
-  dstAll(fl,st,uE);rO=fl.reduce((a,b)=>a+b.o,0);rS=fl.reduce((a,b)=>a+b.s,0);rE=uE?fl.reduce((a,b)=>a+b.e,0):0;
+  dstAll(fl,st,uE);rO=fl.reduce((a,b)=>a+b.o,0);rS=uS?fl.reduce((a,b)=>a+b.s,0):0;rE=uE?fl.reduce((a,b)=>a+b.e,0):0;
   const rb=$('rm');rb.innerHTML='';
-  if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`,`Stay:${rS}`];if(uE)rt.push(`Eco:${rE}`);rb.append(`Remaining [${rt.join(', ')}] Assign to? `);st.forEach(s=>{if(s.r===fr||((ptp==='s'||ptp==='e')&&s.noS))return;const b=bt('aj ap','+ '+s.name,()=>{const k=ptp||(rO?'o':(rS?'s':'e'));const curVal=k==='o'?s.cO:(k==='s'?s.cS:s.cE);manualAdj[s.sid]=manualAdj[s.sid]||{};manualAdj[s.sid]['c'+k]=curVal+1;calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';
-  const tDD=rFl.reduce((a,b)=>a+b.dd,0),tLO=rFl.reduce((a,b)=>a+b.lo,0);
-  const sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''} | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}${uE?` | Eco: ${tE}`:''} | Total: ${gO+tS+tE}`;
+  if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`];if(uS)rt.push(`Stay:${rS}`);if(uE)rt.push(`Eco:${rE}`);rb.append(`Remaining [${rt.join(', ')}] Assign to? `);st.forEach(s=>{if(s.r===fr||((ptp==='s'||ptp==='e')&&s.noS))return;const b=bt('aj ap','+ '+s.name,()=>{const k=ptp||(rO?'o':(rS?'s':'e'));const curVal=k==='o'?s.cO:(k==='s'?s.cS:s.cE);manualAdj[s.sid]=manualAdj[s.sid]||{};manualAdj[s.sid]['c'+k]=curVal+1;calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';
+  const tDD=uS?rFl.reduce((a,b)=>a+b.dd,0):0,tLO=rFl.reduce((a,b)=>a+b.lo,0);
+  const sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''}${uS?` | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}`:''}${uE?` | Eco: ${tE}`:''} | Total: ${gO+(uS?tS:0)+tE}`;
   $('sum').textContent=sum;$('tb').innerHTML='';
   const branchLabel=session?.branchName||'Branch';
   const ln=[`🏨 *${branchLabel} — Room Distribution*`,`📅 ${$('dt').value}`,`📊 ${sum}`,'━━━━━━━━━━━━━━━',''];
   st.forEach(s=>{
     const tr=mk('tr'),td3=mk('td'),pt=[];
-    s.map.forEach((m,j)=>{if(m.o||m.s||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`   • ${fl[j].name}: ${p.join(', ')}`)}});
+    s.map.forEach((m,j)=>{if(m.o||(uS&&m.s)||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(uS&&m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`   • ${fl[j].name}: ${p.join(', ')}`)}});
     if(!td3.children.length)td3.textContent='0';
-    const tot=s.cO+s.cS+(uE?s.cE:0),nt=(s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');
+    const tot=s.cO+(uS?s.cS:0)+(uE?s.cE:0),nt=(uS&&s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');
     s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;
     const td4=mk('td',{innerHTML:`<div style="font-weight:700;margin-bottom:3px">Total: ${tot}</div>`});
-    const tps=[['O','o',s.cO],['S','s',s.cS]];if(uE)tps.push(['E','e',s.cE]);
+    const tps=[['O','o',s.cO]];if(uS)tps.push(['S','s',s.cS]);if(uE)tps.push(['E','e',s.cE]);
     tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',innerHTML:`${l}: <b>${v}</b>`,title:'Tap to adjust',onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});
     const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));
     tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);
-    const counts=[`O: ${s.cO}`,`S: ${s.cS}`];if(uE)counts.push(`E: ${s.cE}`);
+    const counts=[`O: ${s.cO}`];if(uS)counts.push(`S: ${s.cS}`);if(uE)counts.push(`E: ${s.cE}`);
     ln.push(`👤 *${s.name}* (${s.fn})${nt} — *${tot}*`,`   ${counts.join(' | ')}`,...(pt.length?pt:['   • 0']),'');
   });
   tx=ln.join('\n').trim(); backupResultBox(); $('resBox').classList.add('show'); syncShareState();
@@ -814,7 +900,7 @@ const shr=async()=>{
 
 const ref=()=>{pushLocalUndo();actKey='';manualAdj={};calc(null,null,true)};
 const rst=()=>{
-  if(!confirm('सबै Floor/Help को कोठा संख्या, tick, र result reset गर्ने हो?'))return;
+  if(!confirm('सबै Floor/Help को कोठा संख्या, tick, र result reset गर्ने हो? (Floor र Staff को नाम सुरक्षित रहनेछ)'))return;
   pushLocalUndo();actKey='';hasCalc=false;tx='';lastResultBackup=null;manualAdj={};dirtyFloors.clear();
   $('resBox').classList.remove('show');$('stMsg').textContent='';
   qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');
