@@ -3,67 +3,73 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Room Distribution (Smooth Pro v3.1)</title>
+<title>Room Distribution (Smooth Pro v3.2)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
 .box{max-width:680px;margin:auto;background:#fff;padding:12px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05);contain:layout style}
-.row,.top,.ar{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+.row,.top,.ar{display:flex;gap:8px;margin-bottom:8px;align-items:center}
 .top,.ar{justify-content:space-between;flex-wrap:wrap}
 h2{color:#0040dd;margin:0;font-size:17px}
-.c{background:#f9f9fb;border:1px solid #e5e5ea;padding:8px;border-radius:8px;margin-bottom:8px;contain:content}
-input,select{padding:7px 6px;border:1px solid #ccc;border-radius:6px;font-size:14px;flex:1;min-width:30px;background:#fff}
+.c{background:#f9f9fb;border:1px solid #e5e5ea;padding:10px;border-radius:8px;margin-bottom:10px;contain:content}
+input,select{padding:8px 7px;border:1px solid #ccc;border-radius:6px;font-size:14px;flex:1;min-width:34px;background:#fff}
 input[readonly].locked-name{background:#eef2f7;color:#1c1c1e;border-color:#cbd5e1;font-weight:600;cursor:not-allowed}
-button{padding:8px 9px;border:0;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;color:#fff}
+button{padding:9px 10px;border:0;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;color:#fff;min-height:36px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .g,.sb,.ap,.ob{background:#34c759}
 .r,.sb.no,.am,.ob.off{background:#ff3b30}
-.b{background:#0040dd;flex:2;padding:10px}
-.o{background:#ff9500;flex:1;padding:10px}
+.b{background:#0040dd;flex:2;padding:11px}
+.o{background:#ff9500;flex:1;padding:11px}
 .p{background:#5856d6}
 .gy{background:#8e8e93}
-.lk-btn{background:#1c1c1e;padding:5px 8px;font-size:11px;border-radius:5px}
+.lk-btn{background:#1c1c1e;padding:7px 11px;font-size:12px;border-radius:6px;min-height:36px}
 .lk-btn.unlocked{background:#d97706}
-.mode-box{display:inline-flex;align-items:center;gap:3px;background:#eef2f7;border:1px solid #cbd5e1;padding:3px;border-radius:8px;flex-wrap:wrap}
-.mode-box button{padding:4px 7px;font-size:11px;border-radius:5px}
-.sb{min-width:68px;font-size:11px;padding:8px 5px}
-.ob{min-width:46px;font-size:11px;padding:8px 5px}
-.mx{max-width:56px;text-align:center}
+.mode-box{display:inline-flex;align-items:center;gap:6px;background:#eef2f7;border:1px solid #cbd5e1;padding:4px 6px;border-radius:8px;flex-wrap:wrap}
+.mode-box button{padding:6px 9px;font-size:12px;border-radius:6px;min-height:34px}
+.sb{min-width:72px;font-size:12px;padding:8px 6px}
+.ob{min-width:52px;font-size:12px;padding:8px 6px}
+.mx{max-width:60px;text-align:center}
 .off-r{opacity:.55;background:#f2f2f7;border-radius:6px}
-.aj{padding:2px 8px;border-radius:4px;margin-left:3px;font-size:13px;font-weight:700}
-.ar{margin-bottom:3px;font-size:13px}
+.aj{padding:5px 11px;border-radius:6px;margin-left:5px;font-size:14px;font-weight:700;min-width:36px;min-height:36px}
+.ar{margin-bottom:5px;font-size:13px}
 .ts,.et.off,.lt.off,.st-t.off{background:#8e8e93}
-.ts,.et,.lt,.st-t{padding:5px 8px;font-size:11px;border-radius:5px}
+.ts,.et,.lt,.st-t{padding:6px 10px;font-size:12px;border-radius:6px}
 .st-t{background:#16a34a}.et{background:#af52de}.lt{background:#ff9500}
 .no-e .ec,.no-l .lc,.no-s .sc,.adj-grp{display:none!important}
-.ar.open .adj-grp,.show-all-adj .adj-grp{display:inline-flex!important}
+.ar.open .adj-grp,.show-all-adj .adj-grp{display:inline-flex!important;gap:4px;align-items:center}
 .lb{font-size:12px;font-weight:600;color:#555}.lb span{flex:1}
 table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
-th,td{border:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}
+th,td{border:1px solid #ddd;padding:7px;text-align:left;vertical-align:top}
 th{background:#0040dd;color:#fff}
-.tg{display:inline-block;background:#e5f1ff;color:#0040dd;padding:1px 5px;border-radius:4px;margin:1px;font-size:11px;font-weight:600}
+.tg{display:inline-block;background:#e5f1ff;color:#0040dd;padding:2px 6px;border-radius:4px;margin:1px;font-size:11px;font-weight:600}
 .st{background:#e8f8ed;color:#1e8e3e}
 .eo{background:#f5e6ff;color:#8944ab}
-.rm{background:#fff3cd;color:#856404;padding:7px;border-radius:6px;font-size:12px;font-weight:600;margin-top:6px;display:none}
+.rm{background:#fff3cd;color:#856404;padding:8px;border-radius:6px;font-size:12px;font-weight:600;margin-top:6px;display:none}
+.warn-box{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:8px;border-radius:6px;font-size:12px;font-weight:600;margin-top:6px;display:none}
 .sub{font-size:13px;font-weight:700;color:#333;margin-bottom:6px;border-bottom:1px solid #e5e5ea;padding-bottom:4px}
-.val-tap{cursor:pointer;padding:2px 5px;border-radius:4px;border:1px dashed transparent;display:inline-block}
+.val-tap{cursor:pointer;padding:5px 8px;border-radius:6px;border:1px dashed transparent;display:inline-block;min-height:34px;line-height:24px}
 .val-tap:hover,.ar.open .val-tap{background:#eef4ff;border-color:#0040dd}
-.htp{max-width:60px;font-weight:700;text-align:center}
-.chk-w{display:inline-flex;align-items:center;justify-content:center;width:28px;flex:0 0 28px}
-.fchk{width:20px;height:20px;margin:0;flex:0 0 20px;accent-color:#34c759;cursor:pointer}
-.fr.done-f,.hr.done-f{background:#f0fdf4;border-radius:6px;padding:2px}
-.fr.draft-f,.hr.draft-f{background:#fff8e6;border-radius:6px;padding:2px;border:1px dashed #ff9500}
+.htp{max-width:64px;font-weight:700;text-align:center}
+.chk-w{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:6px}
+.fchk{width:24px;height:24px;margin:0;flex:0 0 24px;accent-color:#34c759;cursor:pointer}
+.fr.done-f,.hr.done-f{background:#f0fdf4;border-radius:6px;padding:3px}
+.fr.draft-f,.hr.draft-f{background:#fff8e6;border-radius:6px;padding:3px;border:1px dashed #ff9500}
+.fr.warn-f{background:#fef2f2;border-radius:6px;padding:3px;border:1px solid #ff3b30}
 .upd-bar{font-size:11px;color:#1e8e3e;font-weight:600}
-#resBox,#appBox,#histBox{display:none}
-#resBox.show,#appBox.show,#histBox.show{display:block}
+#resBox,#appBox,#histBox,#logBox{display:none}
+#resBox.show,#appBox.show,#histBox.show,#logBox.show{display:block}
 .st-msg{font-size:12px;font-weight:600;color:#1e8e3e;margin:4px 0}
-.badge{display:inline-block;padding:3px 8px;border-radius:999px;background:#e5f1ff;color:#0040dd;font-size:12px;font-weight:700}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#e5f1ff;color:#0040dd;font-size:12px;font-weight:700}
 .err{color:#ff3b30;font-size:12px;font-weight:600;margin-top:4px}
-.draft-tip{font-size:11px;color:#b45309;font-weight:600;margin-top:3px}
+.draft-tip{font-size:11px;color:#b45309;font-weight:600;margin-top:4px}
 .del-btn{display:none}
 .show-del .del-btn{display:inline-block}
 pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px;font-size:12px;max-height:240px;overflow:auto;margin:6px 0 0}
-.hdr-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.log-list{max-height:220px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px;font-size:12px}
+.log-item{padding:5px 4px;border-bottom:1px solid #f0f0f4;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.log-item:last-child{border-bottom:0}
+.log-meta{color:#666;font-size:11px;white-space:nowrap}
+.hdr-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 </style>
 </head>
 <body>
@@ -71,11 +77,11 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
   <div class="c" id="loginBox" style="border-left:4px solid #0040dd">
     <div class="top" style="margin-bottom:6px">
       <div class="sub" style="border:0;margin:0;padding:0">Branch Login</div>
-      <button type="button" class="gy" style="padding:4px 8px;font-size:11px" onclick="loadBranchList()">Refresh List</button>
+      <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="loadBranchList()">Refresh List</button>
     </div>
     <div class="row">
       <select id="branchSel" style="flex:1.3"><option value="">-- Select Branch --</option></select>
-      <input id="staffTagInp" placeholder="Your Name" style="max-width:120px">
+      <input id="staffTagInp" placeholder="Your Name" style="max-width:125px">
       <input id="pinInp" type="password" inputmode="numeric" placeholder="Branch PIN">
       <button type="button" class="b" style="flex:0 0 auto" onclick="loginBranch()">Login</button>
     </div>
@@ -97,27 +103,39 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
           <button type="button" class="et" id="eb" onclick="tE()">Eco: ON</button>
           <button type="button" class="lt" id="lb" onclick="tL()">LO: ON</button>
         </div>
-        <input type="date" id="dt" onchange="sendSubPatch('state',{date:this.value})" style="max-width:128px;font-size:12px;padding:4px">
-        <button type="button" class="p" style="padding:5px 8px;font-size:11px" onclick="toggleHistory()">History</button>
-        <button type="button" class="gy" style="padding:5px 8px;font-size:11px" onclick="pullCloud(true)">Sync</button>
-        <button type="button" class="r" style="padding:5px 8px;font-size:11px" onclick="logoutBranch()">Logout</button>
+        <input type="date" id="dt" onchange="sendSubPatch('state',{date:this.value})" style="max-width:132px;font-size:12px;padding:6px">
+        <button type="button" class="p" style="padding:6px 10px;font-size:12px" onclick="toggleHistory()">History</button>
+        <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="toggleAuditLog()">Logs</button>
+        <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="pullCloud(true)">Sync</button>
+        <button type="button" class="r" style="padding:6px 10px;font-size:12px" onclick="logoutBranch()">Logout</button>
       </div>
     </div>
 
     <div class="c" id="histBox">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0">Shift History (Last 10)</div>
-        <button type="button" class="gy" style="padding:4px 8px;font-size:11px" onclick="toggleHistory()">Close</button>
+        <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="toggleHistory()">Close</button>
       </div>
       <select id="histSel" onchange="renderSelectedHistory()" style="width:100%;margin-bottom:6px"></select>
       <pre class="hist-pre" id="histView">No archive selected.</pre>
+    </div>
+
+    <div class="c" id="logBox">
+      <div class="top">
+        <div class="sub" style="border:0;margin:0;padding:0">Audit / Action Log (Last 30)</div>
+        <div class="row" style="margin:0">
+          <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="loadAuditLog()">Refresh</button>
+          <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="toggleAuditLog()">Close</button>
+        </div>
+      </div>
+      <div class="log-list" id="logView">No logs loaded.</div>
     </div>
 
     <div class="c" id="flCard">
       <div class="top" style="margin-bottom:4px">
         <div class="row" style="margin:0">
           <b style="font-size:13px">Floors (<span id="fc">1</span>)</b>
-          <span id="fbx" style="display:none"><input type="number" id="flCount" value="1" min="1" max="50" oninput="debounceCount('fl')" style="max-width:60px;padding:4px"></span>
+          <span id="fbx" style="display:none"><input type="number" id="flCount" value="1" min="1" max="50" oninput="debounceCount('fl')" style="max-width:64px;padding:5px"></span>
           <button type="button" class="ts" id="tbF" onclick="tF()">Edit</button>
         </div>
         <div id="updFloors" class="upd-bar">Floor (0/1) | Help (0/0)</div>
@@ -128,6 +146,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <span class="chk-w" title="Tick to publish rooms">✓</span>
       </div>
       <div id="fls"></div>
+      <div id="valWarn" class="warn-box"></div>
       <div class="draft-tip">⚠ Floor/Staff नाम LOCK छ। Out/Stay/Eco/LO/DD मा ✓ tick लगाएपछि मात्र अरूलाई publish हुन्छ।</div>
     </div>
 
@@ -135,7 +154,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div class="top">
         <div class="row" style="margin:0">
           <b style="font-size:13px">Staff (<span id="sc">3</span>)</b>
-          <span id="sbx" style="display:none"><input type="number" id="st" value="3" min="1" max="50" oninput="debounceCount('st')" style="max-width:60px;padding:4px"></span>
+          <span id="sbx" style="display:none"><input type="number" id="st" value="3" min="1" max="50" oninput="debounceCount('st')" style="max-width:64px;padding:5px"></span>
           <button type="button" class="ts" id="tb1" onclick="tS()">Edit</button>
         </div>
         <span style="font-size:11px;color:#555">On/Off | Floor | Max<span class="sc"> | Stay</span></span>
@@ -172,13 +191,13 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <div class="sub" style="border:0;margin:0;padding:0">Staff Help (Tick ✓ to publish)</div>
         <div class="row" style="margin:0">
           <button type="button" class="ts" id="bDelH" onclick="tDel('hCard','bDelH')">Edit</button>
-          <button type="button" class="g" style="padding:4px 8px;font-size:12px" onclick="addH()">+ Add Help</button>
+          <button type="button" class="g" style="padding:6px 10px;font-size:12px" onclick="addH()">+ Add Help</button>
         </div>
       </div>
       <div class="row lb" style="margin-top:4px">
         <span style="flex:1.3">Staff</span><span style="flex:1.2">Floor</span><span style="max-width:60px">O/S</span><span style="flex:.8">Help</span>
         <span class="chk-w" title="Tick to publish help">✓</span>
-        <span class="del-btn" style="width:28px"></span>
+        <span class="del-btn" style="width:38px"></span>
       </div>
       <div id="hl"></div>
     </div>
@@ -190,6 +209,7 @@ const RTDB_URL = 'https://hotel-room-fb040-default-rtdb.firebaseio.com';
 const SESSION_K = 'rm_rtdb_pro_session_v1';
 const CID_K = 'rm_rtdb_cid_v1';
 const QUEUE_K = 'rm_rtdb_offline_queue_v1';
+const SCHEMA_VERSION = 3;
 
 const $=id=>document.getElementById(id);
 const mk=(t,p={})=>Object.assign(document.createElement(t),p);
@@ -200,7 +220,7 @@ const clampNonNeg=v=>Math.max(0,Math.floor(Number(v)||0));
 
 let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, uS=1, actKey='', hasCalc=false;
 let namesLocked=true;
-let manualAdj={}, staffCache=[], floorCache=[], historyCache=[];
+let manualAdj={}, staffCache=[], floorCache=[], historyCache=[], auditCache=[];
 let session=null, hbTimer=null, pollTimer=null, countTimer=null;
 let presenceMap={}, lastUpdatedAt='', lastLocalPatchAt=0, isApplyingRemote=false, hasPendingRemote=false;
 let lastResultBackup=null, isSharing=false, shareGraceUntil=0;
@@ -237,8 +257,8 @@ function applyNamesLockUI(){
   qa('.fn, .sn').forEach(inp=>{inp.readOnly=namesLocked;inp.classList.toggle('locked-name',namesLocked)});
 }
 function toggleNamesLock(){
-  if(namesLocked){if(!confirm('Floor र Staff को नाम UNLOCK गरेर edit गर्ने हो?'))return;namesLocked=false}
-  else{namesLocked=true;saveNamesBackup();sendSubPatch('state',{f:snapshotState().f,s:snapshotState().s,namesLocked:true})}
+  if(namesLocked){if(!confirm('Floor र Staff को नाम UNLOCK गरेर edit गर्ने हो?'))return;namesLocked=false;writeAudit('Unlocked names')}
+  else{namesLocked=true;saveNamesBackup();sendSubPatch('state',{f:snapshotState().f,s:snapshotState().s,namesLocked:true});writeAudit('Locked names')}
   applyNamesLockUI();sendSubPatch('state',{namesLocked});
 }
 
@@ -246,17 +266,14 @@ function applyModeFlags(){
   $('box').classList.toggle('no-e',!uE);$('eb').classList.toggle('off',!uE);$('eb').textContent=uE?'Eco: ON':'Eco: OFF';
   $('box').classList.toggle('no-l',!uL);$('lb').classList.toggle('off',!uL);$('lb').textContent=uL?'LO: ON':'LO: OFF';
   $('box').classList.toggle('no-s',!uS);$('sbToggle').classList.toggle('off',!uS);$('sbToggle').textContent=uS?'Stay: ON':'Stay: OFF';
+  validateFloors();
 }
 
 function sendSubPatch(subPath,obj){
   if(!session||isApplyingRemote)return;
   lastLocalPatchAt=Date.now();
-  if(obj===null){
-    subPatchBuf.set(subPath,null);
-  }else{
-    const prev=subPatchBuf.get(subPath);
-    subPatchBuf.set(subPath,{...(prev&&typeof prev==='object'?prev:{}),...obj});
-  }
+  if(obj===null){subPatchBuf.set(subPath,null)}
+  else{const prev=subPatchBuf.get(subPath);subPatchBuf.set(subPath,{...(prev&&typeof prev==='object'?prev:{}),...obj})}
   $('syncStatus').textContent='Saving...';
   clearTimeout(subPatchTimers.get(subPath));
   subPatchTimers.set(subPath,setTimeout(async()=>{
@@ -277,6 +294,93 @@ function sendSubPatch(subPath,obj){
       $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
     }catch(_){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Retry)'}
   },300));
+}
+
+function writeAudit(action){
+  if(!session)return;
+  const entry={by:session.staffName||clientId,action,at:new Date().toISOString()};
+  const path=`branch_rooms/${encodeURIComponent(session.branchKey)}/audit/${uid('al')}`;
+  if(!navigator.onLine){enqueueOp(path,'PUT',entry);return}
+  rtdbReq(path,'PUT',entry).catch(()=>{});
+}
+function toggleAuditLog(){const b=$('logBox');b.classList.toggle('show');if(b.classList.contains('show'))loadAuditLog()}
+async function loadAuditLog(){
+  if(!session||!navigator.onLine)return;
+  try{
+    const d=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/audit`);
+    const entries=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];
+    auditCache=entries.slice(0,30);
+    entries.slice(30).forEach(x=>rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/audit/${encodeURIComponent(x.id)}`,'DELETE').catch(()=>{}));
+    const el=$('logView');
+    if(!auditCache.length){el.textContent='No audit logs yet.';return}
+    el.innerHTML='';
+    auditCache.forEach(x=>{
+      const row=mk('div',{className:'log-item'});
+      const left=mk('span');left.append(mk('b',{textContent:x.by||'Staff'}),` — ${x.action||''}`);
+      const time=x.at?new Date(x.at).toLocaleTimeString():'';
+      row.append(left,mk('span',{className:'log-meta',textContent:time}));
+      el.append(row);
+    });
+  }catch(_){$('logView').textContent='Audit log load failed.'}
+}
+
+function validateFloors(){
+  const msgs=[];
+  qa('.fr').forEach(r=>{
+    const name=q('.fn',r)?.value.trim()||'Floor';
+    const o=clampNonNeg(q('.fo',r)?.value);
+    const s=clampNonNeg(q('.fs',r)?.value);
+    const e=clampNonNeg(q('.fe',r)?.value);
+    const lo=clampNonNeg(q('.flo',r)?.value);
+    const dd=clampNonNeg(q('.fdd',r)?.value);
+    const badLO=uL&&lo>o;
+    const badSD=uS&&((dd+(uE?e:0))>s);
+    const bad=badLO||badSD;
+    r.classList.toggle('warn-f',bad);
+    if(badLO)msgs.push(`${name}: LO (${lo}) > Out (${o})`);
+    if(badSD)msgs.push(`${name}: DD${uE?'+Eco':''} (${dd+(uE?e:0)}) > Stay (${s})`);
+  });
+  const wb=$('valWarn');
+  if(!wb)return;
+  if(msgs.length){wb.style.display='block';wb.textContent='Validation Warning: '+msgs.join(' | ')}
+  else{wb.style.display='none';wb.textContent=''}
+}
+
+function migrateState(d){
+  const base=defaultState();
+  if(!d||typeof d!=='object')return base;
+  const v=Number(d.v)||1;
+  const rawF=d.f?(Array.isArray(d.f)?d.f:Object.values(d.f)):base.f;
+  const f=rawF.map((x,i)=>({
+    id:x?.id||uid('fl'),
+    n:x?.n||('Floor '+(i+1)),
+    o:x?.o??'',s:x?.s??'',e:x?.e??'',dd:x?.dd??'',lo:x?.lo??'',
+    done:!!x?.done
+  }));
+  const rawS=d.s?(Array.isArray(d.s)?d.s:Object.values(d.s)):base.s;
+  const s=rawS.map((x,i)=>({
+    id:x?.id||uid('st'),
+    n:x?.n||('Staff '+(i+1)),
+    f:x?.f!==undefined?String(x.f):(i<f.length?String(i):'-1'),
+    mx:x?.mx??'',ns:!!x?.ns,off:!!x?.off
+  }));
+  const hMap={};
+  const rawH=d.h?(Array.isArray(d.h)?d.h.map((x,i)=>({id:x?.id||`h_${i}`,...x})):Object.entries(d.h).map(([k,v])=>({id:v?.id||k,...v}))):[];
+  rawH.forEach(x=>{if(x&&x.id)hMap[x.id]={id:x.id,s:String(x.s??'0'),f:String(x.f??'0'),c:String(x.c??'1'),tp:x.tp==='s'?'s':'o',done:!!x.done}});
+  return{
+    v:Math.max(v,SCHEMA_VERSION),
+    namesLocked:d.namesLocked!==false,
+    ue:d.ue===false||d.ue===0?false:true,
+    ul:d.ul===false||d.ul===0?false:true,
+    us:d.us===false||d.us===0?false:true,
+    hasCalc:!!d.hasCalc,
+    date:d.date||base.date,
+    fl:Math.min(50,Math.max(1,Number(d.fl)||f.length||1)),
+    t:Math.min(50,Math.max(1,Number(d.t)||s.length||3)),
+    f,s,h:hMap,
+    adj:d.adj&&typeof d.adj==='object'?d.adj:{},
+    result:d.result||null
+  };
 }
 
 function sendPresence(remove=false){
@@ -326,8 +430,7 @@ async function loadHistory(){
     const d=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/history`);
     const entries=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];
     historyCache=entries.slice(0,10);
-    const stale=entries.slice(10);
-    stale.forEach(s=>rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/history/${encodeURIComponent(s.id)}`,'DELETE').catch(()=>{}));
+    entries.slice(10).forEach(s=>rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/history/${encodeURIComponent(s.id)}`,'DELETE').catch(()=>{}));
     const sel=$('histSel');sel.innerHTML='';
     if(!historyCache.length){sel.add(new Option('No saved shifts',''));$('histView').textContent='No archive selected.';return}
     historyCache.forEach((h,i)=>sel.add(new Option(`${h.date||'-'} | ${h.by||'Staff'} | ${(h.sum||'').slice(0,38)}`,String(i))));
@@ -362,12 +465,12 @@ async function loginBranch(){
     if(!row){$('loginErr').textContent='Branch not found.';return}
     if(row.pin_hash!==pinHash){$('loginErr').textContent='Invalid PIN.';return}
     session={branchKey,branchName:row.branch_name||branchKey,pinHash,staffName};
-    localStorage.setItem(SESSION_K,JSON.stringify(session));$('pinInp').value='';enterApp(row);
+    localStorage.setItem(SESSION_K,JSON.stringify(session));$('pinInp').value='';enterApp(row);writeAudit('Logged in');
   }catch(e){$('loginErr').textContent='Login error: '+e.message}
 }
 function enterApp(row){$('loginBox').style.display='none';$('appBox').classList.add('show');$('branchBadge').textContent=`Branch: ${session.branchName}`;applyRemoteRow(row,true);flushQueue();startPresenceLoop()}
 function logoutBranch(){
-  sendPresence(true);stopPresenceLoop();
+  writeAudit('Logged out');sendPresence(true);stopPresenceLoop();
   subPatchTimers.forEach(t=>clearTimeout(t));subPatchTimers.clear();subPatchBuf.clear();dirtyFloors.clear();dirtyHelps.clear();
   session=null;presenceMap={};renderPresence();lastUpdatedAt='';hasPendingRemote=false;lastResultBackup=null;manualAdj={};staffCache=[];floorCache=[];
   isSharing=false;shareGraceUntil=0;localStorage.removeItem(SESSION_K);
@@ -386,12 +489,7 @@ function applyRemoteRow(row,force=false){
   isApplyingRemote=true;loadState(row.state||defaultState());isApplyingRemote=false;
   ensureResultBoxVisible();$('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
 }
-
-function flushPendingOps(){
-  if(!hasPendingRemote||isSharing||Date.now()<shareGraceUntil||hasActiveTyping())return;
-  hasPendingRemote=false;
-  pullCloud(false);
-}
+function flushPendingOps(){if(!hasPendingRemote||isSharing||Date.now()<shareGraceUntil||hasActiveTyping())return;hasPendingRemote=false;pullCloud(false)}
 
 async function pullCloud(manual){
   if(!session||!navigator.onLine)return;
@@ -407,16 +505,12 @@ async function syncFullStateToCloud(){
   lastLocalPatchAt=Date.now();
   const now=new Date().toISOString();
   const snap=snapshotState();
-  const hMap={};
-  snap.h.forEach(x=>{hMap[x.id]=x});
+  const hMap={};snap.h.forEach(x=>{hMap[x.id]=x});
   const body={state:{...snap,h:hMap},updated_at:now,updated_by:clientId};
   const path=`branch_rooms/${encodeURIComponent(session.branchKey)}`;
   if(!navigator.onLine){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Queued (Offline)';return}
-  try{
-    await rtdbReq(path,'PATCH',body);
-    lastUpdatedAt=now;
-    $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
-  }catch(_){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Queued (Retry)'}
+  try{await rtdbReq(path,'PATCH',body);lastUpdatedAt=now;$('syncStatus').textContent='Live '+new Date().toLocaleTimeString()}
+  catch(_){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Queued (Retry)'}
 }
 
 function renderUpdatedFloors(){
@@ -429,30 +523,29 @@ function renderUpdatedFloors(){
   const allDone=fTotal>0&&fDone===fTotal&&hDone===hTotal;
   $('updFloors').textContent=`Floor (${fDone}/${fTotal}) | Help (${hDone}/${hTotal})`;
   $('bCalc').disabled=!allDone;$('bCalc').textContent=allDone?'Calculate':`Calculate (F:${fDone}/${fTotal} H:${hDone}/${hTotal} ✓)`;
+  validateFloors();
 }
 
-function defaultState(){return{v:2,namesLocked:true,ue:true,ul:true,us:true,hasCalc:false,date:new Date().toLocaleDateString('en-CA'),fl:1,t:3,f:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{id:uid('st'),n:'Staff 1',f:'0',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:{},adj:{},result:null}}
-function loadState(d){
-  if(!d||typeof d!=='object')d=defaultState();
+function defaultState(){return{v:SCHEMA_VERSION,namesLocked:true,ue:true,ul:true,us:true,hasCalc:false,date:new Date().toLocaleDateString('en-CA'),fl:1,t:3,f:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{id:uid('st'),n:'Staff 1',f:'0',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:{},adj:{},result:null}}
+function loadState(raw){
+  const d=migrateState(raw);
   namesLocked=d.namesLocked!==false;
-  uE=d.ue===false||d.ue===0?0:1;uL=d.ul===false||d.ul===0?0:1;uS=d.us===false||d.us===0?0:1;applyModeFlags();
-  $('dt').value=d.date||new Date().toLocaleDateString('en-CA');
+  uE=d.ue?1:0;uL=d.ul?1:0;uS=d.us?1:0;applyModeFlags();
+  $('dt').value=d.date;
   const bak=loadNamesBackup();
-  const rawF=d.f?(Array.isArray(d.f)?d.f:Object.values(d.f)):[];
-  const flData=rawF.length?rawF:(bak?.f?.length?bak.f:defaultState().f);
+  const flData=d.f.length?d.f:(bak?.f?.length?bak.f:defaultState().f);
   flData.forEach(x=>{if(x&&x.id&&x.done===false)dirtyFloors.add(x.id)});
   $('flCount').value=Math.min(50,Math.max(1,Number(d.fl)||flData.length||1));
   updF(flData,true);
-  const rawS=d.s?(Array.isArray(d.s)?d.s:Object.values(d.s)):[];
-  const staffList=rawS.length?rawS:(bak?.s?.length?bak.s:defaultState().s);
+  const staffList=d.s.length?d.s:(bak?.s?.length?bak.s:defaultState().s);
   $('st').value=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));
   updS(staffList,true);
-  const rawH=d.h?(Array.isArray(d.h)?d.h.map((x,i)=>({id:x?.id||`h_${i}`,...x})):Object.entries(d.h).map(([k,v])=>({id:v?.id||k,...v}))):[];
+  const rawH=Object.values(d.h||{});
   if(!dirtyHelps.size){
     $('hl').innerHTML='';
     rawH.forEach(x=>addH(x.s,x.f,x.c,x.tp||'o',!!x.done,true,x.id||uid('hl')));
   }
-  manualAdj=d.adj&&typeof d.adj==='object'?d.adj:{};
+  manualAdj=d.adj||{};
   hasCalc=!!d.hasCalc;$('resBox').classList.toggle('show',hasCalc);
   if(hasCalc){calc(null,null,false);if(d.result?.by)$('stMsg').textContent=`Calculated by ${d.result.by}`;backupResultBox()}
   applyNamesLockUI();renderUpdatedFloors();saveNamesBackup();
@@ -469,9 +562,9 @@ const showCalc=()=>{
 const nxt=e=>{if(e.key==='Enter'){e.preventDefault();const a=qa('#fls input[type="number"]').filter(x=>x.offsetParent),i=a.indexOf(e.target);if(i>-1&&i<a.length-1)a[i+1].focus();else e.target.blur()}};
 const ni=(c,v,s,onIn,onBlur)=>mk('input',{className:c,type:'number',inputMode:'numeric',enterKeyHint:'next',min:0,value:v,style:s||'',onfocus:e=>e.target.select(),oninput:e=>{if(Number(e.target.value)<0)e.target.value='';onIn(e)},onblur:onBlur,onkeydown:nxt});
 
-const tSMode=()=>{uS=!uS;applyModeFlags();sendSubPatch('state',{us:!!uS});if(hasCalc)calc(null,null,false)};
-const tE=()=>{uE=!uE;applyModeFlags();sendSubPatch('state',{ue:!!uE});if(hasCalc)calc(null,null,false)};
-const tL=()=>{uL=!uL;applyModeFlags();sendSubPatch('state',{ul:!!uL});if(hasCalc)calc(null,null,false)};
+const tSMode=()=>{uS=!uS;applyModeFlags();sendSubPatch('state',{us:!!uS});writeAudit(`Stay mode ${uS?'ON':'OFF'}`);if(hasCalc)calc(null,null,false)};
+const tE=()=>{uE=!uE;applyModeFlags();sendSubPatch('state',{ue:!!uE});writeAudit(`Eco mode ${uE?'ON':'OFF'}`);if(hasCalc)calc(null,null,false)};
+const tL=()=>{uL=!uL;applyModeFlags();sendSubPatch('state',{ul:!!uL});writeAudit(`LO mode ${uL?'ON':'OFF'}`);if(hasCalc)calc(null,null,false)};
 const tF=()=>{const b=$('fbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tbF').textContent=h?'Done':'Edit';if(h)$('flCount').focus()};
 const tS=()=>{const b=$('sbx'),h=b.style.display==='none';b.style.display=h?'inline-block':'none';$('tb1').textContent=h?'Done':'Edit';if(h)$('st').focus()};
 const tAdj=()=>{$('resBox').classList.toggle('show-all-adj');$('bAdj').style.background=$('resBox').classList.contains('show-all-adj')?'#0040dd':'#8e8e93'};
@@ -499,26 +592,16 @@ function updF(fv,skipSync=false){
   for(let i=0;i<c;i++){
     const item=floorCache[i]||{},fid=item.id||uid('fl'),r=mk('div',{className:'row fr'});r.dataset.fid=fid;
     const chk=mk('input',{type:'checkbox',className:'fchk',checked:!!item.done,onchange:()=>{
-      const floorPayload={
-        id:fid,
-        n:q('.fn',r).value,
-        o:q('.fo',r).value,
-        s:q('.fs',r).value,
-        e:q('.fe',r).value,
-        lo:q('.flo',r).value,
-        dd:q('.fdd',r).value,
-        done:chk.checked
-      };
+      const floorPayload={id:fid,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,lo:q('.flo',r).value,dd:q('.fdd',r).value,done:chk.checked};
       floorCache[i]={...floorCache[i],...floorPayload};
       if(chk.checked){
-        dirtyFloors.delete(fid);
-        renderUpdatedFloors();
-        sendSubPatch(`state/f/${i}`,floorPayload);
-        sendSubPatch('state',{fl:c});
+        dirtyFloors.delete(fid);renderUpdatedFloors();
+        sendSubPatch(`state/f/${i}`,floorPayload);sendSubPatch('state',{fl:c});
+        writeAudit(`Ticked ${floorPayload.n}`);
       }else{
-        dirtyFloors.add(fid);
-        renderUpdatedFloors();
+        dirtyFloors.add(fid);renderUpdatedFloors();
         sendSubPatch(`state/f/${i}`,{done:false});
+        writeAudit(`Unticked ${floorPayload.n}`);
       }
     }});
     const cw=mk('span',{className:'chk-w'});cw.append(chk);
@@ -534,30 +617,17 @@ function updF(fv,skipSync=false){
 function addH(si='0',fi='0',c=1,tp='o',done=false,skipSync=false,hid=uid('hl')){
   const r=mk('div',{className:'row hr'});r.dataset.hid=hid;
   if(!done)dirtyHelps.add(hid);
-  const readHelpPayload=()=>({
-    id:hid,
-    s:q('.hs',r).value,
-    f:q('.hf',r).value,
-    c:q('.hc',r).value,
-    tp:q('.htp',r)?.value||'o',
-    done:!!q('.hchk',r)?.checked
-  });
+  const readHelpPayload=()=>({id:hid,s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked});
   const chk=mk('input',{type:'checkbox',className:'fchk hchk',checked:!!done,onchange:()=>{
-    if(chk.checked){
-      dirtyHelps.delete(hid);
-      renderUpdatedFloors();
-      sendSubPatch(`state/h/${hid}`,readHelpPayload());
-    }else{
-      dirtyHelps.add(hid);
-      renderUpdatedFloors();
-      sendSubPatch(`state/h/${hid}`,{done:false});
-    }
+    const p=readHelpPayload();
+    if(chk.checked){dirtyHelps.delete(hid);renderUpdatedFloors();sendSubPatch(`state/h/${hid}`,p);writeAudit(`Ticked Help (${p.c} ${p.tp.toUpperCase()})`)}
+    else{dirtyHelps.add(hid);renderUpdatedFloors();sendSubPatch(`state/h/${hid}`,{done:false});writeAudit(`Unticked Help ${hid}`)}
   }});
   const cw=mk('span',{className:'chk-w'});cw.append(chk);
   const markHelpDraft=()=>{dirtyHelps.add(hid);if(chk.checked){chk.checked=false;sendSubPatch(`state/h/${hid}`,{done:false})}renderUpdatedFloors();$('syncStatus').textContent='Help Draft (tick ✓ to publish)'};
   const tpSel=mk('select',{className:'htp',onchange:markHelpDraft});
   tpSel.add(new Option('O','o',tp==='o',tp==='o'));tpSel.add(new Option('S','s',tp==='s',tp==='s'));tpSel.value=(tp==='s')?'s':'o';
-  r.append(mk('select',{className:'hs',onchange:markHelpDraft}),mk('select',{className:'hf',onchange:markHelpDraft}),tpSel,ni('hc',c,'flex:.8',markHelpDraft),cw,bt('r del-btn','X',()=>{dirtyHelps.delete(hid);r.remove();renderUpdatedFloors();sendSubPatch(`state/h/${hid}`,null)}));
+  r.append(mk('select',{className:'hs',onchange:markHelpDraft}),mk('select',{className:'hf',onchange:markHelpDraft}),tpSel,ni('hc',c,'flex:.8',markHelpDraft),cw,bt('r del-btn','X',()=>{dirtyHelps.delete(hid);r.remove();renderUpdatedFloors();sendSubPatch(`state/h/${hid}`,null);writeAudit(`Deleted Help ${hid}`)}));
   $('hl').append(r);sHO(r,si,fi);renderUpdatedFloors();
   if(!skipSync&&chk.checked)sendSubPatch(`state/h/${hid}`,readHelpPayload());
 }
@@ -582,9 +652,9 @@ function updS(sv,skipSync=false){
     const item=staffCache[i]||{},sid=item.id||uid('st'),ns=item.ns||0,off=item.off||0;
     const r=mk('div',{className:'row sr'+(off?' off-r':'')});r.dataset.sid=sid;r.dataset.ns=ns?'1':'0';r.dataset.off=off?'1':'0';
     const syncRow=()=>{staffCache[i]={id:sid,n:snInp.value,f:s.value,mx:mxInput.value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'};saveNamesBackup();sendSubPatch('state',{s:snapshotState().s,t:c})};
-    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];syncRow();sendSubPatch('state',{adj:manualAdj})});
+    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];syncRow();sendSubPatch('state',{adj:manualAdj});writeAudit(`${snInp.value}: ${x?'OFF':'ON'}`)});
     const s=mk('select',{className:'sf',onchange:syncRow});fS(s,fl,item.f!==undefined?item.f:(i<fl.length?i:'-1'));
-    const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce}syncRow();sendSubPatch('state',{adj:manualAdj})});
+    const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce}syncRow();sendSubPatch('state',{adj:manualAdj});writeAudit(`${snInp.value}: ${x?'No Stay':'Stay OK'}`)});
     const mxInput=ni('mx',item.mx??'','',()=>{delete manualAdj[sid];syncRow();sendSubPatch('state',{adj:manualAdj})});mxInput.placeholder='Max';
     const snInp=mk('input',{className:'sn'+(namesLocked?' locked-name':''),readOnly:namesLocked,value:item.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>{if(namesLocked)return;sA();syncRow()}});
     r.append(ob,snInp,s,mxInput,b);d.append(r);
@@ -639,16 +709,18 @@ function dstAll(fl,st,useE){
 function adj(r,tp,cur,d){
   const sid=r.dataset.sid,ck='cur'+tp.toUpperCase(),rem=tp==='o'?rO:(tp==='s'?rS:rE);
   manualAdj[sid]=manualAdj[sid]||{};
-  if(d<0){if(cur>0){manualAdj[sid]['c'+tp]=cur-1;calc(r,tp,true)}}
+  const sName=q('.sn',r)?.value||sid;
+  if(d<0){if(cur>0){manualAdj[sid]['c'+tp]=cur-1;writeAudit(`Adj ${sName} ${tp.toUpperCase()} -1`);calc(r,tp,true)}}
   else if(!((tp==='s'||tp==='e')&&(!uS||r.dataset.ns==='1'))){
     if(rem>0)manualAdj[sid]['c'+tp]=cur+1;
     else{const dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;const dsid=dn.dataset.sid;manualAdj[dsid]=manualAdj[dsid]||{};manualAdj[dsid]['c'+tp]=Math.max(0,(+dn.dataset[ck]||0)-1);manualAdj[sid]['c'+tp]=cur+1}
+    writeAudit(`Adj ${sName} ${tp.toUpperCase()} +1`);
     calc(null,null,true);
   }
 }
 function snapshotState(){
   return{
-    v:2,namesLocked,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,fl:$('flCount').value,t:$('st').value,adj:manualAdj,
+    v:SCHEMA_VERSION,namesLocked,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,fl:$('flCount').value,t:$('st').value,adj:manualAdj,
     f:qa('.fr').map(r=>({id:r.dataset.fid,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),
     s:qa('.sr').map(r=>({id:r.dataset.sid,n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),
     h:qa('.hr').map(r=>({id:r.dataset.hid,s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked}))
@@ -695,9 +767,9 @@ function calc(fr,ptp,pushCalcFlag=false){
     if(!td3.children.length)td3.textContent='0';
     const tot=s.cO+(uS?s.cS:0)+(uE?s.cE:0),nt=(uS&&s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');
     s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;
-    const td4=mk('td',{innerHTML:`<div style="font-weight:700;margin-bottom:3px">Total: ${tot}</div>`});
+    const td4=mk('td');td4.append(mk('div',{style:'font-weight:700;margin-bottom:3px',textContent:`Total: ${tot}`}));
     const tps=[['O','o',s.cO]];if(uS)tps.push(['S','s',s.cS]);if(uE)tps.push(['E','e',s.cE]);
-    tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',innerHTML:`${l}: <b>${v}</b>`,onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});
+    tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});sp.append(`${l}: `,mk('b',{textContent:String(v)}));const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});
     const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));
     tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);
     const counts=[`O: ${s.cO}`];if(uS)counts.push(`S: ${s.cS}`);if(uE)counts.push(`E: ${s.cE}`);
@@ -709,6 +781,7 @@ function calc(fr,ptp,pushCalcFlag=false){
     $('stMsg').textContent=`Calculated by ${computedResult.by}`;
     sendSubPatch('state',{hasCalc:true,adj:manualAdj,result:computedResult});
     saveShiftArchive(computedResult);
+    writeAudit(`Calculated: ${sum}`);
   }
 }
 
@@ -723,7 +796,7 @@ const shr=async()=>{
   try{if(navigator.share)await navigator.share({title:'Room Distribution',text:tx});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(tx);$('bs').textContent='Copied';setTimeout(()=>{$('bs').textContent='LINE/WA Share'},1500)}}
   catch(_){}finally{isSharing=false;shareGraceUntil=Date.now()+2000;ensureResultBoxVisible()}
 };
-const ref=()=>{actKey='';manualAdj={};calc(null,null,true)};
+const ref=()=>{actKey='';manualAdj={};writeAudit('Refreshed calculation');calc(null,null,true)};
 const rst=async()=>{
   if(!confirm('सबै Floor/Help को कोठा संख्या, tick, र result reset गर्ने हो? (Floor र Staff को नाम सुरक्षित रहनेछ)'))return;
   actKey='';hasCalc=false;tx='';lastResultBackup=null;manualAdj={};dirtyFloors.clear();dirtyHelps.clear();
@@ -732,6 +805,7 @@ const rst=async()=>{
   renderUpdatedFloors();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');
   syncShareState();
   sendSubPatch('state/h',null);
+  writeAudit('Reset Rooms');
   try{await syncFullStateToCloud()}catch(_){$('syncStatus').textContent='Queued (Offline)'}
 };
 
