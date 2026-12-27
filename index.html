@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Room Distribution (Smooth Pro v3.3 Live Fixed)</title>
+<title>Room Distribution (Smooth Pro v3.4 Live Auto-Reset)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -103,7 +103,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
           <button type="button" class="et" id="eb" onclick="tE()">Eco: ON</button>
           <button type="button" class="lt" id="lb" onclick="tL()">LO: ON</button>
         </div>
-        <input type="date" id="dt" onchange="sendSubPatch('state',{date:this.value},true)" style="max-width:132px;font-size:12px;padding:6px">
+        <input type="date" id="dt" onchange="if(this.value){performAutoDateReset(this.value,{archivePrev:false})}" style="max-width:132px;font-size:12px;padding:6px">
         <button type="button" class="p" style="padding:6px 10px;font-size:12px" onclick="toggleHistory()">History</button>
         <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="toggleAuditLog()">Logs</button>
         <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="pullCloud(true)">Sync</button>
@@ -219,11 +219,12 @@ const bt=(c,t,f)=>mk('button',{type:'button',className:c,textContent:t,onclick:f
 const clampNonNeg=v=>Math.max(0,Math.floor(Number(v)||0));
 
 let tx='', rO=0, rS=0, rE=0, uE=1, uL=1, uS=1, actKey='', hasCalc=false;
-let namesLocked=true;
+let namesLocked=true, autoResetInFlight=false;
 let manualAdj={}, staffCache=[], floorCache=[], historyCache=[], auditCache=[];
 let session=null, hbTimer=null, pollTimer=null, countTimer=null;
 let presenceMap={}, lastUpdatedAt='', lastLocalPatchAt=0, isApplyingRemote=false, hasPendingRemote=false;
 let lastResultBackup=null, isSharing=false, shareGraceUntil=0;
+window.__remoteLastResetDate='';
 const subPatchTimers=new Map(), subPatchBuf=new Map(), dirtyFloors=new Set(), dirtyHelps=new Set();
 const clientId=(()=>{try{let id=localStorage.getItem(CID_K);if(!id){id='c_'+Math.random().toString(36).slice(2,9);localStorage.setItem(CID_K,id)}return id}catch(_){return 'c_'+Math.random().toString(36).slice(2,9)}})();
 
@@ -231,6 +232,36 @@ const uid=(p='id')=>p+'_'+Math.random().toString(36).slice(2,8);
 const rtdbUrl=p=>`${RTDB_URL.replace(/\/+$/,'')}/${p.replace(/^\/+/,'')}.json`;
 async function rtdbReq(p,m='GET',b=null){const o={method:m,headers:{'Content-Type':'application/json'}};if(b!==null)o.body=JSON.stringify(b);const r=await fetch(rtdbUrl(p),o);if(!r.ok)throw new Error(await r.text()||`HTTP ${r.status}`);return r.json()}
 async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+const AUTO_RESET_DATE_K=()=>session?`rm_auto_reset_${session.branchKey}`:'';
+const getTodayStr=()=>new Date().toLocaleDateString('en-CA');
+function getLastAutoResetDate(remoteDate){let localD='';try{localD=localStorage.getItem(AUTO_RESET_DATE_K())||''}catch(_){}return remoteDate||localD||''}
+function markAutoResetDate(dateStr){try{if(AUTO_RESET_DATE_K())localStorage.setItem(AUTO_RESET_DATE_K(),dateStr)}catch(_){}}
+
+async function performAutoDateReset(newDate,{archivePrev=true}={}){
+  if(!session||!newDate||autoResetInFlight)return;
+  if(getLastAutoResetDate(window.__remoteLastResetDate||'')===newDate)return;
+  autoResetInFlight=true;
+  try{
+    if(archivePrev&&hasCalc&&tx){
+      await saveShiftArchive({sum:$('sum')?.textContent||'',tx,at:new Date().toISOString(),by:`Auto-Archive (${session.staffName||clientId})`});
+    }
+    actKey='';hasCalc=false;tx='';lastResultBackup=null;manualAdj={};dirtyFloors.clear();dirtyHelps.clear();
+    window.__remoteLastResetDate=newDate;markAutoResetDate(newDate);
+    $('resBox')?.classList.remove('show');if($('stMsg'))$('stMsg').textContent='';if($('dt'))$('dt').value=newDate;
+    qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>{i.value=''});qa('.fchk,.hchk').forEach(c=>{c.checked=false});
+    qa('.mx').forEach(i=>{i.value=''});if($('hl'))$('hl').innerHTML='';
+    floorCache=floorCache.map(x=>({...x,o:'',s:'',e:'',dd:'',lo:'',done:false}));
+    renderUpdatedFloors();syncShareState();
+    const snap=snapshotState();
+    const cleanState={...snap,date:newDate,lastResetDate:newDate,hasCalc:false,adj:{},result:null,f:snap.f.map(x=>({...x,o:'',s:'',e:'',dd:'',lo:'',done:false})),h:{}};
+    const now=new Date().toISOString(),path=`branch_rooms/${encodeURIComponent(session.branchKey)}`;
+    const body={state:cleanState,updated_at:now,updated_by:clientId};
+    if(navigator.onLine){await rtdbReq(path,'PATCH',body);lastUpdatedAt=now;if($('syncStatus'))$('syncStatus').textContent=`Auto-Reset (${newDate})`}
+    else{enqueueOp(path,'PATCH',body);if($('syncStatus'))$('syncStatus').textContent='Auto-Reset Queued'}
+    writeAudit(`Auto-reset rooms for new date ${newDate}`);
+  }finally{autoResetInFlight=false}
+}
 
 function loadQueue(){try{const arr=JSON.parse(localStorage.getItem(QUEUE_K)||'[]');return Array.isArray(arr)?arr:[]}catch(_){return[]}}
 function saveQueue(qArr){try{localStorage.setItem(QUEUE_K,JSON.stringify(qArr.slice(-50)))}catch(_){}}
@@ -270,24 +301,17 @@ function applyModeFlags(){
 }
 
 async function flushSubPatch(subPath){
-  clearTimeout(subPatchTimers.get(subPath));
-  subPatchTimers.delete(subPath);
-  const data=subPatchBuf.get(subPath);
-  subPatchBuf.delete(subPath);
+  clearTimeout(subPatchTimers.get(subPath));subPatchTimers.delete(subPath);
+  const data=subPatchBuf.get(subPath);subPatchBuf.delete(subPath);
   if(data===undefined||!session)return;
   const now=new Date().toISOString();
   const p1=`branch_rooms/${encodeURIComponent(session.branchKey)}/${subPath}`;
   const p2=`branch_rooms/${encodeURIComponent(session.branchKey)}`;
   const meta={updated_at:now,updated_by:clientId};
-  const method=data===null?'DELETE':'PATCH';
-  const body=data===null?null:data;
+  const method=data===null?'DELETE':'PATCH',body=data===null?null:data;
   if(!navigator.onLine){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Offline)';return}
-  try{
-    await rtdbReq(p1,method,body);
-    lastUpdatedAt=now;
-    await rtdbReq(p2,'PATCH',meta).catch(()=>{});
-    $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
-  }catch(_){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Retry)'}
+  try{await rtdbReq(p1,method,body);lastUpdatedAt=now;await rtdbReq(p2,'PATCH',meta).catch(()=>{});$('syncStatus').textContent='Live '+new Date().toLocaleTimeString()}
+  catch(_){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Retry)'}
 }
 
 function sendSubPatch(subPath,obj,immediate=false){
@@ -316,76 +340,36 @@ async function loadAuditLog(){
     const entries=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];
     auditCache=entries.slice(0,30);
     entries.slice(30).forEach(x=>rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/audit/${encodeURIComponent(x.id)}`,'DELETE').catch(()=>{}));
-    const el=$('logView');
-    if(!auditCache.length){el.textContent='No audit logs yet.';return}
+    const el=$('logView');if(!auditCache.length){el.textContent='No audit logs yet.';return}
     el.innerHTML='';
-    auditCache.forEach(x=>{
-      const row=mk('div',{className:'log-item'});
-      const left=mk('span');left.append(mk('b',{textContent:x.by||'Staff'}),` — ${x.action||''}`);
-      const time=x.at?new Date(x.at).toLocaleTimeString():'';
-      row.append(left,mk('span',{className:'log-meta',textContent:time}));
-      el.append(row);
-    });
+    auditCache.forEach(x=>{const row=mk('div',{className:'log-item'}),left=mk('span');left.append(mk('b',{textContent:x.by||'Staff'}),` — ${x.action||''}`);row.append(left,mk('span',{className:'log-meta',textContent:x.at?new Date(x.at).toLocaleTimeString():''}));el.append(row)});
   }catch(_){$('logView').textContent='Audit log load failed.'}
 }
 
 function validateFloors(){
   const msgs=[];
   qa('.fr').forEach(r=>{
-    const name=q('.fn',r)?.value.trim()||'Floor';
-    const o=clampNonNeg(q('.fo',r)?.value);
-    const s=clampNonNeg(q('.fs',r)?.value);
-    const e=clampNonNeg(q('.fe',r)?.value);
-    const lo=clampNonNeg(q('.flo',r)?.value);
-    const dd=clampNonNeg(q('.fdd',r)?.value);
-    const badLO=uL&&lo>o;
-    const badSD=uS&&((dd+(uE?e:0))>s);
-    const bad=badLO||badSD;
-    r.classList.toggle('warn-f',bad);
+    const name=q('.fn',r)?.value.trim()||'Floor',o=clampNonNeg(q('.fo',r)?.value),s=clampNonNeg(q('.fs',r)?.value),e=clampNonNeg(q('.fe',r)?.value),lo=clampNonNeg(q('.flo',r)?.value),dd=clampNonNeg(q('.fdd',r)?.value);
+    const badLO=uL&&lo>o,badSD=uS&&((dd+(uE?e:0))>s);
+    r.classList.toggle('warn-f',badLO||badSD);
     if(badLO)msgs.push(`${name}: LO (${lo}) > Out (${o})`);
     if(badSD)msgs.push(`${name}: DD${uE?'+Eco':''} (${dd+(uE?e:0)}) > Stay (${s})`);
   });
-  const wb=$('valWarn');
-  if(!wb)return;
-  if(msgs.length){wb.style.display='block';wb.textContent='Validation Warning: '+msgs.join(' | ')}
-  else{wb.style.display='none';wb.textContent=''}
+  const wb=$('valWarn');if(!wb)return;
+  if(msgs.length){wb.style.display='block';wb.textContent='Validation Warning: '+msgs.join(' | ')}else{wb.style.display='none';wb.textContent=''}
 }
 
 function migrateState(d){
-  const base=defaultState();
-  if(!d||typeof d!=='object')return base;
+  const base=defaultState();if(!d||typeof d!=='object')return base;
   const v=Number(d.v)||1;
   const rawF=d.f?(Array.isArray(d.f)?d.f:Object.values(d.f)):base.f;
-  const f=rawF.map((x,i)=>({
-    id:x?.id||uid('fl'),
-    n:x?.n||('Floor '+(i+1)),
-    o:x?.o??'',s:x?.s??'',e:x?.e??'',dd:x?.dd??'',lo:x?.lo??'',
-    done:!!x?.done
-  }));
+  const f=rawF.map((x,i)=>({id:x?.id||uid('fl'),n:x?.n||('Floor '+(i+1)),o:x?.o??'',s:x?.s??'',e:x?.e??'',dd:x?.dd??'',lo:x?.lo??'',done:!!x?.done}));
   const rawS=d.s?(Array.isArray(d.s)?d.s:Object.values(d.s)):base.s;
-  const s=rawS.map((x,i)=>({
-    id:x?.id||uid('st'),
-    n:x?.n||('Staff '+(i+1)),
-    f:x?.f!==undefined?String(x.f):(i<f.length?String(i):'-1'),
-    mx:x?.mx??'',ns:!!x?.ns,off:!!x?.off
-  }));
+  const s=rawS.map((x,i)=>({id:x?.id||uid('st'),n:x?.n||('Staff '+(i+1)),f:x?.f!==undefined?String(x.f):(i<f.length?String(i):'-1'),mx:x?.mx??'',ns:!!x?.ns,off:!!x?.off}));
   const hMap={};
   const rawH=d.h?(Array.isArray(d.h)?d.h.map((x,i)=>({id:x?.id||`h_${i}`,...x})):Object.entries(d.h).map(([k,v])=>({id:v?.id||k,...v}))):[];
   rawH.forEach(x=>{if(x&&x.id)hMap[x.id]={id:x.id,s:String(x.s??'0'),f:String(x.f??'0'),c:String(x.c??'1'),tp:x.tp==='s'?'s':'o',done:!!x.done}});
-  return{
-    v:Math.max(v,SCHEMA_VERSION),
-    namesLocked:d.namesLocked!==false,
-    ue:d.ue===false||d.ue===0?false:true,
-    ul:d.ul===false||d.ul===0?false:true,
-    us:d.us===false||d.us===0?false:true,
-    hasCalc:!!d.hasCalc,
-    date:d.date||base.date,
-    fl:Math.min(50,Math.max(1,Number(d.fl)||f.length||1)),
-    t:Math.min(50,Math.max(1,Number(d.t)||s.length||3)),
-    f,s,h:hMap,
-    adj:d.adj&&typeof d.adj==='object'?d.adj:{},
-    result:d.result||null
-  };
+  return{v:Math.max(v,SCHEMA_VERSION),namesLocked:d.namesLocked!==false,ue:!(d.ue===false||d.ue===0),ul:!(d.ul===false||d.ul===0),us:!(d.us===false||d.us===0),hasCalc:!!d.hasCalc,date:d.date||base.date,lastResetDate:d.lastResetDate||'',fl:Math.min(50,Math.max(1,Number(d.fl)||f.length||1)),t:Math.min(50,Math.max(1,Number(d.t)||s.length||3)),f,s,h:hMap,adj:d.adj&&typeof d.adj==='object'?d.adj:{},result:d.result||null};
 }
 
 function sendPresence(remove=false){
@@ -393,40 +377,29 @@ function sendPresence(remove=false){
   const path=`branch_rooms/${encodeURIComponent(session.branchKey)}/presence/${encodeURIComponent(clientId)}`;
   if(remove){fetch(rtdbUrl(path),{method:'DELETE',keepalive:true}).catch(()=>{});return}
   const now=Date.now(),payload={name:session.staffName||'Staff',clientId,at:now,lastSeen:new Date(now).toLocaleTimeString()};
-  presenceMap[clientId]=payload;renderPresence();
-  if(navigator.onLine)rtdbReq(path,'PUT',payload).catch(()=>{});
+  presenceMap[clientId]=payload;renderPresence();if(navigator.onLine)rtdbReq(path,'PUT',payload).catch(()=>{});
 }
 function renderPresence(){
   const el=$('onlineUsers');if(!el)return;
   const now=Date.now(),byKey=new Map();
-  Object.values(presenceMap||{}).forEach(p=>{
-    if(!p||!p.name||(now-(Number(p.at)||0))>=60000)return;
-    const k=`${(p.name||'').trim().toLowerCase()}|${p.clientId||''}`;
-    if(!byKey.has(k)||(Number(p.at)||0)>(Number(byKey.get(k).at)||0))byKey.set(k,p);
-  });
+  Object.values(presenceMap||{}).forEach(p=>{if(!p||!p.name||(now-(Number(p.at)||0))>=60000)return;const k=`${(p.name||'').trim().toLowerCase()}|${p.clientId||''}`;if(!byKey.has(k)||(Number(p.at)||0)>(Number(byKey.get(k).at)||0))byKey.set(k,p)});
   const active=[...byKey.values()].sort((a,b)=>a.name.localeCompare(b.name));
   el.textContent=active.length?`Online (${active.length}): ${active.map(p=>p.clientId===clientId?`${p.name} (you)`:p.name).join(', ')}`:'Online: -';
 }
 function startPresenceLoop(){
   stopPresenceLoop();sendPresence(false);
-  hbTimer=setInterval(()=>{if(!document.hidden&&session)sendPresence(false);renderPresence()},20000);
+  hbTimer=setInterval(()=>{if(!document.hidden&&session){sendPresence(false);const today=getTodayStr();if($('dt')?.value&&$('dt').value<today)performAutoDateReset(today)}renderPresence()},20000);
   pollTimer=setInterval(()=>{if(!document.hidden&&session&&Date.now()-lastLocalPatchAt>1500)smartPoll()},3500);
 }
 function stopPresenceLoop(){clearInterval(hbTimer);clearInterval(pollTimer);hbTimer=null;pollTimer=null}
 
 async function smartPoll(){
   if(!session||!navigator.onLine)return;
-  try{
-    const meta=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/updated_at`);
-    if(meta&&meta!==lastUpdatedAt&&Date.now()-lastLocalPatchAt>1500)pullCloud(false);
-  }catch(_){}
+  try{const meta=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/updated_at`);if(meta&&meta!==lastUpdatedAt&&Date.now()-lastLocalPatchAt>1500)pullCloud(false)}catch(_){}
 }
 
 function backupResultBox(){if(!hasCalc||!tx||!$('tb').children.length)return;lastResultBackup={tx,summary:$('sum').textContent,tbodyHtml:$('tb').innerHTML}}
-function ensureResultBoxVisible(){
-  if(!hasCalc)return;$('resBox').classList.add('show');
-  if(!$('tb').children.length&&lastResultBackup){tx=lastResultBackup.tx;$('sum').textContent=lastResultBackup.summary;$('tb').innerHTML=lastResultBackup.tbodyHtml;syncShareState()}
-}
+function ensureResultBoxVisible(){if(!hasCalc)return;$('resBox').classList.add('show');if(!$('tb').children.length&&lastResultBackup){tx=lastResultBackup.tx;$('sum').textContent=lastResultBackup.summary;$('tb').innerHTML=lastResultBackup.tbodyHtml;syncShareState()}}
 
 function toggleHistory(){const b=$('histBox');b.classList.toggle('show');if(b.classList.contains('show'))loadHistory()}
 async function loadHistory(){
@@ -442,7 +415,7 @@ async function loadHistory(){
     renderSelectedHistory();
   }catch(_){$('histView').textContent='History load failed.'}
 }
-function renderSelectedHistory(){const idx=Number($('histSel').value);const item=historyCache[idx];$('histView').textContent=item?(item.tx||item.sum||''):'No archive selected.'}
+function renderSelectedHistory(){const item=historyCache[Number($('histSel').value)];$('histView').textContent=item?(item.tx||item.sum||''):'No archive selected.'}
 async function saveShiftArchive(computedResult){
   if(!session)return;
   const entry={date:$('dt').value,sum:computedResult.sum,tx:computedResult.tx,by:computedResult.by,at:computedResult.at};
@@ -473,14 +446,11 @@ async function loginBranch(){
     localStorage.setItem(SESSION_K,JSON.stringify(session));$('pinInp').value='';enterApp(row);writeAudit('Logged in');
   }catch(e){$('loginErr').textContent='Login error: '+e.message}
 }
-function enterApp(row){
-  $('loginBox').style.display='none';$('appBox').classList.add('show');$('branchBadge').textContent=`Branch: ${session.branchName}`;
-  applyRemoteRow(row,true);flushQueue();startPresenceLoop();window.startRealtimeListenerForSession?.();
-}
+function enterApp(row){$('loginBox').style.display='none';$('appBox').classList.add('show');$('branchBadge').textContent=`Branch: ${session.branchName}`;applyRemoteRow(row,true);flushQueue();startPresenceLoop();window.startRealtimeListenerForSession?.()}
 function logoutBranch(){
   writeAudit('Logged out');sendPresence(true);stopPresenceLoop();window.stopRealtimeListenerForSession?.();
   subPatchTimers.forEach(t=>clearTimeout(t));subPatchTimers.clear();subPatchBuf.clear();dirtyFloors.clear();dirtyHelps.clear();
-  session=null;presenceMap={};renderPresence();lastUpdatedAt='';hasPendingRemote=false;lastResultBackup=null;manualAdj={};staffCache=[];floorCache=[];
+  session=null;presenceMap={};renderPresence();lastUpdatedAt='';hasPendingRemote=false;lastResultBackup=null;manualAdj={};staffCache=[];floorCache=[];window.__remoteLastResetDate='';
   isSharing=false;shareGraceUntil=0;localStorage.removeItem(SESSION_K);
   $('appBox').classList.remove('show');$('loginBox').style.display='block';loadBranchList();
 }
@@ -496,8 +466,7 @@ function applyRemoteRow(row,force=false){
   if(!force&&row.updated_by&&row.updated_by===clientId){ensureResultBoxVisible();return}
   if(!force&&row.updated_at&&row.updated_at===lastUpdatedAt){ensureResultBoxVisible();return}
   if(!force&&(isSharing||Date.now()<shareGraceUntil)){hasPendingRemote=true;return}
-  hasPendingRemote=false;
-  lastUpdatedAt=row.updated_at||String(Date.now());
+  hasPendingRemote=false;lastUpdatedAt=row.updated_at||String(Date.now());
   floorCache=remoteF.map((x,i)=>({...x,id:x?.id||floorCache[i]?.id||uid('fl')}));
   isApplyingRemote=true;loadState(row.state||defaultState());isApplyingRemote=false;
   ensureResultBoxVisible();$('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
@@ -506,32 +475,19 @@ function flushPendingOps(){if(!hasPendingRemote||isSharing||Date.now()<shareGrac
 
 async function pullCloud(manual){
   if(!session||!navigator.onLine)return;
-  try{
-    const r=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);
-    if(!r||r.pin_hash!==session.pinHash){logoutBranch();return}
-    applyRemoteRow(r,!!manual);
-    if(manual)$('syncStatus').textContent='Synced '+new Date().toLocaleTimeString();
-  }catch(_){$('syncStatus').textContent='Offline'}
+  try{const r=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);if(!r||r.pin_hash!==session.pinHash){logoutBranch();return}applyRemoteRow(r,!!manual);if(manual)$('syncStatus').textContent='Synced '+new Date().toLocaleTimeString()}catch(_){$('syncStatus').textContent='Offline'}
 }
 async function syncFullStateToCloud(){
-  if(!session)return;
-  lastLocalPatchAt=Date.now();
-  const now=new Date().toISOString();
-  const snap=snapshotState();
-  const hMap={};snap.h.forEach(x=>{hMap[x.id]=x});
-  const body={state:{...snap,h:hMap},updated_at:now,updated_by:clientId};
-  const path=`branch_rooms/${encodeURIComponent(session.branchKey)}`;
+  if(!session)return;lastLocalPatchAt=Date.now();const now=new Date().toISOString(),snap=snapshotState(),hMap={};snap.h.forEach(x=>{hMap[x.id]=x});
+  const body={state:{...snap,h:hMap},updated_at:now,updated_by:clientId},path=`branch_rooms/${encodeURIComponent(session.branchKey)}`;
   if(!navigator.onLine){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Queued (Offline)';return}
-  try{await rtdbReq(path,'PATCH',body);lastUpdatedAt=now;$('syncStatus').textContent='Live '+new Date().toLocaleTimeString()}
-  catch(_){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Queued (Retry)'}
+  try{await rtdbReq(path,'PATCH',body);lastUpdatedAt=now;$('syncStatus').textContent='Live '+new Date().toLocaleTimeString()}catch(_){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Queued (Retry)'}
 }
 
 function renderUpdatedFloors(){
-  const fRows=qa('.fr'),fTotal=fRows.length;
-  let fDone=0;
+  const fRows=qa('.fr'),fTotal=fRows.length;let fDone=0;
   fRows.forEach(r=>{const fid=r.dataset.fid,on=!!q('.fchk',r)?.checked;r.classList.toggle('done-f',on);r.classList.toggle('draft-f',dirtyFloors.has(fid)&&!on);if(on)fDone++});
-  const hRows=qa('.hr'),hTotal=hRows.length;
-  let hDone=0;
+  const hRows=qa('.hr'),hTotal=hRows.length;let hDone=0;
   hRows.forEach(r=>{const hid=r.dataset.hid,on=!!q('.hchk',r)?.checked;r.classList.toggle('done-f',on);r.classList.toggle('draft-f',dirtyHelps.has(hid)||!on);if(on)hDone++});
   const allDone=fTotal>0&&fDone===fTotal&&hDone===hTotal;
   $('updFloors').textContent=`Floor (${fDone}/${fTotal}) | Help (${hDone}/${hTotal})`;
@@ -539,26 +495,24 @@ function renderUpdatedFloors(){
   validateFloors();
 }
 
-function defaultState(){return{v:SCHEMA_VERSION,namesLocked:true,ue:true,ul:true,us:true,hasCalc:false,date:new Date().toLocaleDateString('en-CA'),fl:1,t:3,f:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{id:uid('st'),n:'Staff 1',f:'0',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:{},adj:{},result:null}}
+function defaultState(){return{v:SCHEMA_VERSION,namesLocked:true,ue:true,ul:true,us:true,hasCalc:false,date:getTodayStr(),lastResetDate:getTodayStr(),fl:1,t:3,f:[{id:uid('fl'),n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}],s:[{id:uid('st'),n:'Staff 1',f:'0',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 2',f:'-1',mx:'',ns:false,off:false},{id:uid('st'),n:'Staff 3',f:'-1',mx:'',ns:false,off:false}],h:{},adj:{},result:null}}
 function loadState(raw){
   const d=migrateState(raw);
-  namesLocked=d.namesLocked!==false;
-  uE=d.ue?1:0;uL=d.ul?1:0;uS=d.us?1:0;applyModeFlags();
-  $('dt').value=d.date;
-  const bak=loadNamesBackup();
-  const flData=d.f.length?d.f:(bak?.f?.length?bak.f:defaultState().f);
+  window.__remoteLastResetDate=raw?.lastResetDate||d.lastResetDate||'';
+  if(window.__remoteLastResetDate)markAutoResetDate(window.__remoteLastResetDate);
+  const today=getTodayStr();
+  if(session&&d.date&&d.date!==today&&getLastAutoResetDate(window.__remoteLastResetDate)!==today){
+    performAutoDateReset(today,{archivePrev:true});return;
+  }
+  namesLocked=d.namesLocked!==false;uE=d.ue?1:0;uL=d.ul?1:0;uS=d.us?1:0;applyModeFlags();$('dt').value=d.date;
+  const bak=loadNamesBackup(),flData=d.f.length?d.f:(bak?.f?.length?bak.f:defaultState().f);
   flData.forEach(x=>{if(!x?.id)return;if(x.done)dirtyFloors.delete(x.id);else dirtyFloors.add(x.id)});
-  $('flCount').value=Math.min(50,Math.max(1,Number(d.fl)||flData.length||1));
-  updF(flData,true);
+  $('flCount').value=Math.min(50,Math.max(1,Number(d.fl)||flData.length||1));updF(flData,true);
   const staffList=d.s.length?d.s:(bak?.s?.length?bak.s:defaultState().s);
-  $('st').value=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));
-  updS(staffList,true);
-  const rawH=Object.values(d.h||{});
-  rawH.forEach(x=>{if(x?.id&&x.done)dirtyHelps.delete(x.id)});
-  $('hl').innerHTML='';
-  rawH.forEach(x=>addH(x.s,x.f,x.c,x.tp||'o',!!x.done,true,x.id||uid('hl')));
-  manualAdj=d.adj||{};
-  hasCalc=!!d.hasCalc;$('resBox').classList.toggle('show',hasCalc);
+  $('st').value=Math.min(50,Math.max(1,Number(d.t)||staffList.length||3));updS(staffList,true);
+  const rawH=Object.values(d.h||{});rawH.forEach(x=>{if(x?.id&&x.done)dirtyHelps.delete(x.id)});
+  $('hl').innerHTML='';rawH.forEach(x=>addH(x.s,x.f,x.c,x.tp||'o',!!x.done,true,x.id||uid('hl')));
+  manualAdj=d.adj||{};hasCalc=!!d.hasCalc;$('resBox').classList.toggle('show',hasCalc);
   if(hasCalc){calc(null,null,false);if(d.result?.by)$('stMsg').textContent=`Calculated by ${d.result.by}`;backupResultBox()}
   applyNamesLockUI();renderUpdatedFloors();saveNamesBackup();
 }
@@ -595,9 +549,7 @@ function updF(fv,skipSync=false){
       const fn=q('.fn',r);if(fn&&document.activeElement!==fn&&item.n!==undefined)fn.value=item.n;
       if(item.done)dirtyFloors.delete(r.dataset.fid);
       const set=(sel,v)=>{const el=q(sel,r);if(el&&document.activeElement!==el)el.value=(v==0||v===undefined||v===null?'':String(v))};
-      if(item.done||!dirtyFloors.has(r.dataset.fid)){
-        set('.fo',item.o);set('.fs',item.s);set('.fe',item.e);set('.flo',item.lo);set('.fdd',item.dd);
-      }
+      if(item.done||!dirtyFloors.has(r.dataset.fid)){set('.fo',item.o);set('.fs',item.s);set('.fe',item.e);set('.flo',item.lo);set('.fdd',item.dd)}
       if(item.done!==undefined)q('.fchk',r).checked=!!item.done;
     });
     sA();applyNamesLockUI();renderUpdatedFloors();saveNamesBackup();return;
@@ -609,15 +561,8 @@ function updF(fv,skipSync=false){
     const chk=mk('input',{type:'checkbox',className:'fchk',checked:!!item.done,onchange:()=>{
       const floorPayload={id:fid,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,lo:q('.flo',r).value,dd:q('.fdd',r).value,done:chk.checked};
       floorCache[i]={...floorCache[i],...floorPayload};
-      if(chk.checked){
-        dirtyFloors.delete(fid);renderUpdatedFloors();
-        sendSubPatch(`state/f/${i}`,floorPayload,true);sendSubPatch('state',{fl:c},true);
-        writeAudit(`Ticked ${floorPayload.n}`);
-      }else{
-        dirtyFloors.add(fid);renderUpdatedFloors();
-        sendSubPatch(`state/f/${i}`,{done:false},true);
-        writeAudit(`Unticked ${floorPayload.n}`);
-      }
+      if(chk.checked){dirtyFloors.delete(fid);renderUpdatedFloors();sendSubPatch(`state/f/${i}`,floorPayload,true);sendSubPatch('state',{fl:c},true);writeAudit(`Ticked ${floorPayload.n}`)}
+      else{dirtyFloors.add(fid);renderUpdatedFloors();sendSubPatch(`state/f/${i}`,{done:false},true);writeAudit(`Unticked ${floorPayload.n}`)}
     }});
     const cw=mk('span',{className:'chk-w'});cw.append(chk);
     const markDraft=()=>{dirtyFloors.add(fid);if(chk.checked){chk.checked=false;sendSubPatch(`state/f/${i}`,{done:false})}renderUpdatedFloors();$('syncStatus').textContent='Draft (tick ✓ to publish)'};
@@ -625,8 +570,7 @@ function updF(fv,skipSync=false){
     r.append(nameInp,...[item.o,item.s,item.e,item.lo,item.dd].map((v,k)=>ni(cls[k],v==0||v===undefined?'':v,styles[k],markDraft)),cw);
     d.append(r);
   }
-  sA();applyNamesLockUI();renderUpdatedFloors();saveNamesBackup();
-  if(!skipSync)sendSubPatch('state',{f:snapshotState().f,fl:c});
+  sA();applyNamesLockUI();renderUpdatedFloors();saveNamesBackup();if(!skipSync)sendSubPatch('state',{f:snapshotState().f,fl:c});
 }
 
 function addH(si='0',fi='0',c=1,tp='o',done=false,skipSync=false,hid=uid('hl')){
@@ -723,19 +667,17 @@ function dstAll(fl,st,useE){
 }
 function adj(r,tp,cur,d){
   const sid=r.dataset.sid,ck='cur'+tp.toUpperCase(),rem=tp==='o'?rO:(tp==='s'?rS:rE);
-  manualAdj[sid]=manualAdj[sid]||{};
-  const sName=q('.sn',r)?.value||sid;
+  manualAdj[sid]=manualAdj[sid]||{};const sName=q('.sn',r)?.value||sid;
   if(d<0){if(cur>0){manualAdj[sid]['c'+tp]=cur-1;writeAudit(`Adj ${sName} ${tp.toUpperCase()} -1`);calc(r,tp,true)}}
   else if(!((tp==='s'||tp==='e')&&(!uS||r.dataset.ns==='1'))){
     if(rem>0)manualAdj[sid]['c'+tp]=cur+1;
     else{const dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;const dsid=dn.dataset.sid;manualAdj[dsid]=manualAdj[dsid]||{};manualAdj[dsid]['c'+tp]=Math.max(0,(+dn.dataset[ck]||0)-1);manualAdj[sid]['c'+tp]=cur+1}
-    writeAudit(`Adj ${sName} ${tp.toUpperCase()} +1`);
-    calc(null,null,true);
+    writeAudit(`Adj ${sName} ${tp.toUpperCase()} +1`);calc(null,null,true);
   }
 }
 function snapshotState(){
   return{
-    v:SCHEMA_VERSION,namesLocked,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,fl:$('flCount').value,t:$('st').value,adj:manualAdj,
+    v:SCHEMA_VERSION,namesLocked,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,lastResetDate:window.__remoteLastResetDate||'',fl:$('flCount').value,t:$('st').value,adj:manualAdj,
     f:qa('.fr').map(r=>({id:r.dataset.fid,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),
     s:qa('.sr').map(r=>({id:r.dataset.sid,n:q('.sn',r).value,f:q('.sf',r).value,mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'})),
     h:qa('.hr').map(r=>({id:r.dataset.hid,s:q('.hs',r).value,f:q('.hf',r).value,c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked}))
@@ -795,14 +737,13 @@ function calc(fr,ptp,pushCalcFlag=false){
     const computedResult={sum,tx,at:new Date().toISOString(),by:session?.staffName||clientId};
     $('stMsg').textContent=`Calculated by ${computedResult.by}`;
     sendSubPatch('state',{hasCalc:true,adj:manualAdj,result:computedResult},true);
-    saveShiftArchive(computedResult);
-    writeAudit(`Calculated: ${sum}`);
+    saveShiftArchive(computedResult);writeAudit(`Calculated: ${sum}`);
   }
 }
 
 document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=>x.classList.remove('open'))}});
 document.addEventListener('focusout',()=>setTimeout(flushPendingOps,250));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session){sendPresence(false);renderPresence();ensureResultBoxVisible();flushQueue();smartPoll()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session){const today=getTodayStr();if($('dt')?.value&&$('dt').value<today)performAutoDateReset(today);sendPresence(false);renderPresence();ensureResultBoxVisible();flushQueue();smartPoll()}});
 window.addEventListener('online',()=>{flushQueue();smartPoll()});
 
 const shr=async()=>{
@@ -818,9 +759,7 @@ const rst=async()=>{
   $('resBox').classList.remove('show');$('stMsg').textContent='';
   qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');qa('.fchk,.hchk').forEach(c=>c.checked=false);
   renderUpdatedFloors();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');
-  syncShareState();
-  sendSubPatch('state/h',null,true);
-  writeAudit('Reset Rooms');
+  syncShareState();sendSubPatch('state/h',null,true);writeAudit('Reset Rooms');
   try{await syncFullStateToCloud()}catch(_){$('syncStatus').textContent='Queued (Offline)'}
 };
 
