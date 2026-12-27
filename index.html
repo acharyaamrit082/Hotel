@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Room Distribution (Smooth Pro v3.7 Clean)</title>
+<title>Room Distribution (Smooth Pro v3.8 One-Page Report)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -114,7 +114,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 
     <div class="c" id="histBox">
       <div class="top">
-        <div class="sub" style="border:0;margin:0;padding:0">Shift History & 1-Month Staff Report</div>
+        <div class="sub" style="border:0;margin:0;padding:0">Shift History & 1-Page Staff Report</div>
         <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="toggleHistory()">Close</button>
       </div>
       <div class="row" style="flex-wrap:wrap;margin-bottom:6px">
@@ -123,13 +123,14 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <select id="repStaff" onchange="renderMonthlyReport()" style="min-width:130px;font-size:12px;padding:6px">
           <option value="__ALL__">All Staff</option>
         </select>
-        <button type="button" class="gy" style="padding:6px 9px;font-size:12px" onclick="setLast30Days()">Last 30d</button>
+        <button type="button" class="p" style="padding:6px 10px;font-size:12px" onclick="setQuickRange(7)">Weekly (7d)</button>
+        <button type="button" class="g" style="padding:6px 10px;font-size:12px" onclick="setQuickRange(30)">Monthly (30d)</button>
         <button type="button" class="b" style="flex:0 0 auto;padding:7px 12px;font-size:12px" onclick="exportStaffPdf()">Export PDF</button>
       </div>
-      <div class="rep-meta" id="repSummary">Select dates to view 1-month summary.</div>
+      <div class="rep-meta" id="repSummary">Select dates to view summary.</div>
       <div style="overflow:auto">
         <table>
-          <thead><tr><th>Staff</th><th>Days</th><th>Out</th><th>Stay</th><th>Eco</th><th>Total</th></tr></thead>
+          <thead><tr><th>Staff</th><th>Days</th><th>Out</th><th>Stay</th><th>Eco</th><th>Total</th><th>Avg/Day</th></tr></thead>
           <tbody id="repSummaryTb"></tbody>
         </table>
       </div>
@@ -289,23 +290,85 @@ async function smartPoll(){if(!session||!navigator.onLine)return;try{const meta=
 function backupResultBox(){if(!hasCalc||!tx||!$('tb').children.length)return;lastResultBackup={tx,summary:$('sum').textContent,tbodyHtml:$('tb').innerHTML}}
 function ensureResultBoxVisible(){if(!hasCalc)return;$('resBox').classList.add('show');if(!$('tb').children.length&&lastResultBackup){tx=lastResultBackup.tx;$('sum').textContent=lastResultBackup.summary;$('tb').innerHTML=lastResultBackup.tbodyHtml;syncShareState()}}
 
-function setLast30Days(){const to=getTodayStr(),d=new Date();d.setDate(d.getDate()-29);if($('repFrom'))$('repFrom').value=d.toLocaleDateString('en-CA');if($('repTo'))$('repTo').value=to;renderMonthlyReport()}
-function toggleHistory(){const b=$('histBox');b.classList.toggle('show');if(b.classList.contains('show')){if(!$('repFrom')?.value||!$('repTo')?.value)setLast30Days();loadHistory()}}
+function setQuickRange(days){const to=getTodayStr(),d=new Date();d.setDate(d.getDate()-(days-1));if($('repFrom'))$('repFrom').value=d.toLocaleDateString('en-CA');if($('repTo'))$('repTo').value=to;renderMonthlyReport()}
+function setLast30Days(){setQuickRange(30)}
+function toggleHistory(){const b=$('histBox');b.classList.toggle('show');if(b.classList.contains('show')){if(!$('repFrom')?.value||!$('repTo')?.value)setQuickRange(30);loadHistory()}}
 function parseStaffFromTx(txText,targetStaff='__ALL__'){if(!txText)return[];const blocks=txText.split(/\n(?=👤 \*)/),rows=[];for(const blk of blocks){const m=blk.match(/👤 \*(.+?)\* \((.+?)\).*?— \*(\d+)\*[\s\S]*?(O:\s*\d+(?:\s*\|\s*S:\s*\d+)?(?:\s*\|\s*E:\s*\d+)?)/);if(!m)continue;const name=m[1].trim();if(targetStaff!=='__ALL__'&&name.toLowerCase()!==targetStaff.toLowerCase())continue;rows.push({name,floor:m[2].trim(),o:Number((m[4].match(/O:\s*(\d+)/)||[])[1]||0),s:Number((m[4].match(/S:\s*(\d+)/)||[])[1]||0),e:Number((m[4].match(/E:\s*(\d+)/)||[])[1]||0),total:Number(m[3])||0,counts:m[4].trim()})}return rows}
 function getDeduplicatedHistory(){const byDate=new Map();for(const h of historyCache){const d=(h.date||'').slice(0,10);if(!d)continue;const prev=byDate.get(d);if(!prev||(h.at||'')>(prev.at||''))byDate.set(d,{...h,date:d})}return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date))}
 function populateReportStaffOptions(){const sel=$('repStaff');if(!sel)return;const cur=sel.value||'__ALL__',names=new Set();qa('.sn').forEach(i=>{const v=i.value.trim();if(v)names.add(v)});getDeduplicatedHistory().forEach(h=>{if(Array.isArray(h.staffRows))h.staffRows.forEach(r=>{if(r?.name)names.add(r.name)});else parseStaffFromTx(h.tx||'','__ALL__').forEach(r=>names.add(r.name))});sel.innerHTML='<option value="__ALL__">All Staff</option>';[...names].sort((a,b)=>a.localeCompare(b)).forEach(n=>sel.add(new Option(n,n)));if([...sel.options].some(o=>o.value===cur))sel.value=cur}
 function getFilteredMonthlyEntries(){const fromD=$('repFrom')?.value||'',toD=$('repTo')?.value||'';return getDeduplicatedHistory().filter(h=>(!fromD||h.date>=fromD)&&(!toD||h.date<=toD))}
-function renderMonthlyReport(){populateReportStaffOptions();const staffPick=$('repStaff')?.value||'__ALL__',entries=getFilteredMonthlyEntries(),agg=new Map();for(const h of entries){const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');for(const r of rows){if(staffPick!=='__ALL__'&&r.name.toLowerCase()!==staffPick.toLowerCase())continue;const cur=agg.get(r.name)||{name:r.name,days:0,o:0,s:0,e:0,total:0};cur.days+=1;cur.o+=Number(r.o)||0;cur.s+=Number(r.s)||0;cur.e+=Number(r.e)||0;cur.total+=Number(r.total)||0;agg.set(r.name,cur)}}const list=[...agg.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name)),grand=list.reduce((sum,x)=>sum+x.total,0),fromD=$('repFrom')?.value||'Start',toD=$('repTo')?.value||'End';if($('repSummary'))$('repSummary').textContent=`${fromD} to ${toD} | Shifts: ${entries.length} | Staff: ${staffPick==='__ALL__'?'All':staffPick} | Total Rooms: ${grand}`;const tb=$('repSummaryTb');if(!tb)return;tb.innerHTML='';if(!list.length){tb.innerHTML='<tr><td colspan="6">No records in selected range.</td></tr>';return}list.forEach(x=>{const tr=mk('tr');tr.append(mk('td',{textContent:x.name}),mk('td',{textContent:String(x.days)}),mk('td',{textContent:String(x.o)}),mk('td',{textContent:String(x.s)}),mk('td',{textContent:String(x.e)}),mk('td',{innerHTML:`<b>${Number(x.total)||0}</b>`}));tb.append(tr)})}
+function renderMonthlyReport(){
+  populateReportStaffOptions();
+  const staffPick=$('repStaff')?.value||'__ALL__',entries=getFilteredMonthlyEntries(),agg=new Map();
+  for(const h of entries){
+    const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');
+    for(const r of rows){
+      if(staffPick!=='__ALL__'&&r.name.toLowerCase()!==staffPick.toLowerCase())continue;
+      const cur=agg.get(r.name)||{name:r.name,days:0,o:0,s:0,e:0,total:0};
+      cur.days+=1;cur.o+=Number(r.o)||0;cur.s+=Number(r.s)||0;cur.e+=Number(r.e)||0;cur.total+=Number(r.total)||0;
+      agg.set(r.name,cur);
+    }
+  }
+  const list=[...agg.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+  const grand=list.reduce((sum,x)=>sum+x.total,0),fromD=$('repFrom')?.value||'Start',toD=$('repTo')?.value||'End';
+  if($('repSummary'))$('repSummary').textContent=`${fromD} → ${toD} | Shifts: ${entries.length} | Total Rooms: ${grand}`;
+  const tb=$('repSummaryTb');if(!tb)return;tb.innerHTML='';
+  if(!list.length){tb.innerHTML='<tr><td colspan="7">No records in selected range.</td></tr>';return}
+  list.forEach(x=>{
+    const avg=x.days?(x.total/x.days).toFixed(1):'0.0';
+    const tr=mk('tr');
+    tr.append(mk('td',{textContent:x.name}),mk('td',{textContent:String(x.days)}),mk('td',{textContent:String(x.o)}),mk('td',{textContent:String(x.s)}),mk('td',{textContent:String(x.e)}),mk('td',{innerHTML:`<b>${Number(x.total)||0}</b>`}),mk('td',{textContent:avg}));
+    tb.append(tr);
+  });
+}
 async function loadHistory(){if(!session||!navigator.onLine)return;try{const d=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/history`);const entries=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];historyCache=entries.slice(0,45);const sel=$('histSel');sel.innerHTML='';if(!historyCache.length){sel.add(new Option('No saved shifts',''));$('histView').textContent='No archive selected.';renderMonthlyReport();return}historyCache.forEach((h,i)=>sel.add(new Option(`${h.date||'-'} | ${h.by||'Staff'} | ${(h.sum||'').slice(0,38)}`,String(i))));renderSelectedHistory();renderMonthlyReport()}catch(_){$('histView').textContent='History load failed.'}}
 function renderSelectedHistory(){const item=historyCache[Number($('histSel').value)];$('histView').textContent=item?(item.tx||item.sum||''):'No archive selected.'}
 function saveShiftArchive(computedResult){if(!session)return;const dateStr=$('dt')?.value||getTodayStr(),archiveId=`sh_${dateStr.replace(/[^0-9-]/g,'')}`,staffRows=Array.isArray(computedResult.staffRows)?computedResult.staffRows:parseStaffFromTx(computedResult.tx||'','__ALL__'),entry={date:dateStr,sum:computedResult.sum,tx:computedResult.tx,staffRows,by:computedResult.by,at:computedResult.at},path=`branch_rooms/${encodeURIComponent(session.branchKey)}/history/${archiveId}`;if(!navigator.onLine){enqueueOp(path,'PUT',entry);return}rtdbReq(path,'PUT',entry).catch(()=>enqueueOp(path,'PUT',entry))}
 function exportStaffPdf(){
   if(!session)return;
-  const staffPick=$('repStaff')?.value||'__ALL__',fromD=$('repFrom')?.value||'Start',toD=$('repTo')?.value||'End',entries=getFilteredMonthlyEntries(),agg=new Map(),detailRows=[];
-  let grandTotal=0;
-  for(const h of entries){const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');for(const r of rows){if(staffPick!=='__ALL__'&&r.name.toLowerCase()!==staffPick.toLowerCase())continue;const tot=Number(r.total)||0,o=Number(r.o)||0,s=Number(r.s)||0,e=Number(r.e)||0;grandTotal+=tot;const cur=agg.get(r.name)||{name:r.name,days:0,o:0,s:0,e:0,total:0};cur.days+=1;cur.o+=o;cur.s+=s;cur.e+=e;cur.total+=tot;agg.set(r.name,cur);detailRows.push(`<tr><td>${escHtml(h.date)}</td><td>${escHtml(r.name)}</td><td>${escHtml(r.floor||'-')}</td><td>${escHtml(r.counts||`O:${o} | S:${s} | E:${e}`)}</td><td><b>${tot}</b></td></tr>`)}}
-  const sumRows=[...agg.values()].sort((a,b)=>b.total-a.total).map(x=>`<tr><td>${escHtml(x.name)}</td><td>${x.days}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td><b>${x.total}</b></td></tr>`).join('');
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Staff Monthly Report</title><style>body{font-family:system-ui,sans-serif;padding:20px;color:#111}h2,h3{margin:0 0 8px}table{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:13px}th,td{border:1px solid #ccc;padding:7px;text-align:left}th{background:#0040dd;color:#fff}</style></head><body><h2>${escHtml(session.branchName)} — 1-Month Staff Room Report</h2><div><b>Staff:</b> ${escHtml(staffPick==='__ALL__'?'All Staff':staffPick)} | <b>Period:</b> ${escHtml(fromD)} to ${escHtml(toD)} | <b>Grand Total:</b> ${grandTotal}</div><h3>Summary</h3><table><thead><tr><th>Staff</th><th>Days</th><th>Out</th><th>Stay</th><th>Eco</th><th>Total</th></tr></thead><tbody>${sumRows||'<tr><td colspan="6">No data</td></tr>'}</tbody></table><h3>Daily Breakdown</h3><table><thead><tr><th>Date</th><th>Staff</th><th>Floor</th><th>Breakdown</th><th>Total</th></tr></thead><tbody>${detailRows.join('')||'<tr><td colspan="5">No data</td></tr>'}</tbody></table></body></html>`;
+  const staffPick=$('repStaff')?.value||'__ALL__',fromD=$('repFrom')?.value||'Start',toD=$('repTo')?.value||'End',entries=getFilteredMonthlyEntries(),agg=new Map();
+  let grandTotal=0,grandO=0,grandS=0,grandE=0;
+  for(const h of entries){
+    const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');
+    for(const r of rows){
+      if(staffPick!=='__ALL__'&&r.name.toLowerCase()!==staffPick.toLowerCase())continue;
+      const tot=Number(r.total)||0,o=Number(r.o)||0,s=Number(r.s)||0,e=Number(r.e)||0;
+      grandTotal+=tot;grandO+=o;grandS+=s;grandE+=e;
+      const cur=agg.get(r.name)||{name:r.name,days:0,o:0,s:0,e:0,total:0};
+      cur.days+=1;cur.o+=o;cur.s+=s;cur.e+=e;cur.total+=tot;
+      agg.set(r.name,cur);
+    }
+  }
+  const list=[...agg.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+  const sumRows=list.map(x=>{
+    const avg=x.days?(x.total/x.days).toFixed(1):'0.0';
+    return `<tr><td>${escHtml(x.name)}</td><td>${x.days}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td><b>${x.total}</b></td><td>${avg}</td></tr>`;
+  }).join('');
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>1-Page Staff Report</title>
+    <style>
+      @page{size:A4 portrait;margin:10mm}
+      *{box-sizing:border-box}
+      body{font-family:system-ui,-apple-system,sans-serif;margin:0;color:#111;font-size:11px}
+      .hdr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0040dd;padding-bottom:6px;margin-bottom:8px}
+      h2{margin:0;font-size:15px;color:#0040dd}
+      .meta{font-size:11px;color:#333;margin-bottom:8px}
+      table{width:100%;border-collapse:collapse;table-layout:fixed;page-break-inside:avoid}
+      th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      th{background:#0040dd;color:#fff;font-size:10.5px}
+      tfoot td{background:#f1f5f9;font-weight:700}
+      tr{break-inside:avoid}
+    </style></head><body>
+    <div class="hdr">
+      <h2>${escHtml(session.branchName)} — Staff Report</h2>
+      <span>${escHtml(fromD)} → ${escHtml(toD)}</span>
+    </div>
+    <div class="meta"><b>Staff:</b> ${escHtml(staffPick==='__ALL__'?'All':staffPick)} | <b>Shifts:</b> ${entries.length} | <b>Total Rooms:</b> ${grandTotal}</div>
+    <table>
+      <thead><tr><th style="width:30%">Staff</th><th style="width:10%">Days</th><th style="width:11%">Out</th><th style="width:11%">Stay</th><th style="width:11%">Eco</th><th style="width:14%">Total</th><th style="width:13%">Avg/Day</th></tr></thead>
+      <tbody>${sumRows||'<tr><td colspan="7">No data</td></tr>'}</tbody>
+      <tfoot><tr><td>Total</td><td>${entries.length}</td><td>${grandO}</td><td>${grandS}</td><td>${grandE}</td><td>${grandTotal}</td><td>-</td></tr></tfoot>
+    </table>
+  </body></html>`;
   const blob=new Blob([html],{type:'text/html'}),url=URL.createObjectURL(blob),win=window.open(url,'_blank');
   if(!win){alert('Popup block भयो; browser मा popup allow गर्नुहोस्।');URL.revokeObjectURL(url);return}
   win.onload=()=>{win.print();setTimeout(()=>URL.revokeObjectURL(url),4000)};
