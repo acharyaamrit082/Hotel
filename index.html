@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
-<title>Room Distribution (Smooth Pro v4.2 PWA)</title>
+<title>Room Distribution (Smooth Pro v4.3 PWA)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -658,7 +658,7 @@ function calc(fr,ptp,pushCalcFlag=false){
     canGive.sort((a,b)=>effLoad(b)-effLoad(a)||travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE));
     canTake.sort((a,b)=>effLoad(a)-effLoad(b)||travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE));
     const hi=canGive[0],lo=canTake[0];
-    if(effLoad(hi)-effLoad(lo)<=1)break;
+    if(effLoad(hi)-effLoad(lo)<=0.67)break;
     if(uS&&!lo.noS&&lo.maS===undefined&&hi.tS>hi.cS){hi.tS--;lo.tS++}
     else if(lo.maO===undefined&&hi.tO>hi.cO){hi.tO--;lo.tO++}
     else break;
