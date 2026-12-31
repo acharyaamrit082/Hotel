@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
-<title>Room Distribution (Smooth Pro v4.1 PWA)</title>
+<title>Room Distribution (Smooth Pro v4.2 Auth PWA)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -83,14 +83,14 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 <div class="box" id="box">
   <div class="c" id="loginBox" style="border-left:4px solid #0040dd">
     <div class="top" style="margin-bottom:6px">
-      <div class="sub" style="border:0;margin:0;padding:0">Branch Login</div>
-      <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="loadBranchList()">Refresh List</button>
+      <div class="sub" style="border:0;margin:0;padding:0">Branch Login (Firebase Auth)</div>
+      <span class="badge">Secured</span>
     </div>
-    <div class="row">
-      <select id="branchSel" onchange="prefillBranchStaffName()" style="flex:1.3"><option value="">-- Select Branch --</option></select>
+    <div class="row" style="flex-wrap:wrap">
+      <input id="emailInp" type="email" value="annex@gmail.com" placeholder="Branch Email" style="flex:1.4;min-width:170px">
       <input id="staffTagInp" placeholder="Your Name" style="max-width:125px">
-      <input id="pinInp" type="password" inputmode="numeric" placeholder="Branch PIN">
-      <button type="button" class="b" style="flex:0 0 auto" onclick="loginBranch()">Login</button>
+      <input id="passInp" type="password" placeholder="Password" style="flex:1;min-width:130px">
+      <button type="button" class="b" id="loginBtn" style="flex:0 0 auto" onclick="loginBranch()">Login</button>
     </div>
     <div id="loginErr" class="err"></div>
   </div>
@@ -230,8 +230,26 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 </div>
 
 <script>
-const RTDB_URL='https://hotel-room-fb040-default-rtdb.firebaseio.com';
-const SESSION_K='rm_rtdb_pro_session_v1',CID_K='rm_rtdb_cid_v1',QUEUE_K='rm_rtdb_offline_queue_v1',SCHEMA_VERSION=6;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
+  authDomain: "hotel-room-fb040.firebaseapp.com",
+  databaseURL: "https://hotel-room-fb040-default-rtdb.firebaseio.com",
+  projectId: "hotel-room-fb040",
+  storageBucket: "hotel-room-fb040.firebasestorage.app",
+  messagingSenderId: "957872299706",
+  appId: "1:957872299706:web:eabab1ee471708cd01ac83"
+};
+const RTDB_URL = FIREBASE_CONFIG.databaseURL;
+const BRANCH_EMAIL_MAP = {
+  'hokke@gmail.com':        { branchKey: 'hokke',        branchName: 'Hokke' },
+  'viainn@gmail.com':       { branchKey: 'viainn',       branchName: 'Via Inn' },
+  'kuretakeinn@gmail.com':  { branchKey: 'kuretakeinn',  branchName: 'Kuretake Inn' },
+  'grand@gmail.com':        { branchKey: 'grand',        branchName: 'Grand' },
+  'moxyhonmachi@gmail.com': { branchKey: 'moxyhonmachi', branchName: 'Moxy Honmachi' },
+  'moxyumeda@gmail.com':    { branchKey: 'moxyumeda',    branchName: 'Moxy Umeda' },
+  'annex@gmail.com':        { branchKey: 'annex',        branchName: 'Annex' }
+};
+const SESSION_K='rm_rtdb_auth_session_v1',CID_K='rm_rtdb_cid_v1',QUEUE_K='rm_rtdb_offline_queue_v1',SCHEMA_VERSION=7;
 const staffNameKey=bk=>`rm_staff_name_${encodeURIComponent(bk||'default')}`;
 const localSnapKey=bk=>`rm_local_snap_${encodeURIComponent(bk||'default')}`;
 const $=id=>document.getElementById(id),mk=(t,p={})=>Object.assign(document.createElement(t),p),qa=(s,p=document)=>[...p.querySelectorAll(s)],q=(s,p=document)=>p.querySelector(s);
@@ -245,7 +263,14 @@ window.__remoteLastResetDate='';
 const subPatchTimers=new Map(),subPatchBuf=new Map(),dirtyFloors=new Set(),dirtyHelps=new Set();
 const clientId=(()=>{try{let id=localStorage.getItem(CID_K);if(!id){id='c_'+Math.random().toString(36).slice(2,9);localStorage.setItem(CID_K,id)}return id}catch(_){return 'c_'+Math.random().toString(36).slice(2,9)}})();
 const uid=(p='id')=>p+'_'+Math.random().toString(36).slice(2,8);
-const rtdbUrl=p=>`${RTDB_URL.replace(/\/+$/,'')}/${p.replace(/^\/+/,'')}.json`;
+const actorKey=()=>window.firebaseAuthApi?.getUid?.()||clientId;
+
+function resolveBranchFromEmail(email){
+  const k=(email||'').trim().toLowerCase();
+  if(BRANCH_EMAIL_MAP[k])return BRANCH_EMAIL_MAP[k];
+  const prefix=(k.split('@')[0]||'annex').replace(/[^a-z0-9_-]/gi,'_')||'annex';
+  return { branchKey: prefix, branchName: prefix.charAt(0).toUpperCase()+prefix.slice(1) };
+}
 
 function sortStaffList(list){return [...(list||[])].sort((a,b)=>(Number(a?.order??9999)-Number(b?.order??9999))||String(a?.id||'').localeCompare(String(b?.id||''))||String(a?.n||'').localeCompare(String(b?.n||'')))}
 function sortFloorList(list){return [...(list||[])].sort((a,b)=>(Number(a?.order??9999)-Number(b?.order??9999))||String(a?.id||'').localeCompare(String(b?.id||''))||String(a?.n||'').localeCompare(String(b?.n||'')))}
@@ -273,7 +298,6 @@ function resolveStaffIndex(refVal,staffs){
 function toMapById(raw,prefix,mapper){const out={};if(Array.isArray(raw))raw.forEach((x,i)=>{if(!x)return;const id=x.id||`${prefix}_${i}`;out[id]=mapper(x,id,i)});else if(raw&&typeof raw==='object')Object.entries(raw).forEach(([k,v],i)=>{if(!v||typeof v!=='object')return;const id=v.id||k;out[id]=mapper(v,id,i)});return out}
 function getSavedStaffName(bk){try{return localStorage.getItem(staffNameKey(bk))||''}catch(_){return ''}}
 function saveStaffName(bk,name){if(!bk||!name)return;try{localStorage.setItem(staffNameKey(bk),name.trim())}catch(_){}}
-function prefillBranchStaffName(){const bk=$('branchSel')?.value;if(!bk)return;const saved=getSavedStaffName(bk);if(saved&&$('staffTagInp')&&!$('staffTagInp').value.trim())$('staffTagInp').value=saved}
 function saveLocalSnapshot(stateObj){if(!session?.branchKey)return;try{localStorage.setItem(localSnapKey(session.branchKey),JSON.stringify({state:stateObj,at:Date.now()}))}catch(_){}}
 function loadLocalSnapshot(bk){if(!bk)return null;try{return JSON.parse(localStorage.getItem(localSnapKey(bk))||'null')}catch(_){return null}}
 function clearBranchLocalCache(bk){if(!bk)return;try{localStorage.removeItem(localSnapKey(bk))}catch(_){}}
@@ -281,8 +305,19 @@ function clearBranchLocalCache(bk){if(!bk)return;try{localStorage.removeItem(loc
 let backGuardArmed=false;
 function armBackGuard(){if(backGuardArmed)return;backGuardArmed=true;try{history.pushState({rmApp:1},'',location.href)}catch(_){}window.addEventListener('popstate',()=>{if(!session)return;try{history.pushState({rmApp:1},'',location.href)}catch(_){}ensureResultBoxVisible();if($('syncStatus'))$('syncStatus').textContent='Back blocked (Safe)'})}
 
-async function rtdbReq(p,m='GET',b=null){const o={method:m,headers:{'Content-Type':'application/json'}};if(b!==null)o.body=JSON.stringify(b);const r=await fetch(rtdbUrl(p),o);if(!r.ok)throw new Error(await r.text()||`HTTP ${r.status}`);return r.json()}
-async function sha256Hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function buildRtdbUrl(p){
+  const base=`${RTDB_URL.replace(/\/+$/,'')}/${p.replace(/^\/+/,'')}.json`;
+  const tok=await window.firebaseAuthApi?.getToken?.();
+  return tok?`${base}?auth=${encodeURIComponent(tok)}`:base;
+}
+async function rtdbReq(p,m='GET',b=null){
+  const url=await buildRtdbUrl(p);
+  const o={method:m,headers:{'Content-Type':'application/json'}};
+  if(b!==null)o.body=JSON.stringify(b);
+  const r=await fetch(url,o);
+  if(!r.ok)throw new Error(await r.text()||`HTTP ${r.status}`);
+  return r.json();
+}
 const AUTO_RESET_DATE_K=()=>session?`rm_auto_reset_${session.branchKey}`:'',getTodayStr=()=>new Date().toLocaleDateString('en-CA');
 function getLastAutoResetDate(remoteDate){let localD='';try{localD=localStorage.getItem(AUTO_RESET_DATE_K())||''}catch(_){}return remoteDate||localD||''}
 function markAutoResetDate(dateStr){try{if(AUTO_RESET_DATE_K())localStorage.setItem(AUTO_RESET_DATE_K(),dateStr)}catch(_){}}
@@ -292,7 +327,7 @@ async function performAutoDateReset(newDate,{archivePrev=true}={}){
   if(getLastAutoResetDate(window.__remoteLastResetDate||'')===newDate)return;
   autoResetInFlight=true;
   try{
-    if(archivePrev&&hasCalc&&tx)saveShiftArchive({sum:$('sum')?.textContent||'',tx,at:new Date().toISOString(),by:`Auto-Archive (${session.staffName||clientId})`});
+    if(archivePrev&&hasCalc&&tx)saveShiftArchive({sum:$('sum')?.textContent||'',tx,at:new Date().toISOString(),by:`Auto-Archive (${session.staffName||actorKey()})`});
     actKey='';hasCalc=false;tx='';lastResultBackup=null;manualAdj={};staffNotes={};dirtyFloors.clear();dirtyHelps.clear();
     $('resBox')?.classList.remove('show');if($('stMsg'))$('stMsg').textContent='';if($('dt'))$('dt').value=newDate;
     qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>{i.value=''});qa('.fchk,.hchk').forEach(c=>{c.checked=false});
@@ -301,7 +336,7 @@ async function performAutoDateReset(newDate,{archivePrev=true}={}){
     renderUpdatedFloors();syncShareState();
     const snap=snapshotState(),cleanState={...snap,date:newDate,lastResetDate:newDate,hasCalc:false,adj:{},notes:{},result:null,f:fMap,h:{}};
     saveLocalSnapshot(cleanState);
-    const now=new Date().toISOString(),path=`branch_rooms/${encodeURIComponent(session.branchKey)}`,body={state:cleanState,updated_at:now,updated_by:clientId};
+    const now=new Date().toISOString(),path=`branch_rooms/${encodeURIComponent(session.branchKey)}`,body={state:cleanState,updated_at:now,updated_by:actorKey()};
     if(navigator.onLine){
       await rtdbReq(path,'PATCH',body);
       lastUpdatedAt=now;
@@ -324,7 +359,7 @@ function enqueueOp(path,method,body){
   saveQueue(qArr);
 }
 async function flushQueue(){
-  if(!navigator.onLine||!session)return;
+  if(!navigator.onLine||!session||!window.firebaseAuthApi?.getUid?.())return;
   const qArr=loadQueue();
   if(!qArr.length)return;
   const rem=[];
@@ -361,10 +396,10 @@ function toggleNamesLock(){
 }
 function applyModeFlags(){$('box').classList.toggle('no-e',!uE);$('eb').classList.toggle('off',!uE);$('eb').textContent=uE?'Eco: ON':'Eco: OFF';$('box').classList.toggle('no-l',!uL);$('lb').classList.toggle('off',!uL);$('lb').textContent=uL?'LO: ON':'LO: OFF';$('box').classList.toggle('no-s',!uS);$('sbToggle').classList.toggle('off',!uS);$('sbToggle').textContent=uS?'Stay: ON':'Stay: OFF';validateFloors()}
 
-async function flushSubPatch(subPath){clearTimeout(subPatchTimers.get(subPath));subPatchTimers.delete(subPath);const data=subPatchBuf.get(subPath);subPatchBuf.delete(subPath);if(data===undefined||!session)return;const now=new Date().toISOString(),p1=`branch_rooms/${encodeURIComponent(session.branchKey)}/${subPath}`,p2=`branch_rooms/${encodeURIComponent(session.branchKey)}`,meta={updated_at:now,updated_by:clientId},isDelete=data===null,method=isDelete?'DELETE':'PATCH',body=isDelete?null:data;if(!navigator.onLine){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Offline (Saved Local)';return}try{await rtdbReq(p1,method,body);lastUpdatedAt=now;await rtdbReq(p2,'PATCH',meta).catch(()=>{});$('syncStatus').textContent='Live '+new Date().toLocaleTimeString()}catch(_){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Retry)'}}
+async function flushSubPatch(subPath){clearTimeout(subPatchTimers.get(subPath));subPatchTimers.delete(subPath);const data=subPatchBuf.get(subPath);subPatchBuf.delete(subPath);if(data===undefined||!session)return;const now=new Date().toISOString(),p1=`branch_rooms/${encodeURIComponent(session.branchKey)}/${subPath}`,p2=`branch_rooms/${encodeURIComponent(session.branchKey)}`,meta={updated_at:now,updated_by:actorKey()},isDelete=data===null,method=isDelete?'DELETE':'PATCH',body=isDelete?null:data;if(!navigator.onLine){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Offline (Saved Local)';return}try{await rtdbReq(p1,method,body);lastUpdatedAt=now;await rtdbReq(p2,'PATCH',meta).catch(()=>{});$('syncStatus').textContent='Live '+new Date().toLocaleTimeString()}catch(_){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Retry)'}}
 function sendSubPatch(subPath,obj,immediate=false){if(!session||isApplyingRemote)return;lastLocalPatchAt=Date.now();saveLocalSnapshot(snapshotState());if(obj===null)subPatchBuf.set(subPath,null);else{const prev=subPatchBuf.get(subPath);subPatchBuf.set(subPath,{...(prev&&typeof prev==='object'?prev:{}),...obj})}$('syncStatus').textContent='Saving...';if(immediate){flushSubPatch(subPath);return}clearTimeout(subPatchTimers.get(subPath));subPatchTimers.set(subPath,setTimeout(()=>flushSubPatch(subPath),160))}
 
-function writeAudit(action){if(!session)return;const entry={by:session.staffName||clientId,action,at:new Date().toISOString()},path=`branch_rooms/${encodeURIComponent(session.branchKey)}/audit/${uid('al')}`;if(!navigator.onLine){enqueueOp(path,'PUT',entry);return}rtdbReq(path,'PUT',entry).catch(()=>{})}
+function writeAudit(action){if(!session)return;const entry={by:session.staffName||actorKey(),action,at:new Date().toISOString()},path=`branch_rooms/${encodeURIComponent(session.branchKey)}/audit/${uid('al')}`;if(!navigator.onLine){enqueueOp(path,'PUT',entry);return}rtdbReq(path,'PUT',entry).catch(()=>{})}
 function toggleAuditLog(){const b=$('logBox');b.classList.toggle('show');if(b.classList.contains('show'))loadAuditLog()}
 async function loadAuditLog(){if(!session||!navigator.onLine)return;try{const d=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/audit`);const entries=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];auditCache=entries.slice(0,30);const el=$('logView');if(!auditCache.length){el.textContent='No audit logs yet.';return}el.innerHTML='';auditCache.forEach(x=>{const row=mk('div',{className:'log-item'}),left=mk('span');left.append(mk('b',{textContent:x.by||'Staff'}),` — ${x.action||''}`);row.append(left,mk('span',{className:'log-meta',textContent:x.at?new Date(x.at).toLocaleTimeString():''}));el.append(row)})}catch(_){$('logView').textContent='Audit log load failed.'}}
 function validateFloors(){const msgs=[];qa('.fr').forEach(r=>{const name=q('.fn',r)?.value.trim()||'Floor',o=clampNonNeg(q('.fo',r)?.value),s=clampNonNeg(q('.fs',r)?.value),e=clampNonNeg(q('.fe',r)?.value),lo=clampNonNeg(q('.flo',r)?.value),dd=clampNonNeg(q('.fdd',r)?.value);const badLO=uL&&lo>o,badSD=uS&&((dd+(uE?e:0))>s);r.classList.toggle('warn-f',badLO||badSD);if(badLO)msgs.push(`${name}: LO (${lo}) > Out (${o})`);if(badSD)msgs.push(`${name}: DD${uE?'+Eco':''} (${dd+(uE?e:0)}) > Stay (${s})`)});const wb=$('valWarn');if(!wb)return;if(msgs.length){wb.style.display='block';wb.textContent='Validation Warning: '+msgs.join(' | ')}else{wb.style.display='none';wb.textContent=''}}
@@ -380,8 +415,19 @@ function migrateState(d){
   return{v:Math.max(Number(d.v)||1,SCHEMA_VERSION),namesLocked:d.namesLocked!==false,ue:!(d.ue===false||d.ue===0),ul:!(d.ul===false||d.ul===0),us:!(d.us===false||d.us===0),hasCalc:!!d.hasCalc,date:d.date||base.date,lastResetDate:d.lastResetDate||'',fl:Math.min(50,Math.max(1,Number(d.fl)||fList.length||1)),t:Math.min(50,Math.max(1,Number(d.t)||sList.length||3)),f:fList,fMap,s:sList,sMap,h:hMap,adj:d.adj&&typeof d.adj==='object'?d.adj:{},notes:d.notes&&typeof d.notes==='object'?d.notes:{},result:d.result||null};
 }
 
-function sendPresence(remove=false){if(!session)return;const path=`branch_rooms/${encodeURIComponent(session.branchKey)}/presence/${encodeURIComponent(clientId)}`;if(remove){fetch(rtdbUrl(path),{method:'DELETE',keepalive:true}).catch(()=>{});return}const now=Date.now(),payload={name:session.staffName||'Staff',clientId,at:now,lastSeen:new Date(now).toLocaleTimeString()};presenceMap[clientId]=payload;renderPresence();if(navigator.onLine)rtdbReq(path,'PUT',payload).catch(()=>{})}
-function renderPresence(){const el=$('onlineUsers');if(!el)return;const now=Date.now(),byKey=new Map();Object.values(presenceMap||{}).forEach(p=>{if(!p||!p.name||(now-(Number(p.at)||0))>=60000)return;const k=`${(p.name||'').trim().toLowerCase()}|${p.clientId||''}`;if(!byKey.has(k)||(Number(p.at)||0)>(Number(byKey.get(k).at)||0))byKey.set(k,p)});const active=[...byKey.values()].sort((a,b)=>a.name.localeCompare(b.name));el.textContent=active.length?`Online (${active.length}): ${active.map(p=>p.clientId===clientId?`${p.name} (you)`:p.name).join(', ')}`:'Online: -'}
+function sendPresence(remove=false){
+  if(!session)return;
+  const uidKey=window.firebaseAuthApi?.getUid?.()||clientId;
+  const path=`branch_rooms/${encodeURIComponent(session.branchKey)}/presence/${encodeURIComponent(uidKey)}`;
+  if(remove){
+    buildRtdbUrl(path).then(u=>fetch(u,{method:'DELETE',keepalive:true})).catch(()=>{});
+    return;
+  }
+  const now=Date.now(),payload={name:session.staffName||'Staff',uid:uidKey,clientId,at:now,lastSeen:new Date(now).toLocaleTimeString()};
+  presenceMap[uidKey]=payload;renderPresence();
+  if(navigator.onLine)rtdbReq(path,'PUT',payload).catch(()=>{});
+}
+function renderPresence(){const el=$('onlineUsers');if(!el)return;const now=Date.now(),myUid=window.firebaseAuthApi?.getUid?.()||clientId,byKey=new Map();Object.values(presenceMap||{}).forEach(p=>{if(!p||!p.name||(now-(Number(p.at)||0))>=60000)return;const k=`${(p.name||'').trim().toLowerCase()}|${p.uid||p.clientId||''}`;if(!byKey.has(k)||(Number(p.at)||0)>(Number(byKey.get(k).at)||0))byKey.set(k,p)});const active=[...byKey.values()].sort((a,b)=>a.name.localeCompare(b.name));el.textContent=active.length?`Online (${active.length}): ${active.map(p=>(p.uid||p.clientId)===myUid?`${p.name} (you)`:p.name).join(', ')}`:'Online: -'}
 function startPresenceLoop(){stopPresenceLoop();sendPresence(false);hbTimer=setInterval(()=>{if(!document.hidden&&session){sendPresence(false);const today=getTodayStr();if($('dt')?.value&&$('dt').value<today)performAutoDateReset(today)}renderPresence()},20000)}
 function stopPresenceLoop(){clearInterval(hbTimer);hbTimer=null}
 function backupResultBox(){if(!hasCalc||!tx||!$('tb').children.length)return;lastResultBackup={tx,summary:$('sum').textContent,tbodyHtml:$('tb').innerHTML}}
@@ -400,10 +446,34 @@ function saveShiftArchive(computedResult){if(!session)return;const dateStr=$('dt
 
 function exportStaffPdf(){if(!session)return;const staffPick=$('repStaff')?.value||'__ALL__',fromD=$('repFrom')?.value||'Start',toD=$('repTo')?.value||'End',entries=getFilteredMonthlyEntries(),agg=new Map();let grandTotal=0,grandO=0,grandS=0,grandE=0;for(const h of entries){const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');for(const r of rows){if(staffPick!=='__ALL__'&&r.name.toLowerCase()!==staffPick.toLowerCase())continue;const tot=Number(r.total)||0,o=Number(r.o)||0,s=Number(r.s)||0,e=Number(r.e)||0;grandTotal+=tot;grandO+=o;grandS+=s;grandE+=e;const cur=agg.get(r.name)||{name:r.name,days:0,o:0,s:0,e:0,total:0};cur.days+=1;cur.o+=o;cur.s+=s;cur.e+=e;cur.total+=tot;agg.set(r.name,cur)}}const list=[...agg.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));const sumRows=list.map(x=>{const avg=x.days?(x.total/x.days).toFixed(1):'0.0';return `<tr><td>${escHtml(x.name)}</td><td>${x.days}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td><b>${x.total}</b></td><td>${avg}</td></tr>`}).join('');const html=`<!doctype html><html><head><meta charset="utf-8"><title>1-Page Staff Report</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;color:#111;font-size:11px}.hdr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0040dd;padding-bottom:6px;margin-bottom:8px}h2{margin:0;font-size:15px;color:#0040dd}.meta{font-size:11px;color:#333;margin-bottom:8px}table{width:100%;border-collapse:collapse;table-layout:fixed;page-break-inside:avoid}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}th{background:#0040dd;color:#fff;font-size:10.5px}tfoot td{background:#f1f5f9;font-weight:700}tr{break-inside:avoid}</style></head><body><div class="hdr"><h2>${escHtml(session.branchName)} — Staff Report</h2><span>${escHtml(fromD)} → ${escHtml(toD)}</span></div><div class="meta"><b>Staff:</b> ${escHtml(staffPick==='__ALL__'?'All':staffPick)} | <b>Shifts:</b> ${entries.length} | <b>Total Rooms:</b> ${grandTotal}</div><table><thead><tr><th style="width:30%">Staff</th><th style="width:10%">Days</th><th style="width:11%">Out</th><th style="width:11%">Stay</th><th style="width:11%">Eco</th><th style="width:14%">Total</th><th style="width:13%">Avg/Day</th></tr></thead><tbody>${sumRows||'<tr><td colspan="7">No data</td></tr>'}</tbody><tfoot><tr><td>Total</td><td>${entries.length}</td><td>${grandO}</td><td>${grandS}</td><td>${grandE}</td><td>${grandTotal}</td><td>-</td></tr></tfoot></table></body></html>`;const blob=new Blob([html],{type:'text/html'}),url=URL.createObjectURL(blob),win=window.open(url,'_blank');if(!win){alert('Popup block भयो; browser मा popup allow गर्नुहोस्।');URL.revokeObjectURL(url);return}let printed=false;const triggerPrint=()=>{if(printed)return;printed=true;try{win.focus();win.print()}catch(_){}setTimeout(()=>URL.revokeObjectURL(url),4000)};win.onload=triggerPrint;setTimeout(triggerPrint,900)}
 
-async function loadBranchList(selectKey=''){const sel=$('branchSel');$('loginErr').textContent='';try{const d=await rtdbReq('branch_rooms');const list=d?Object.entries(d).map(([k,v])=>({key:k,name:v?.branch_name||k})).sort((a,b)=>a.name.localeCompare(b.name)):[];sel.innerHTML='<option value="">-- Select Branch --</option>';list.forEach(x=>sel.add(new Option(x.name,x.key,x.key===selectKey,x.key===selectKey)));if(!selectKey&&list.length){const last=JSON.parse(localStorage.getItem(SESSION_K)||'null');if(last?.branchKey)sel.value=last.branchKey}prefillBranchStaffName();if(!list.length)$('loginErr').textContent='No branches found.'}catch(e){$('loginErr').textContent='List error: '+e.message}}
-async function loginBranch(){const branchKey=$('branchSel').value,pin=$('pinInp').value.trim(),staffName=($('staffTagInp').value.trim()||getSavedStaffName(branchKey)||'Staff');$('loginErr').textContent='';if(!branchKey){$('loginErr').textContent='Select a branch.';return}if(!pin){$('loginErr').textContent='Enter PIN.';return}const pinHash=await sha256Hex(`${branchKey}:${pin}`);try{const row=await rtdbReq(`branch_rooms/${encodeURIComponent(branchKey)}`);if(!row){$('loginErr').textContent='Branch not found.';return}if(row.pin_hash!==pinHash){$('loginErr').textContent='Invalid PIN.';return}saveStaffName(branchKey,staffName);session={branchKey,branchName:row.branch_name||branchKey,pinHash,staffName};localStorage.setItem(SESSION_K,JSON.stringify(session));$('pinInp').value='';enterApp(row);writeAudit('Logged in')}catch(e){$('loginErr').textContent='Login error: '+e.message}}
+async function loginBranch(){
+  const email=$('emailInp').value.trim().toLowerCase();
+  const pass=$('passInp').value;
+  const staffName=($('staffTagInp').value.trim()||'Staff');
+  $('loginErr').textContent='';
+  if(!email){$('loginErr').textContent='Enter branch email.';return}
+  if(!pass){$('loginErr').textContent='Enter password.';return}
+  $('loginBtn').disabled=true;
+  try{
+    const cred=await window.firebaseAuthApi.signIn(email,pass);
+    const br=resolveBranchFromEmail(email);
+    saveStaffName(br.branchKey,staffName);
+    session={branchKey:br.branchKey,branchName:br.branchName,email,uid:cred.user.uid,staffName};
+    localStorage.setItem(SESSION_K,JSON.stringify(session));
+    $('passInp').value='';
+    let row=null;
+    try{row=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);}catch(_){}
+    enterApp(row);
+    writeAudit('Logged in (Auth)');
+  }catch(e){
+    $('loginErr').textContent='Login failed: '+(e?.message||e);
+  }finally{
+    $('loginBtn').disabled=false;
+  }
+}
 
 function enterApp(row){
+  if(!session)return;
   $('loginBox').style.display='none';$('appBox').classList.add('show');$('branchBadge').textContent=`Branch: ${session.branchName}`;armBackGuard();
   const remoteTs=Date.parse(row?.updated_at||'')||0;
   const localSnap=loadLocalSnapshot(session.branchKey);
@@ -420,7 +490,7 @@ function enterApp(row){
   flushQueue();startPresenceLoop();window.startRealtimeListenerForSession?.();
 }
 
-function logoutBranch(){
+async function logoutBranch(){
   writeAudit('Logged out');sendPresence(true);stopPresenceLoop();window.stopRealtimeListenerForSession?.();
   subPatchTimers.forEach(t=>clearTimeout(t));subPatchTimers.clear();subPatchBuf.clear();dirtyFloors.clear();dirtyHelps.clear();
   knownFloorIds.clear();knownStaffIds.clear();
@@ -430,7 +500,8 @@ function logoutBranch(){
   manualAdj={};staffNotes={};staffCache=[];floorCache=[];historyCache=[];auditCache=[];window.__remoteLastResetDate='';
   isSharing=false;shareGraceUntil=0;
   localStorage.removeItem(SESSION_K);
-  $('appBox').classList.remove('show');$('loginBox').style.display='block';loadBranchList(bk);
+  try{await window.firebaseAuthApi?.signOut?.()}catch(_){}
+  $('appBox').classList.remove('show');$('loginBox').style.display='block';
 }
 
 function pruneRemovedKeys(subPath,activeIds,knownSet){
@@ -444,12 +515,11 @@ function pruneRemovedKeys(subPath,activeIds,knownSet){
 
 function applyRemoteRow(row,force=false){
   if(!row)return;
-  if(row.pin_hash&&session&&row.pin_hash!==session.pinHash){logoutBranch();return}
   if(row.presence&&typeof row.presence==='object'){presenceMap=row.presence;renderPresence()}
   const d=migrateState(row.state||defaultState());
   d.f.forEach(x=>{if(x?.id&&x.done)dirtyFloors.delete(x.id)});
   Object.values(d.h||{}).forEach(x=>{if(x?.id&&x.done)dirtyHelps.delete(x.id)});
-  if(!force&&row.updated_by&&row.updated_by===clientId){ensureResultBoxVisible();return}
+  if(!force&&row.updated_by&&row.updated_by===actorKey()){ensureResultBoxVisible();return}
   if(!force&&row.updated_at&&row.updated_at===lastUpdatedAt){ensureResultBoxVisible();return}
   if(!force&&(isSharing||Date.now()<shareGraceUntil||hasActiveTyping())){hasPendingRemote=true;return}
   hasPendingRemote=false;
@@ -479,8 +549,8 @@ function applyRemoteRow(row,force=false){
   $('syncStatus').textContent='Live '+new Date().toLocaleTimeString();
 }
 function flushPendingOps(){if(!hasPendingRemote||isSharing||Date.now()<shareGraceUntil||hasActiveTyping())return;hasPendingRemote=false;pullCloud(false)}
-async function pullCloud(manual){if(!session||!navigator.onLine)return;try{const r=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);if(!r||r.pin_hash!==session.pinHash){logoutBranch();return}applyRemoteRow(r,!!manual);if(manual)$('syncStatus').textContent='Synced '+new Date().toLocaleTimeString()}catch(_){$('syncStatus').textContent='Offline (Local)'}}
-async function syncFullStateToCloud(){if(!session)return;lastLocalPatchAt=Date.now();const now=new Date().toISOString(),snap=snapshotState(),fMap={},sMap={},hMap={};sortFloorList(snap.f).forEach((x,i)=>{fMap[x.id]={...x,order:i}});sortStaffList(snap.s).forEach((x,i)=>{sMap[x.id]={...x,order:i}});snap.h.forEach(x=>{hMap[x.id]=x});const payloadState={...snap,f:fMap,s:sMap,h:hMap};saveLocalSnapshot(payloadState);const body={state:payloadState,updated_at:now,updated_by:clientId},path=`branch_rooms/${encodeURIComponent(session.branchKey)}`;if(!navigator.onLine){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Offline (Saved Local)';return}try{await rtdbReq(path,'PATCH',body);lastUpdatedAt=now;$('syncStatus').textContent='Synced '+new Date().toLocaleTimeString()}catch(_){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Queued (Retry)'}}
+async function pullCloud(manual){if(!session||!navigator.onLine)return;try{const r=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);if(!r)return;applyRemoteRow(r,!!manual);if(manual)$('syncStatus').textContent='Synced '+new Date().toLocaleTimeString()}catch(_){$('syncStatus').textContent='Offline (Local)'}}
+async function syncFullStateToCloud(){if(!session)return;lastLocalPatchAt=Date.now();const now=new Date().toISOString(),snap=snapshotState(),fMap={},sMap={},hMap={};sortFloorList(snap.f).forEach((x,i)=>{fMap[x.id]={...x,order:i}});sortStaffList(snap.s).forEach((x,i)=>{sMap[x.id]={...x,order:i}});snap.h.forEach(x=>{hMap[x.id]=x});const payloadState={...snap,f:fMap,s:sMap,h:hMap};saveLocalSnapshot(payloadState);const body={state:payloadState,updated_at:now,updated_by:actorKey()},path=`branch_rooms/${encodeURIComponent(session.branchKey)}`;if(!navigator.onLine){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Offline (Saved Local)';return}try{await rtdbReq(path,'PATCH',body);lastUpdatedAt=now;$('syncStatus').textContent='Synced '+new Date().toLocaleTimeString()}catch(_){enqueueOp(path,'PATCH',body);$('syncStatus').textContent='Queued (Retry)'}}
 
 function renderUpdatedFloors(){const fRows=qa('.fr'),fTotal=fRows.length;let fDone=0;fRows.forEach(r=>{const fid=r.dataset.fid,on=!!q('.fchk',r)?.checked;r.classList.toggle('done-f',on);r.classList.toggle('draft-f',dirtyFloors.has(fid)||!on);if(on&&!dirtyFloors.has(fid))fDone++});const hRows=qa('.hr'),hTotal=hRows.length;let hDone=0;hRows.forEach(r=>{const hid=r.dataset.hid,on=!!q('.hchk',r)?.checked;r.classList.toggle('done-f',on);r.classList.toggle('draft-f',dirtyHelps.has(hid)||!on);if(on&&!dirtyHelps.has(hid))hDone++});const allDone=fTotal>0&&fDone===fTotal&&hDone===hTotal;$('updFloors').textContent=`Floor (${fDone}/${fTotal}) | Help (${hDone}/${hTotal})`;$('bCalc').disabled=!allDone;$('bCalc').textContent=allDone?'Calculate':`Calculate (F:${fDone}/${fTotal} H:${hDone}/${hTotal} ✓)`;validateFloors()}
 function defaultState(){const f1=uid('fl'),s1=uid('st'),s2=uid('st'),s3=uid('st');const fMap={[f1]:{id:f1,order:0,n:'Floor 1',o:'',s:'',e:'',dd:'',lo:'',done:false}};const sMap={[s1]:{id:s1,order:0,n:'Staff 1',fId:f1,f:'0',mx:'',ns:false,off:false},[s2]:{id:s2,order:1,n:'Staff 2',fId:'',f:'-1',mx:'',ns:false,off:false},[s3]:{id:s3,order:2,n:'Staff 3',fId:'',f:'-1',mx:'',ns:false,off:false}};return{v:SCHEMA_VERSION,namesLocked:true,ue:true,ul:true,us:true,hasCalc:false,date:getTodayStr(),lastResetDate:getTodayStr(),fl:1,t:3,f:fMap,s:sMap,h:{},adj:{},notes:{},result:null}}
@@ -629,7 +699,7 @@ function takeFromFloor(fl,s,fi,need,useE){const f=fl[fi];if(!f)return;const to=M
 function dstAll(fl,st,useE){const needs=st.map(s=>({o:Math.max(0,s.tO-s.cO),s:uS?Math.max(0,s.tS-s.cS):0,e:useE?Math.max(0,s.tE-s.cE):0}));st.forEach((s,i)=>{const nd=needs[i];if(s.fi>=0&&fl[s.fi]&&(nd.o+nd.s+nd.e)>0)takeFromFloor(fl,s,s.fi,nd,useE)});const usedFloors=s=>s.map.reduce((acc,m)=>acc+((m.o+(uS?m.s:0)+(useE?m.e:0))>0?1:0),0);let ok=true;while(ok){ok=false;const cands=st.map((s,i)=>({s,nd:needs[i],rem:needs[i].o+needs[i].s+needs[i].e})).filter(x=>x.rem>0).sort((a,b)=>(usedFloors(a.s)-usedFloors(b.s))||((a.s.fi>=0?0:1)-(b.s.fi>=0?0:1))||(b.rem-a.rem));for(const {s,nd} of cands){let bestFi=-1,best=null;for(let fi=0;fi<fl.length;fi++){const f=fl[fi],co=Math.min(nd.o,f.o),cs=uS?Math.min(nd.s,f.s):0,ce=useE?Math.min(nd.e,f.e):0;if(co+cs+ce<=0)continue;const sc=[co===nd.o&&(!uS||cs===nd.s)&&(!useE||ce===nd.e)?1:0,(s.map[fi].o+(uS?s.map[fi].s:0)+(useE?s.map[fi].e:0))>0?1:0,s.fi===fi?1:0,co+cs+ce,-(s.fi>=0?Math.abs(s.fi-fi):99)];if(!best||sc.some((v,k)=>v!==best[k]?v>best[k]:false)){best=sc;bestFi=fi}}if(bestFi>=0){takeFromFloor(fl,s,bestFi,nd,useE);ok=true;break}}}}
 function adj(r,tp,cur,d){const sid=r.dataset.sid,ck='cur'+tp.toUpperCase(),rem=tp==='o'?rO:(tp==='s'?rS:rE);manualAdj[sid]=manualAdj[sid]||{};const sName=q('.sn',r)?.value||sid;if(d<0){if(cur>0){manualAdj[sid]['c'+tp]=cur-1;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true);writeAudit(`Adj ${sName} ${tp.toUpperCase()} -1`);calc(r,tp,true)}}else if(!((tp==='s'||tp==='e')&&(!uS||r.dataset.ns==='1'))){if(rem>0){manualAdj[sid]['c'+tp]=cur+1;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}else{const dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;const dsid=dn.dataset.sid;manualAdj[dsid]=manualAdj[dsid]||{};manualAdj[dsid]['c'+tp]=Math.max(0,(+dn.dataset[ck]||0)-1);manualAdj[sid]['c'+tp]=cur+1;sendSubPatch(`state/adj/${encodeURIComponent(dsid)}`,manualAdj[dsid],true);sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}writeAudit(`Adj ${sName} ${tp.toUpperCase()} +1`);calc(null,null,true)}}
 function snapshotState(){const fl=gRF(),st=qa('.sr').map((r,idx)=>{const sel=q('.sf',r),fIdx=Number(sel?.value);return{id:r.dataset.sid,order:idx,n:q('.sn',r).value,fId:(fIdx>=0&&fl[fIdx])?fl[fIdx].id:'',f:sel?.value||'-1',mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'}});return{v:SCHEMA_VERSION,namesLocked,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,lastResetDate:window.__remoteLastResetDate||'',fl:$('flCount').value,t:$('st').value,adj:manualAdj,notes:staffNotes,f:qa('.fr').map((r,idx)=>({id:r.dataset.fid,order:idx,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),s:st,h:qa('.hr').map(r=>{const sIdx=Number(q('.hs',r).value)||0,fIdx=Number(q('.hf',r).value)||0;return{id:r.dataset.hid,sId:st[sIdx]?.id||'',fId:fl[fIdx]?.id||'',s:String(sIdx),f:String(fIdx),c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked}})}}
-function calc(fr,ptp,pushCalcFlag=false){const rFl=gRF(),aSr=qa('.sr');if(!rFl.length||!aSr.length||!hasCalc)return;const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:clampNonNeg(q('.hc',r).value),tp:(q('.htp',r)?.value==='s'?'s':'o')}));const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:uS?Math.max(0,f.rS-f.dd-(uE?f.e:0)):0,e:uE?f.e:0}));const st=aSr.filter(r=>r.dataset.off!=='1').map(r=>{const oi=aSr.indexOf(r),sid=r.dataset.sid,fi=+q('.sf',r).value,noS=!uS||r.dataset.ns==='1',mx=q('.mx',r).value.trim(),cap=mx===''?9999:clampNonNeg(mx),ma=manualAdj[sid]||{};return{r,oi,sid,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',maO:ma.co,maS:ma.cs,maE:ma.ce,cO1:ma.co!==undefined?+ma.co:cap,cS1:ma.cs!==undefined?+ma.cs:cap,cE1:ma.ce!==undefined?+ma.ce:cap,fn:fl[fi]?.name||'None',tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))}});let tHO=0,tHS=0;st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(!uS||s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));const pO=fl.reduce((a,b)=>a+b.o,0),pS=uS?fl.reduce((a,b)=>a+b.s,0):0,tE=uE?fl.reduce((a,b)=>a+b.e,0):0,gO=pO+tHO,tS=uS?(pS+tHS):0;st.forEach(s=>{s.tO=s.maO!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;s.tS=(!uS||s.noS)?s.cS:(s.maS!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);s.tE=(uE&&uS&&!s.noS&&s.maE!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE});balanceBucket(st,gO,'tO','cO',s=>Math.min(s.cO1,s.cap-(s.tS+s.tE)),s=>s.maO!==undefined,fl);if(uS)balanceBucket(st,tS,'tS','cS',s=>s.noS?0:Math.min(s.cS1,s.cap-(s.tO+s.tE)),s=>s.noS||s.maS!==undefined,fl);else st.forEach(s=>s.tS=0);if(uE)balanceBucket(st,tE,'tE','cE',s=>s.noS?0:Math.min(s.cE1,s.cap-(s.tO+s.tS)),s=>s.noS||s.maE!==undefined,fl);else st.forEach(s=>s.tE=0);let tGuard=800;while(tGuard-- >0){const canGive=st.filter(s=>(s.tO>s.cO&&s.maO===undefined)||(uS&&!s.noS&&s.tS>s.cS&&s.maS===undefined)||(uE&&!s.noS&&s.tE>s.cE&&s.maE===undefined));const canTake=st.filter(s=>(s.tO+s.tS+(uE?s.tE:0))<s.cap&&(s.maO===undefined||(uS&&!s.noS&&s.maS===undefined)||(uE&&!s.noS&&s.maE===undefined)));if(!canGive.length||!canTake.length)break;canGive.sort((a,b)=>(b.tO+b.tS+(uE?b.tE:0))-(a.tO+a.tS+(uE?a.tE:0))||travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE));canTake.sort((a,b)=>(a.tO+a.tS+(uE?a.tE:0))-(b.tO+b.tS+(uE?b.tE:0))||travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE));const hi=canGive[0],lo=canTake[0];if((hi.tO+hi.tS+(uE?hi.tE:0))-(lo.tO+lo.tS+(uE?lo.tE:0))<=1)break;if(uE&&!lo.noS&&lo.maE===undefined&&hi.maE===undefined&&hi.tE>hi.cE){hi.tE--;lo.tE++}else if(uS&&!lo.noS&&lo.maS===undefined&&hi.maS===undefined&&hi.tS>hi.cS){hi.tS--;lo.tS++}else if(lo.maO===undefined&&hi.maO===undefined&&hi.tO>hi.cO){hi.tO--;lo.tO++}else break}dstAll(fl,st,uE);rO=fl.reduce((a,b)=>a+b.o,0);rS=uS?fl.reduce((a,b)=>a+b.s,0):0;rE=uE?fl.reduce((a,b)=>a+b.e,0):0;const rb=$('rm');rb.innerHTML='';if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`];if(uS)rt.push(`Stay:${rS}`);if(uE)rt.push(`Eco:${rE}`);rb.append(`Remaining [${rt.join(', ')}] Assign to? `);st.forEach(s=>{if(s.r===fr||((ptp==='s'||ptp==='e')&&s.noS))return;const b=bt('aj ap','+ '+s.name,()=>{const k=ptp||(rO?'o':(rS?'s':'e')),cv=k==='o'?s.cO:(k==='s'?s.cS:s.cE);manualAdj[s.sid]=manualAdj[s.sid]||{};manualAdj[s.sid]['c'+k]=cv+1;sendSubPatch(`state/adj/${encodeURIComponent(s.sid)}`,manualAdj[s.sid],true);calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';const tDD=uS?rFl.reduce((a,b)=>a+b.dd,0):0,tLO=rFl.reduce((a,b)=>a+b.lo,0),sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''}${uS?` | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}`:''}${uE?` | Eco: ${tE}`:''} | Total: ${gO+(uS?tS:0)+tE}`;$('sum').textContent=sum;$('tb').innerHTML='';const ln=[`🏨 *${session?.branchName||'Branch'} — Room Distribution*`,`📅 ${$('dt').value}`,`📊 ${sum}`,'━━━━━━━━━━━━━━━',''],staffRows=[];st.forEach(s=>{const tr=mk('tr'),td3=mk('td'),pt=[];s.map.forEach((m,j)=>{if(m.o||(uS&&m.s)||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(uS&&m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`   • ${fl[j].name}: ${p.join(', ')}`)}});if(!td3.children.length)td3.textContent='0';const noteInp=mk('input',{className:'st-note',type:'text',placeholder:'Note (e.g. 301 VIP, extra bed)...',value:staffNotes[s.sid]||'',oninput:()=>{staffNotes[s.sid]=noteInp.value;saveLocalSnapshot(snapshotState());sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,noteInp.value)},onblur:()=>{const val=noteInp.value.trim();staffNotes[s.sid]=val;sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,val,true)}});td3.append(noteInp);const tot=s.cO+(uS?s.cS:0)+(uE?s.cE:0),nt=(uS&&s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;const td4=mk('td');td4.append(mk('div',{style:'font-weight:700;margin-bottom:3px',textContent:`Total: ${tot}`}));const tps=[['O','o',s.cO]];if(uS)tps.push(['S','s',s.cS]);if(uE)tps.push(['E','e',s.cE]);tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});sp.append(`${l}: `,mk('b',{textContent:String(v)}));const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);const counts=[`O: ${s.cO}`];if(uS)counts.push(`S: ${s.cS}`);if(uE)counts.push(`E: ${s.cE}`);const noteTxt=(staffNotes[s.sid]||'').trim();ln.push(`👤 *${s.name}* (${s.fn})${nt} — *${tot}*`,`   ${counts.join(' | ')}`,...(pt.length?pt:['   • 0']),...(noteTxt?[`   📝 Note: ${noteTxt}`]:[]),'');staffRows.push({name:s.name,floor:s.fn,o:s.cO,s:uS?s.cS:0,e:uE?s.cE:0,total:tot,counts:counts.join(' | ')})});tx=ln.join('\n').trim();backupResultBox();$('resBox').classList.add('show');syncShareState();const computedResult={sum,tx,staffRows,at:new Date().toISOString(),by:session?.staffName||clientId};saveLocalSnapshot({...snapshotState(),result:computedResult});if(pushCalcFlag){$('stMsg').textContent=`Calculated by ${computedResult.by}`;sendSubPatch('state',{hasCalc:true,result:computedResult},true);saveShiftArchive(computedResult);writeAudit(`Calculated: ${sum}`)}}
+function calc(fr,ptp,pushCalcFlag=false){const rFl=gRF(),aSr=qa('.sr');if(!rFl.length||!aSr.length||!hasCalc)return;const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:clampNonNeg(q('.hc',r).value),tp:(q('.htp',r)?.value==='s'?'s':'o')}));const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:uS?Math.max(0,f.rS-f.dd-(uE?f.e:0)):0,e:uE?f.e:0}));const st=aSr.filter(r=>r.dataset.off!=='1').map(r=>{const oi=aSr.indexOf(r),sid=r.dataset.sid,fi=+q('.sf',r).value,noS=!uS||r.dataset.ns==='1',mx=q('.mx',r).value.trim(),cap=mx===''?9999:clampNonNeg(mx),ma=manualAdj[sid]||{};return{r,oi,sid,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',maO:ma.co,maS:ma.cs,maE:ma.ce,cO1:ma.co!==undefined?+ma.co:cap,cS1:ma.cs!==undefined?+ma.cs:cap,cE1:ma.ce!==undefined?+ma.ce:cap,fn:fl[fi]?.name||'None',tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))}});let tHO=0,tHS=0;st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(!uS||s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));const pO=fl.reduce((a,b)=>a+b.o,0),pS=uS?fl.reduce((a,b)=>a+b.s,0):0,tE=uE?fl.reduce((a,b)=>a+b.e,0):0,gO=pO+tHO,tS=uS?(pS+tHS):0;st.forEach(s=>{s.tO=s.maO!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;s.tS=(!uS||s.noS)?s.cS:(s.maS!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);s.tE=(uE&&uS&&!s.noS&&s.maE!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE});balanceBucket(st,gO,'tO','cO',s=>Math.min(s.cO1,s.cap-(s.tS+s.tE)),s=>s.maO!==undefined,fl);if(uS)balanceBucket(st,tS,'tS','cS',s=>s.noS?0:Math.min(s.cS1,s.cap-(s.tO+s.tE)),s=>s.noS||s.maS!==undefined,fl);else st.forEach(s=>s.tS=0);if(uE)balanceBucket(st,tE,'tE','cE',s=>s.noS?0:Math.min(s.cE1,s.cap-(s.tO+s.tS)),s=>s.noS||s.maE!==undefined,fl);else st.forEach(s=>s.tE=0);let tGuard=800;while(tGuard-- >0){const canGive=st.filter(s=>(s.tO>s.cO&&s.maO===undefined)||(uS&&!s.noS&&s.tS>s.cS&&s.maS===undefined)||(uE&&!s.noS&&s.tE>s.cE&&s.maE===undefined));const canTake=st.filter(s=>(s.tO+s.tS+(uE?s.tE:0))<s.cap&&(s.maO===undefined||(uS&&!s.noS&&s.maS===undefined)||(uE&&!s.noS&&s.maE===undefined)));if(!canGive.length||!canTake.length)break;canGive.sort((a,b)=>(b.tO+b.tS+(uE?b.tE:0))-(a.tO+a.tS+(uE?a.tE:0))||travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE));canTake.sort((a,b)=>(a.tO+a.tS+(uE?a.tE:0))-(b.tO+b.tS+(uE?b.tE:0))||travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE));const hi=canGive[0],lo=canTake[0];if((hi.tO+hi.tS+(uE?hi.tE:0))-(lo.tO+lo.tS+(uE?lo.tE:0))<=1)break;if(uE&&!lo.noS&&lo.maE===undefined&&hi.maE===undefined&&hi.tE>hi.cE){hi.tE--;lo.tE++}else if(uS&&!lo.noS&&lo.maS===undefined&&hi.maS===undefined&&hi.tS>hi.cS){hi.tS--;lo.tS++}else if(lo.maO===undefined&&hi.maO===undefined&&hi.tO>hi.cO){hi.tO--;lo.tO++}else break}dstAll(fl,st,uE);rO=fl.reduce((a,b)=>a+b.o,0);rS=uS?fl.reduce((a,b)=>a+b.s,0):0;rE=uE?fl.reduce((a,b)=>a+b.e,0):0;const rb=$('rm');rb.innerHTML='';if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`];if(uS)rt.push(`Stay:${rS}`);if(uE)rt.push(`Eco:${rE}`);rb.append(`Remaining [${rt.join(', ')}] Assign to? `);st.forEach(s=>{if(s.r===fr||((ptp==='s'||ptp==='e')&&s.noS))return;const b=bt('aj ap','+ '+s.name,()=>{const k=ptp||(rO?'o':(rS?'s':'e')),cv=k==='o'?s.cO:(k==='s'?s.cS:s.cE);manualAdj[s.sid]=manualAdj[s.sid]||{};manualAdj[s.sid]['c'+k]=cv+1;sendSubPatch(`state/adj/${encodeURIComponent(s.sid)}`,manualAdj[s.sid],true);calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';const tDD=uS?rFl.reduce((a,b)=>a+b.dd,0):0,tLO=rFl.reduce((a,b)=>a+b.lo,0),sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''}${uS?` | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}`:''}${uE?` | Eco: ${tE}`:''} | Total: ${gO+(uS?tS:0)+tE}`;$('sum').textContent=sum;$('tb').innerHTML='';const ln=[`🏨 *${session?.branchName||'Branch'} — Room Distribution*`,`📅 ${$('dt').value}`,`📊 ${sum}`,'━━━━━━━━━━━━━━━',''],staffRows=[];st.forEach(s=>{const tr=mk('tr'),td3=mk('td'),pt=[];s.map.forEach((m,j)=>{if(m.o||(uS&&m.s)||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(uS&&m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`   • ${fl[j].name}: ${p.join(', ')}`)}});if(!td3.children.length)td3.textContent='0';const noteInp=mk('input',{className:'st-note',type:'text',placeholder:'Note (e.g. 301 VIP, extra bed)...',value:staffNotes[s.sid]||'',oninput:()=>{staffNotes[s.sid]=noteInp.value;saveLocalSnapshot(snapshotState());sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,noteInp.value)},onblur:()=>{const val=noteInp.value.trim();staffNotes[s.sid]=val;sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,val,true)}});td3.append(noteInp);const tot=s.cO+(uS?s.cS:0)+(uE?s.cE:0),nt=(uS&&s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;const td4=mk('td');td4.append(mk('div',{style:'font-weight:700;margin-bottom:3px',textContent:`Total: ${tot}`}));const tps=[['O','o',s.cO]];if(uS)tps.push(['S','s',s.cS]);if(uE)tps.push(['E','e',s.cE]);tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});sp.append(`${l}: `,mk('b',{textContent:String(v)}));const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);const counts=[`O: ${s.cO}`];if(uS)counts.push(`S: ${s.cS}`);if(uE)counts.push(`E: ${s.cE}`);const noteTxt=(staffNotes[s.sid]||'').trim();ln.push(`👤 *${s.name}* (${s.fn})${nt} — *${tot}*`,`   ${counts.join(' | ')}`,...(pt.length?pt:['   • 0']),...(noteTxt?[`   📝 Note: ${noteTxt}`]:[]),'');staffRows.push({name:s.name,floor:s.fn,o:s.cO,s:uS?s.cS:0,e:uE?s.cE:0,total:tot,counts:counts.join(' | ')})});tx=ln.join('\n').trim();backupResultBox();$('resBox').classList.add('show');syncShareState();const computedResult={sum,tx,staffRows,at:new Date().toISOString(),by:session?.staffName||actorKey()};saveLocalSnapshot({...snapshotState(),result:computedResult});if(pushCalcFlag){$('stMsg').textContent=`Calculated by ${computedResult.by}`;sendSubPatch('state',{hasCalc:true,result:computedResult},true);saveShiftArchive(computedResult);writeAudit(`Calculated: ${sum}`)}}
 
 document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=>x.classList.remove('open'))}});
 document.addEventListener('focusout',()=>setTimeout(flushPendingOps,200));
@@ -641,19 +711,77 @@ const rst=async()=>{if(!confirm('सबै Floor/Help को कोठा सं
 window.addEventListener('beforeunload',()=>{if(session)saveLocalSnapshot(snapshotState());stopPresenceLoop();sendPresence(true);window.stopRealtimeListenerForSession?.()});
 window.onload=()=>{
   if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
-  loadBranchList();
-  try{const saved=JSON.parse(localStorage.getItem(SESSION_K)||'null');if(saved?.branchKey&&saved?.pinHash){saved.staffName=saved.staffName||getSavedStaffName(saved.branchKey)||'Staff';session=saved;$('loginBox').style.display='none';$('appBox').classList.add('show');$('branchBadge').textContent=`Branch: ${session.branchName}`;armBackGuard();const localSnap=loadLocalSnapshot(session.branchKey);if(localSnap?.state){isApplyingRemote=true;loadState(localSnap.state);isApplyingRemote=false;ensureResultBoxVisible()}flushQueue();startPresenceLoop();window.startRealtimeListenerForSession?.();pullCloud(true)}}catch(_){}
+  try{
+    const saved=JSON.parse(localStorage.getItem(SESSION_K)||'null');
+    if(saved?.branchKey&&saved?.email){
+      saved.staffName=saved.staffName||getSavedStaffName(saved.branchKey)||'Staff';
+      $('emailInp').value=saved.email;
+      $('staffTagInp').value=saved.staffName;
+      const localSnap=loadLocalSnapshot(saved.branchKey);
+      if(localSnap?.state){session=saved;$('loginBox').style.display='none';$('appBox').classList.add('show');$('branchBadge').textContent=`Branch: ${session.branchName}`;armBackGuard();isApplyingRemote=true;loadState(localSnap.state);isApplyingRemote=false;ensureResultBoxVisible()}
+    }
+  }catch(_){}
 };
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut as fbSignOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-const db=getDatabase(initializeApp({databaseURL:RTDB_URL}));
-let unsubBranch=null;
-function bindRealtimeBranch(branchKey){if(unsubBranch){unsubBranch();unsubBranch=null}if(!branchKey)return;const branchRef=ref(db,`branch_rooms/${branchKey}`);unsubBranch=onValue(branchRef,snap=>{const row=snap.val();if(!row||!session||session.branchKey!==branchKey)return;if(row.presence&&typeof row.presence==='object'){presenceMap=row.presence;renderPresence()}const d=migrateState(row.state||defaultState());d.f.forEach(x=>{if(x?.id&&x.done)dirtyFloors.delete(x.id)});Object.values(d.h||{}).forEach(x=>{if(x?.id&&x.done)dirtyHelps.delete(x.id)});if(row.updated_by&&row.updated_by===clientId)return;if(!row.updated_at||row.updated_at===lastUpdatedAt)return;const remoteHasTick=d.f.some(x=>x&&x.done)||Object.values(d.h||{}).some(x=>x&&x.done);if((isSharing||Date.now()<shareGraceUntil||hasActiveTyping())&&!remoteHasTick){hasPendingRemote=true;return}applyRemoteRow(row,false)})}
-window.startRealtimeListenerForSession=()=>{if(session?.branchKey)bindRealtimeBranch(session.branchKey)};
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getDatabase(app);
+let unsubBranch = null;
+
+window.firebaseAuthApi = {
+  signIn: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
+  signOut: () => fbSignOut(auth),
+  getUid: () => auth.currentUser?.uid || '',
+  getToken: async () => auth.currentUser ? await auth.currentUser.getIdToken() : ''
+};
+
+function bindRealtimeBranch(branchKey){
+  if(unsubBranch){unsubBranch();unsubBranch=null}
+  if(!branchKey||!auth.currentUser)return;
+  const branchRef=ref(db,`branch_rooms/${branchKey}`);
+  unsubBranch=onValue(branchRef,snap=>{
+    const row=snap.val();
+    if(!row||!session||session.branchKey!==branchKey)return;
+    if(row.presence&&typeof row.presence==='object'){presenceMap=row.presence;renderPresence()}
+    const d=migrateState(row.state||defaultState());
+    d.f.forEach(x=>{if(x?.id&&x.done)dirtyFloors.delete(x.id)});
+    Object.values(d.h||{}).forEach(x=>{if(x?.id&&x.done)dirtyHelps.delete(x.id)});
+    if(row.updated_by&&row.updated_by===actorKey())return;
+    if(!row.updated_at||row.updated_at===lastUpdatedAt)return;
+    const remoteHasTick=d.f.some(x=>x&&x.done)||Object.values(d.h||{}).some(x=>x&&x.done);
+    if((isSharing||Date.now()<shareGraceUntil||hasActiveTyping())&&!remoteHasTick){hasPendingRemote=true;return}
+    applyRemoteRow(row,false);
+  });
+}
+
+onAuthStateChanged(auth, async user => {
+  if(!user){
+    window.stopRealtimeListenerForSession?.();
+    return;
+  }
+  const email=(user.email||'').toLowerCase();
+  const br=resolveBranchFromEmail(email);
+  const saved=JSON.parse(localStorage.getItem(SESSION_K)||'null')||{};
+  session={
+    branchKey:br.branchKey,
+    branchName:br.branchName,
+    email,
+    uid:user.uid,
+    staffName:saved.staffName||getSavedStaffName(br.branchKey)||'Staff'
+  };
+  localStorage.setItem(SESSION_K,JSON.stringify(session));
+  let row=null;
+  try{row=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);}catch(_){}
+  enterApp(row);
+});
+
+window.startRealtimeListenerForSession=()=>{if(session?.branchKey&&auth.currentUser)bindRealtimeBranch(session.branchKey)};
 window.stopRealtimeListenerForSession=()=>{if(unsubBranch){unsubBranch();unsubBranch=null}};
-if(session?.branchKey)bindRealtimeBranch(session.branchKey);
 </script>
 </body>
 </html>
