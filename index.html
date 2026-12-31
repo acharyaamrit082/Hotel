@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
-<title>Room Distribution (Smooth Pro v4.4 PWA)</title>
+<title>Room Distribution (Smooth Pro v4.5 PWA)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -232,6 +232,8 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 <script>
 const RTDB_URL='https://hotel-room-fb040-default-rtdb.firebaseio.com';
 const SESSION_K='rm_rtdb_pro_session_v1',CID_K='rm_rtdb_cid_v1',QUEUE_K='rm_rtdb_offline_queue_v1',SCHEMA_VERSION=6;
+const ECO_UNIT_VALUE=200,STAY_UNIT_VALUE=525,ECO_TO_STAY_RATE=ECO_UNIT_VALUE/STAY_UNIT_VALUE;
+const ECO_SWAP_THRESHOLD=(2*ECO_UNIT_VALUE)/STAY_UNIT_VALUE;
 const staffNameKey=bk=>`rm_staff_name_${encodeURIComponent(bk||'default')}`;
 const localSnapKey=bk=>`rm_local_snap_${encodeURIComponent(bk||'default')}`;
 const $=id=>document.getElementById(id),mk=(t,p={})=>Object.assign(document.createElement(t),p),qa=(s,p=document)=>[...p.querySelectorAll(s)],q=(s,p=document)=>p.querySelector(s);
@@ -596,11 +598,11 @@ function updS(sv,skipSync=false){
 function dateOffset(d){const s=d||'';let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
 function fairTargets(total,n,offset=0){const base=Math.floor(total/n),rem=total%n,shift=n?(offset%n):0;return Array.from({length:n},(_,i)=>base+((i-shift+n)%n<rem?1:0))}
 function travelPenalty(s,fl,useE){const usedFloors=s.map.reduce((n,m)=>n+((m.o+(uS?m.s:0)+(useE?m.e:0))>0?1:0),0);const distSum=s.map.reduce((sum,m,fi)=>{const cnt=m.o+(uS?m.s:0)+(useE?m.e:0);return cnt?sum+cnt*(s.fi>=0?Math.abs(s.fi-fi):2):sum},0);return Math.max(0,usedFloors-1)*100+distSum*3+((!uS||s.noS)?0:Math.abs(s.tO-s.tS))}
-const pts=s=>s.tO+(uS?s.tS:0)+(uE?s.tE/3:0);
+const pts=s=>s.tO+(uS?s.tS:0)+(uE?((s.tE||0)*ECO_TO_STAY_RATE):0);
 function balanceBucket(st,total,prop,minProp,capFn,lockCheck,fl){const elig=st.filter(s=>!lockCheck(s)),off=dateOffset($('dt')?.value);st.forEach(s=>{const m=s[minProp]||0;s[prop]=lockCheck(s)?Math.max(m,Math.min(total,s[prop]||0)):Math.max(m,Math.min(capFn(s),s[prop]||0))});if(elig.length){const t=fairTargets(total,elig.length,off);elig.forEach((s,i)=>{s[prop]=Math.max(s[minProp]||0,Math.min(t[i],capFn(s)))})}let diff=total-st.reduce((a,b)=>a+(b[prop]||0),0),guard=10000;while(diff!==0&&guard-- >0){if(diff>0){const c=st.filter(s=>!lockCheck(s)&&(s[prop]||0)<capFn(s));if(!c.length)break;c.sort((a,b)=>((a[prop]||0)-(b[prop]||0))||(travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE))||(pts(a)-pts(b))||(off%2?b.oi-a.oi:a.oi-b.oi));c[0][prop]++;diff--}else{const c=st.filter(s=>!lockCheck(s)&&(s[prop]||0)>(s[minProp]||0));if(!c.length)break;c.sort((a,b)=>((b[prop]||0)-(a[prop]||0))||(travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE))||(pts(b)-pts(a))||(off%2?b.oi-a.oi:a.oi-b.oi));c[0][prop]--;diff++}}}
 function balanceBucketWithEco(st,total,prop,minProp,capFn,lockCheck,fl,useEcoLoad=false){
   const elig=st.filter(s=>!lockCheck(s)),off=dateOffset($('dt')?.value);
-  const loadOf=s=>useEcoLoad&&uE?((s.tS||0)+((s.tE||0)/3)):(s[prop]||0);
+  const loadOf=s=>useEcoLoad&&uE?((s.tS||0)+((s.tE||0)*ECO_TO_STAY_RATE)):(s[prop]||0);
   st.forEach(s=>{const m=s[minProp]||0;s[prop]=lockCheck(s)?Math.max(m,Math.min(total,s[prop]||0)):Math.max(m,Math.min(capFn(s),s[prop]||0))});
   if(elig.length){const t=fairTargets(total,elig.length,off);elig.forEach((s,i)=>{s[prop]=Math.max(s[minProp]||0,Math.min(t[i],capFn(s)))})}
   let diff=total-st.reduce((a,b)=>a+(b[prop]||0),0),guard=10000;
@@ -622,7 +624,7 @@ function calc(fr,ptp,pushCalcFlag=false){
   let tHO=0,tHS=0;
   st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(!uS||s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));
   const pO=fl.reduce((a,b)=>a+b.o,0),pS=uS?fl.reduce((a,b)=>a+b.s,0):0,tE=uE?fl.reduce((a,b)=>a+b.e,0):0,gO=pO+tHO,tS=uS?(pS+tHS):0;
-  const ecoCredit=s=>uE?((s.tE||0)/3):0;
+  const ecoCredit=s=>uE?((s.tE||0)*ECO_TO_STAY_RATE):0;
   const effLoad=s=>s.tO+(uS?s.tS:0)+ecoCredit(s);
   st.forEach(s=>{s.tO=s.maO!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;s.tS=(!uS||s.noS)?s.cS:(s.maS!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);s.tE=(uE&&uS&&!s.noS&&s.maE!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE});
 
@@ -650,7 +652,7 @@ function calc(fr,ptp,pushCalcFlag=false){
     }
   }else{st.forEach(s=>s.tE=0)}
 
-  // 2) Out र Stay: आधारभूत सन्तुलन (hard cap नछुने)
+  // 2) Out र Stay: आधारभूत सन्तुलन (1 Eco = 200, 1 Stay = 525 soft balance)
   balanceBucket(st,gO,'tO','cO',s=>Math.min(s.cO1,s.cap-(s.tS+s.tE)),s=>s.maO!==undefined,fl);
   if(uS)balanceBucketWithEco(st,tS,'tS','cS',s=>s.noS?0:Math.min(s.cS1,s.cap-(s.tO+s.tE)),s=>s.noS||s.maS!==undefined,fl,true);
   else st.forEach(s=>s.tS=0);
@@ -684,7 +686,7 @@ function calc(fr,ptp,pushCalcFlag=false){
     if(!swapped)break;
   }
 
-  // 4) Soft 3 Eco = 1 Stay load balancer (Mutual Ceiling नबिग्रिने गरी)
+  // 4) Soft balance load balancer (200/525 exact ratio, Mutual Ceiling नबिग्रिने गरी)
   let tGuard=800;
   while(tGuard-- >0){
     const canGive=st.filter(s=>(s.tO>s.cO&&s.maO===undefined)||(uS&&!s.noS&&s.tS>s.cS&&s.maS===undefined));
@@ -693,7 +695,7 @@ function calc(fr,ptp,pushCalcFlag=false){
     canGive.sort((a,b)=>effLoad(b)-effLoad(a)||travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE));
     canTake.sort((a,b)=>effLoad(a)-effLoad(b)||travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE));
     const hi=canGive[0],lo=canTake[0];
-    if(effLoad(hi)-effLoad(lo)<=0.67)break;
+    if(effLoad(hi)-effLoad(lo)<=ECO_SWAP_THRESHOLD)break;
     if(uS&&!lo.noS&&lo.maS===undefined&&hi.tS>hi.cS&&!(lo.tS>=avgS&&aboveCount(lo)>=1)){hi.tS--;lo.tS++}
     else if(lo.maO===undefined&&hi.tO>hi.cO&&!(lo.tO>=avgO&&aboveCount(lo)>=1)){hi.tO--;lo.tO++}
     else break;
