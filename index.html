@@ -276,7 +276,7 @@ function saveStaffName(bk,name){if(!bk||!name)return;try{localStorage.setItem(st
 function prefillBranchStaffName(){const bk=$('branchSel')?.value;if(!bk)return;const saved=getSavedStaffName(bk);if(saved&&$('staffTagInp')&&!$('staffTagInp').value.trim())$('staffTagInp').value=saved}
 function saveLocalSnapshot(stateObj){if(!session?.branchKey)return;try{localStorage.setItem(localSnapKey(session.branchKey),JSON.stringify({state:stateObj,at:Date.now()}))}catch(_){}}
 function loadLocalSnapshot(bk){if(!bk)return null;try{return JSON.parse(localStorage.getItem(localSnapKey(bk))||'null')}catch(_){return null}}
-function clearBranchLocalCache(bk){if(!bk)return;try{localStorage.removeItem(localSnapKey(bk));localStorage.removeItem(`rm_names_bak_${bk}`)}catch(_){}}
+function clearBranchLocalCache(bk){if(!bk)return;try{localStorage.removeItem(localSnapKey(bk))}catch(_){}}
 
 let backGuardArmed=false;
 function armBackGuard(){if(backGuardArmed)return;backGuardArmed=true;try{history.pushState({rmApp:1},'',location.href)}catch(_){}window.addEventListener('popstate',()=>{if(!session)return;try{history.pushState({rmApp:1},'',location.href)}catch(_){}ensureResultBoxVisible();if($('syncStatus'))$('syncStatus').textContent='Back blocked (Safe)'})}
@@ -318,7 +318,21 @@ function saveNamesBackup(){if(!session)return;try{localStorage.setItem(namesBack
 function loadNamesBackup(){if(!session)return null;try{return JSON.parse(localStorage.getItem(namesBackupKey())||'null')}catch(_){return null}}
 function hasActiveTyping(){const el=document.activeElement;return !!(el&&$('appBox').contains(el)&&(el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='TEXTAREA')&&!el.readOnly)}
 function applyNamesLockUI(){const btn=$('bLockNames');if(btn){btn.textContent=namesLocked?'Names: LOCKED':'Names: UNLOCKED';btn.classList.toggle('unlocked',!namesLocked)}qa('.fn, .sn').forEach(inp=>{inp.readOnly=namesLocked;inp.classList.toggle('locked-name',namesLocked)})}
-function toggleNamesLock(){if(namesLocked){if(!confirm('Floor र Staff को नाम UNLOCK गरेर edit गर्ने हो?'))return;namesLocked=false;writeAudit('Unlocked names')}else{namesLocked=true;saveNamesBackup();sendSubPatch('state',{namesLocked:true},true);writeAudit('Locked names')}applyNamesLockUI();sendSubPatch('state',{namesLocked},true)}
+function toggleNamesLock(){
+  if(namesLocked){
+    if(!confirm('Floor र Staff को नाम UNLOCK गरेर edit गर्ने हो?'))return;
+    namesLocked=false;
+    applyNamesLockUI();
+    sendSubPatch('state',{namesLocked:false},true);
+    writeAudit('Unlocked names');
+  }else{
+    namesLocked=true;
+    applyNamesLockUI();
+    saveNamesBackup();
+    writeAudit('Locked names');
+    syncFullStateToCloud();
+  }
+}
 function applyModeFlags(){$('box').classList.toggle('no-e',!uE);$('eb').classList.toggle('off',!uE);$('eb').textContent=uE?'Eco: ON':'Eco: OFF';$('box').classList.toggle('no-l',!uL);$('lb').classList.toggle('off',!uL);$('lb').textContent=uL?'LO: ON':'LO: OFF';$('box').classList.toggle('no-s',!uS);$('sbToggle').classList.toggle('off',!uS);$('sbToggle').textContent=uS?'Stay: ON':'Stay: OFF';validateFloors()}
 
 async function flushSubPatch(subPath){clearTimeout(subPatchTimers.get(subPath));subPatchTimers.delete(subPath);const data=subPatchBuf.get(subPath);subPatchBuf.delete(subPath);if(data===undefined||!session)return;const now=new Date().toISOString(),p1=`branch_rooms/${encodeURIComponent(session.branchKey)}/${subPath}`,p2=`branch_rooms/${encodeURIComponent(session.branchKey)}`,meta={updated_at:now,updated_by:clientId},isDelete=data===null,method=isDelete?'DELETE':'PATCH',body=isDelete?null:data;if(!navigator.onLine){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Offline (Saved Local)';return}try{await rtdbReq(p1,method,body);lastUpdatedAt=now;await rtdbReq(p2,'PATCH',meta).catch(()=>{});$('syncStatus').textContent='Live '+new Date().toLocaleTimeString()}catch(_){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Retry)'}}
