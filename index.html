@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
-<title>Room Distribution (Smooth Pro v4.3 PWA)</title>
+<title>Room Distribution (Smooth Pro v4.4 PWA)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -625,6 +625,8 @@ function calc(fr,ptp,pushCalcFlag=false){
   const ecoCredit=s=>uE?((s.tE||0)/3):0;
   const effLoad=s=>s.tO+(uS?s.tS:0)+ecoCredit(s);
   st.forEach(s=>{s.tO=s.maO!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;s.tS=(!uS||s.noS)?s.cS:(s.maS!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);s.tE=(uE&&uS&&!s.noS&&s.maE!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE});
+
+  // 1) Eco: पहिले उही फ्लोर (s.fi) लाई प्राथमिकता
   if(uE){
     st.forEach(s=>{if(s.maE===undefined)s.tE=s.cE});
     const ecoRem=fl.map(f=>f.e);
@@ -647,9 +649,42 @@ function calc(fr,ptp,pushCalcFlag=false){
       leftEco--;
     }
   }else{st.forEach(s=>s.tE=0)}
+
+  // 2) Out र Stay: आधारभूत सन्तुलन (hard cap नछुने)
   balanceBucket(st,gO,'tO','cO',s=>Math.min(s.cO1,s.cap-(s.tS+s.tE)),s=>s.maO!==undefined,fl);
   if(uS)balanceBucketWithEco(st,tS,'tS','cS',s=>s.noS?0:Math.min(s.cS1,s.cap-(s.tO+s.tE)),s=>s.noS||s.maS!==undefined,fl,true);
   else st.forEach(s=>s.tS=0);
+
+  // 3) Mutual Ceiling Rule: Out / Stay / Eco मध्ये १ मात्र औसतभन्दा माथि रहोस्
+  const outElig=st.filter(s=>s.maO===undefined).length||1;
+  const stayElig=st.filter(s=>uS&&!s.noS&&s.maS===undefined).length||1;
+  const ecoElig=st.filter(s=>uE&&!s.noS&&s.maE===undefined).length||1;
+  const avgO=Math.floor(gO/outElig);
+  const avgS=uS?Math.floor(tS/stayElig):0;
+  const avgE=uE?Math.floor(tE/ecoElig):0;
+  const aboveCount=s=>(s.tO>avgO?1:0)+(uS&&!s.noS&&s.tS>avgS?1:0)+(uE&&!s.noS&&s.tE>avgE?1:0);
+
+  let mGuard=600;
+  while(mGuard-- >0){
+    const overloaded=st.filter(s=>aboveCount(s)>=2&&((s.tO>s.cO&&s.maO===undefined)||(uS&&!s.noS&&s.tS>s.cS&&s.maS===undefined)));
+    if(!overloaded.length)break;
+    overloaded.sort((a,b)=>(aboveCount(b)-aboveCount(a))||(effLoad(b)-effLoad(a)));
+    const hi=overloaded[0];
+    let swapped=false;
+    if(uS&&!hi.noS&&hi.maS===undefined&&hi.tS>avgS&&hi.tS>hi.cS){
+      const lo=st.filter(s=>s!==hi&&!s.noS&&s.maS===undefined&&s.tS<=avgS&&(s.tO+s.tS+(uE?s.tE:0))<s.cap)
+        .sort((a,b)=>(aboveCount(a)-aboveCount(b))||(effLoad(a)-effLoad(b)))[0];
+      if(lo){hi.tS--;lo.tS++;swapped=true}
+    }
+    if(!swapped&&hi.maO===undefined&&hi.tO>avgO&&hi.tO>hi.cO){
+      const lo=st.filter(s=>s!==hi&&s.maO===undefined&&s.tO<=avgO&&(s.tO+s.tS+(uE?s.tE:0))<s.cap)
+        .sort((a,b)=>(aboveCount(a)-aboveCount(b))||(effLoad(a)-effLoad(b)))[0];
+      if(lo){hi.tO--;lo.tO++;swapped=true}
+    }
+    if(!swapped)break;
+  }
+
+  // 4) Soft 3 Eco = 1 Stay load balancer (Mutual Ceiling नबिग्रिने गरी)
   let tGuard=800;
   while(tGuard-- >0){
     const canGive=st.filter(s=>(s.tO>s.cO&&s.maO===undefined)||(uS&&!s.noS&&s.tS>s.cS&&s.maS===undefined));
@@ -659,10 +694,11 @@ function calc(fr,ptp,pushCalcFlag=false){
     canTake.sort((a,b)=>effLoad(a)-effLoad(b)||travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE));
     const hi=canGive[0],lo=canTake[0];
     if(effLoad(hi)-effLoad(lo)<=0.67)break;
-    if(uS&&!lo.noS&&lo.maS===undefined&&hi.tS>hi.cS){hi.tS--;lo.tS++}
-    else if(lo.maO===undefined&&hi.tO>hi.cO){hi.tO--;lo.tO++}
+    if(uS&&!lo.noS&&lo.maS===undefined&&hi.tS>hi.cS&&!(lo.tS>=avgS&&aboveCount(lo)>=1)){hi.tS--;lo.tS++}
+    else if(lo.maO===undefined&&hi.tO>hi.cO&&!(lo.tO>=avgO&&aboveCount(lo)>=1)){hi.tO--;lo.tO++}
     else break;
   }
+
   dstAll(fl,st,uE);
   rO=fl.reduce((a,b)=>a+b.o,0);rS=uS?fl.reduce((a,b)=>a+b.s,0):0;rE=uE?fl.reduce((a,b)=>a+b.e,0):0;
   const rb=$('rm');rb.innerHTML='';
