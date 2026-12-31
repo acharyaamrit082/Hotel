@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
-<title>Room Distribution (Smooth Pro v4.5 PWA)</title>
+<title>Room Distribution (Smooth Pro v4.1 PWA)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -232,8 +232,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 <script>
 const RTDB_URL='https://hotel-room-fb040-default-rtdb.firebaseio.com';
 const SESSION_K='rm_rtdb_pro_session_v1',CID_K='rm_rtdb_cid_v1',QUEUE_K='rm_rtdb_offline_queue_v1',SCHEMA_VERSION=6;
-const ECO_UNIT_VALUE=200,STAY_UNIT_VALUE=525,ECO_TO_STAY_RATE=ECO_UNIT_VALUE/STAY_UNIT_VALUE;
-const ECO_SWAP_THRESHOLD=(2*ECO_UNIT_VALUE)/STAY_UNIT_VALUE;
 const staffNameKey=bk=>`rm_staff_name_${encodeURIComponent(bk||'default')}`;
 const localSnapKey=bk=>`rm_local_snap_${encodeURIComponent(bk||'default')}`;
 const $=id=>document.getElementById(id),mk=(t,p={})=>Object.assign(document.createElement(t),p),qa=(s,p=document)=>[...p.querySelectorAll(s)],q=(s,p=document)=>p.querySelector(s);
@@ -598,116 +596,13 @@ function updS(sv,skipSync=false){
 function dateOffset(d){const s=d||'';let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
 function fairTargets(total,n,offset=0){const base=Math.floor(total/n),rem=total%n,shift=n?(offset%n):0;return Array.from({length:n},(_,i)=>base+((i-shift+n)%n<rem?1:0))}
 function travelPenalty(s,fl,useE){const usedFloors=s.map.reduce((n,m)=>n+((m.o+(uS?m.s:0)+(useE?m.e:0))>0?1:0),0);const distSum=s.map.reduce((sum,m,fi)=>{const cnt=m.o+(uS?m.s:0)+(useE?m.e:0);return cnt?sum+cnt*(s.fi>=0?Math.abs(s.fi-fi):2):sum},0);return Math.max(0,usedFloors-1)*100+distSum*3+((!uS||s.noS)?0:Math.abs(s.tO-s.tS))}
-const pts=s=>s.tO+(uS?s.tS:0)+(uE?((s.tE||0)*ECO_TO_STAY_RATE):0);
+const pts=s=>s.tO+(uS?s.tS:0)+s.tE*.5;
 function balanceBucket(st,total,prop,minProp,capFn,lockCheck,fl){const elig=st.filter(s=>!lockCheck(s)),off=dateOffset($('dt')?.value);st.forEach(s=>{const m=s[minProp]||0;s[prop]=lockCheck(s)?Math.max(m,Math.min(total,s[prop]||0)):Math.max(m,Math.min(capFn(s),s[prop]||0))});if(elig.length){const t=fairTargets(total,elig.length,off);elig.forEach((s,i)=>{s[prop]=Math.max(s[minProp]||0,Math.min(t[i],capFn(s)))})}let diff=total-st.reduce((a,b)=>a+(b[prop]||0),0),guard=10000;while(diff!==0&&guard-- >0){if(diff>0){const c=st.filter(s=>!lockCheck(s)&&(s[prop]||0)<capFn(s));if(!c.length)break;c.sort((a,b)=>((a[prop]||0)-(b[prop]||0))||(travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE))||(pts(a)-pts(b))||(off%2?b.oi-a.oi:a.oi-b.oi));c[0][prop]++;diff--}else{const c=st.filter(s=>!lockCheck(s)&&(s[prop]||0)>(s[minProp]||0));if(!c.length)break;c.sort((a,b)=>((b[prop]||0)-(a[prop]||0))||(travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE))||(pts(b)-pts(a))||(off%2?b.oi-a.oi:a.oi-b.oi));c[0][prop]--;diff++}}}
-function balanceBucketWithEco(st,total,prop,minProp,capFn,lockCheck,fl,useEcoLoad=false){
-  const elig=st.filter(s=>!lockCheck(s)),off=dateOffset($('dt')?.value);
-  const loadOf=s=>useEcoLoad&&uE?((s.tS||0)+((s.tE||0)*ECO_TO_STAY_RATE)):(s[prop]||0);
-  st.forEach(s=>{const m=s[minProp]||0;s[prop]=lockCheck(s)?Math.max(m,Math.min(total,s[prop]||0)):Math.max(m,Math.min(capFn(s),s[prop]||0))});
-  if(elig.length){const t=fairTargets(total,elig.length,off);elig.forEach((s,i)=>{s[prop]=Math.max(s[minProp]||0,Math.min(t[i],capFn(s)))})}
-  let diff=total-st.reduce((a,b)=>a+(b[prop]||0),0),guard=10000;
-  while(diff!==0&&guard-- >0){
-    if(diff>0){const c=st.filter(s=>!lockCheck(s)&&(s[prop]||0)<capFn(s));if(!c.length)break;c.sort((a,b)=>(loadOf(a)-loadOf(b))||((a[prop]||0)-(b[prop]||0))||(travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE))||(pts(a)-pts(b))||(off%2?b.oi-a.oi:a.oi-b.oi));c[0][prop]++;diff--}
-    else{const c=st.filter(s=>!lockCheck(s)&&(s[prop]||0)>(s[minProp]||0));if(!c.length)break;c.sort((a,b)=>(loadOf(b)-loadOf(a))||((b[prop]||0)-(a[prop]||0))||(travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE))||(pts(b)-pts(a))||(off%2?b.oi-a.oi:a.oi-b.oi));c[0][prop]--;diff++}
-  }
-}
 function takeFromFloor(fl,s,fi,need,useE){const f=fl[fi];if(!f)return;const to=Math.min(need.o,f.o);f.o-=to;s.map[fi].o+=to;s.cO+=to;need.o-=to;if(uS){const ts=Math.min(need.s,f.s);f.s-=ts;s.map[fi].s+=ts;s.cS+=ts;need.s-=ts}if(useE){const te=Math.min(need.e,f.e);f.e-=te;s.map[fi].e+=te;s.cE+=te;need.e-=te}}
 function dstAll(fl,st,useE){const needs=st.map(s=>({o:Math.max(0,s.tO-s.cO),s:uS?Math.max(0,s.tS-s.cS):0,e:useE?Math.max(0,s.tE-s.cE):0}));st.forEach((s,i)=>{const nd=needs[i];if(s.fi>=0&&fl[s.fi]&&(nd.o+nd.s+nd.e)>0)takeFromFloor(fl,s,s.fi,nd,useE)});const usedFloors=s=>s.map.reduce((acc,m)=>acc+((m.o+(uS?m.s:0)+(useE?m.e:0))>0?1:0),0);let ok=true;while(ok){ok=false;const cands=st.map((s,i)=>({s,nd:needs[i],rem:needs[i].o+needs[i].s+needs[i].e})).filter(x=>x.rem>0).sort((a,b)=>(usedFloors(a.s)-usedFloors(b.s))||((a.s.fi>=0?0:1)-(b.s.fi>=0?0:1))||(b.rem-a.rem));for(const {s,nd} of cands){let bestFi=-1,best=null;for(let fi=0;fi<fl.length;fi++){const f=fl[fi],co=Math.min(nd.o,f.o),cs=uS?Math.min(nd.s,f.s):0,ce=useE?Math.min(nd.e,f.e):0;if(co+cs+ce<=0)continue;const sc=[co===nd.o&&(!uS||cs===nd.s)&&(!useE||ce===nd.e)?1:0,(s.map[fi].o+(uS?s.map[fi].s:0)+(useE?s.map[fi].e:0))>0?1:0,s.fi===fi?1:0,co+cs+ce,-(s.fi>=0?Math.abs(s.fi-fi):99)];if(!best||sc.some((v,k)=>v!==best[k]?v>best[k]:false)){best=sc;bestFi=fi}}if(bestFi>=0){takeFromFloor(fl,s,bestFi,nd,useE);ok=true;break}}}}
 function adj(r,tp,cur,d){const sid=r.dataset.sid,ck='cur'+tp.toUpperCase(),rem=tp==='o'?rO:(tp==='s'?rS:rE);manualAdj[sid]=manualAdj[sid]||{};const sName=q('.sn',r)?.value||sid;if(d<0){if(cur>0){manualAdj[sid]['c'+tp]=cur-1;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true);writeAudit(`Adj ${sName} ${tp.toUpperCase()} -1`);calc(r,tp,true)}}else if(!((tp==='s'||tp==='e')&&(!uS||r.dataset.ns==='1'))){if(rem>0){manualAdj[sid]['c'+tp]=cur+1;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}else{const dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;const dsid=dn.dataset.sid;manualAdj[dsid]=manualAdj[dsid]||{};manualAdj[dsid]['c'+tp]=Math.max(0,(+dn.dataset[ck]||0)-1);manualAdj[sid]['c'+tp]=cur+1;sendSubPatch(`state/adj/${encodeURIComponent(dsid)}`,manualAdj[dsid],true);sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}writeAudit(`Adj ${sName} ${tp.toUpperCase()} +1`);calc(null,null,true)}}
 function snapshotState(){const fl=gRF(),st=qa('.sr').map((r,idx)=>{const sel=q('.sf',r),fIdx=Number(sel?.value);return{id:r.dataset.sid,order:idx,n:q('.sn',r).value,fId:(fIdx>=0&&fl[fIdx])?fl[fIdx].id:'',f:sel?.value||'-1',mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'}});return{v:SCHEMA_VERSION,namesLocked,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,lastResetDate:window.__remoteLastResetDate||'',fl:$('flCount').value,t:$('st').value,adj:manualAdj,notes:staffNotes,f:qa('.fr').map((r,idx)=>({id:r.dataset.fid,order:idx,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),s:st,h:qa('.hr').map(r=>{const sIdx=Number(q('.hs',r).value)||0,fIdx=Number(q('.hf',r).value)||0;return{id:r.dataset.hid,sId:st[sIdx]?.id||'',fId:fl[fIdx]?.id||'',s:String(sIdx),f:String(fIdx),c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked}})}}
-function calc(fr,ptp,pushCalcFlag=false){
-  const rFl=gRF(),aSr=qa('.sr');
-  if(!rFl.length||!aSr.length||!hasCalc)return;
-  const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:clampNonNeg(q('.hc',r).value),tp:(q('.htp',r)?.value==='s'?'s':'o')}));
-  const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:uS?Math.max(0,f.rS-f.dd-(uE?f.e:0)):0,e:uE?f.e:0}));
-  const st=aSr.filter(r=>r.dataset.off!=='1').map(r=>{const oi=aSr.indexOf(r),sid=r.dataset.sid,fi=+q('.sf',r).value,noS=!uS||r.dataset.ns==='1',mx=q('.mx',r).value.trim(),cap=mx===''?9999:clampNonNeg(mx),ma=manualAdj[sid]||{};return{r,oi,sid,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',maO:ma.co,maS:ma.cs,maE:ma.ce,cO1:ma.co!==undefined?+ma.co:cap,cS1:ma.cs!==undefined?+ma.cs:cap,cE1:ma.ce!==undefined?+ma.ce:cap,fn:fl[fi]?.name||'None',tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))}});
-  let tHO=0,tHS=0;
-  st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(!uS||s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));
-  const pO=fl.reduce((a,b)=>a+b.o,0),pS=uS?fl.reduce((a,b)=>a+b.s,0):0,tE=uE?fl.reduce((a,b)=>a+b.e,0):0,gO=pO+tHO,tS=uS?(pS+tHS):0;
-  const ecoCredit=s=>uE?((s.tE||0)*ECO_TO_STAY_RATE):0;
-  const effLoad=s=>s.tO+(uS?s.tS:0)+ecoCredit(s);
-  st.forEach(s=>{s.tO=s.maO!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;s.tS=(!uS||s.noS)?s.cS:(s.maS!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);s.tE=(uE&&uS&&!s.noS&&s.maE!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE});
-
-  // 1) Eco: पहिले उही फ्लोर (s.fi) लाई प्राथमिकता
-  if(uE){
-    st.forEach(s=>{if(s.maE===undefined)s.tE=s.cE});
-    const ecoRem=fl.map(f=>f.e);
-    for(let fi=0;fi<fl.length;fi++){
-      let guard=500;
-      while(ecoRem[fi]>0&&guard-- >0){
-        const sameFloor=st.filter(s=>!s.noS&&s.maE===undefined&&s.fi===fi&&(s.tO+s.tS+s.tE)<s.cap);
-        if(!sameFloor.length)break;
-        sameFloor.sort((a,b)=>(effLoad(a)-effLoad(b))||(a.tE-b.tE)||(a.oi-b.oi));
-        sameFloor[0].tE++;
-        ecoRem[fi]--;
-      }
-    }
-    let leftEco=ecoRem.reduce((a,b)=>a+b,0),guard=2000;
-    while(leftEco>0&&guard-- >0){
-      const cands=st.filter(s=>!s.noS&&s.maE===undefined&&(s.tO+s.tS+s.tE)<s.cap);
-      if(!cands.length)break;
-      cands.sort((a,b)=>(effLoad(a)-effLoad(b))||(a.tE-b.tE)||(a.oi-b.oi));
-      cands[0].tE++;
-      leftEco--;
-    }
-  }else{st.forEach(s=>s.tE=0)}
-
-  // 2) Out र Stay: आधारभूत सन्तुलन (1 Eco = 200, 1 Stay = 525 soft balance)
-  balanceBucket(st,gO,'tO','cO',s=>Math.min(s.cO1,s.cap-(s.tS+s.tE)),s=>s.maO!==undefined,fl);
-  if(uS)balanceBucketWithEco(st,tS,'tS','cS',s=>s.noS?0:Math.min(s.cS1,s.cap-(s.tO+s.tE)),s=>s.noS||s.maS!==undefined,fl,true);
-  else st.forEach(s=>s.tS=0);
-
-  // 3) Mutual Ceiling Rule: Out / Stay / Eco मध्ये १ मात्र औसतभन्दा माथि रहोस्
-  const outElig=st.filter(s=>s.maO===undefined).length||1;
-  const stayElig=st.filter(s=>uS&&!s.noS&&s.maS===undefined).length||1;
-  const ecoElig=st.filter(s=>uE&&!s.noS&&s.maE===undefined).length||1;
-  const avgO=Math.floor(gO/outElig);
-  const avgS=uS?Math.floor(tS/stayElig):0;
-  const avgE=uE?Math.floor(tE/ecoElig):0;
-  const aboveCount=s=>(s.tO>avgO?1:0)+(uS&&!s.noS&&s.tS>avgS?1:0)+(uE&&!s.noS&&s.tE>avgE?1:0);
-
-  let mGuard=600;
-  while(mGuard-- >0){
-    const overloaded=st.filter(s=>aboveCount(s)>=2&&((s.tO>s.cO&&s.maO===undefined)||(uS&&!s.noS&&s.tS>s.cS&&s.maS===undefined)));
-    if(!overloaded.length)break;
-    overloaded.sort((a,b)=>(aboveCount(b)-aboveCount(a))||(effLoad(b)-effLoad(a)));
-    const hi=overloaded[0];
-    let swapped=false;
-    if(uS&&!hi.noS&&hi.maS===undefined&&hi.tS>avgS&&hi.tS>hi.cS){
-      const lo=st.filter(s=>s!==hi&&!s.noS&&s.maS===undefined&&s.tS<=avgS&&(s.tO+s.tS+(uE?s.tE:0))<s.cap)
-        .sort((a,b)=>(aboveCount(a)-aboveCount(b))||(effLoad(a)-effLoad(b)))[0];
-      if(lo){hi.tS--;lo.tS++;swapped=true}
-    }
-    if(!swapped&&hi.maO===undefined&&hi.tO>avgO&&hi.tO>hi.cO){
-      const lo=st.filter(s=>s!==hi&&s.maO===undefined&&s.tO<=avgO&&(s.tO+s.tS+(uE?s.tE:0))<s.cap)
-        .sort((a,b)=>(aboveCount(a)-aboveCount(b))||(effLoad(a)-effLoad(b)))[0];
-      if(lo){hi.tO--;lo.tO++;swapped=true}
-    }
-    if(!swapped)break;
-  }
-
-  // 4) Soft balance load balancer (200/525 exact ratio, Mutual Ceiling नबिग्रिने गरी)
-  let tGuard=800;
-  while(tGuard-- >0){
-    const canGive=st.filter(s=>(s.tO>s.cO&&s.maO===undefined)||(uS&&!s.noS&&s.tS>s.cS&&s.maS===undefined));
-    const canTake=st.filter(s=>(s.tO+s.tS+(uE?s.tE:0))<s.cap&&(s.maO===undefined||(uS&&!s.noS&&s.maS===undefined)));
-    if(!canGive.length||!canTake.length)break;
-    canGive.sort((a,b)=>effLoad(b)-effLoad(a)||travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE));
-    canTake.sort((a,b)=>effLoad(a)-effLoad(b)||travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE));
-    const hi=canGive[0],lo=canTake[0];
-    if(effLoad(hi)-effLoad(lo)<=ECO_SWAP_THRESHOLD)break;
-    if(uS&&!lo.noS&&lo.maS===undefined&&hi.tS>hi.cS&&!(lo.tS>=avgS&&aboveCount(lo)>=1)){hi.tS--;lo.tS++}
-    else if(lo.maO===undefined&&hi.tO>hi.cO&&!(lo.tO>=avgO&&aboveCount(lo)>=1)){hi.tO--;lo.tO++}
-    else break;
-  }
-
-  dstAll(fl,st,uE);
-  rO=fl.reduce((a,b)=>a+b.o,0);rS=uS?fl.reduce((a,b)=>a+b.s,0):0;rE=uE?fl.reduce((a,b)=>a+b.e,0):0;
-  const rb=$('rm');rb.innerHTML='';
-  if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`];if(uS)rt.push(`Stay:${rS}`);if(uE)rt.push(`Eco:${rE}`);rb.append(`Remaining [${rt.join(', ')}] Assign to? `);st.forEach(s=>{if(s.r===fr||((ptp==='s'||ptp==='e')&&s.noS))return;const b=bt('aj ap','+ '+s.name,()=>{const k=ptp||(rO?'o':(rS?'s':'e')),cv=k==='o'?s.cO:(k==='s'?s.cS:s.cE);manualAdj[s.sid]=manualAdj[s.sid]||{};manualAdj[s.sid]['c'+k]=cv+1;sendSubPatch(`state/adj/${encodeURIComponent(s.sid)}`,manualAdj[s.sid],true);calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';
-  const tDD=uS?rFl.reduce((a,b)=>a+b.dd,0):0,tLO=rFl.reduce((a,b)=>a+b.lo,0),sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''}${uS?` | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}`:''}${uE?` | Eco: ${tE}`:''} | Total: ${gO+(uS?tS:0)+tE}`;$('sum').textContent=sum;$('tb').innerHTML='';
-  const ln=[`🏨 *${session?.branchName||'Branch'} — Room Distribution*`,`📅 ${$('dt').value}`,`📊 ${sum}`,'━━━━━━━━━━━━━━━',''],staffRows=[];
-  st.forEach(s=>{const tr=mk('tr'),td3=mk('td'),pt=[];s.map.forEach((m,j)=>{if(m.o||(uS&&m.s)||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(uS&&m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`   • ${fl[j].name}: ${p.join(', ')}`)}});if(!td3.children.length)td3.textContent='0';const noteInp=mk('input',{className:'st-note',type:'text',placeholder:'Note (e.g. 301 VIP, extra bed)...',value:staffNotes[s.sid]||'',oninput:()=>{staffNotes[s.sid]=noteInp.value;saveLocalSnapshot(snapshotState());sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,noteInp.value)},onblur:()=>{const val=noteInp.value.trim();staffNotes[s.sid]=val;sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,val,true)}});td3.append(noteInp);const tot=s.cO+(uS?s.cS:0)+(uE?s.cE:0),nt=(uS&&s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;const td4=mk('td');td4.append(mk('div',{style:'font-weight:700;margin-bottom:3px',textContent:`Total: ${tot}`}));const tps=[['O','o',s.cO]];if(uS)tps.push(['S','s',s.cS]);if(uE)tps.push(['E','e',s.cE]);tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});sp.append(`${l}: `,mk('b',{textContent:String(v)}));const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);const counts=[`O: ${s.cO}`];if(uS)counts.push(`S: ${s.cS}`);if(uE)counts.push(`E: ${s.cE}`);const noteTxt=(staffNotes[s.sid]||'').trim();ln.push(`👤 *${s.name}* (${s.fn})${nt} — *${tot}*`,`   ${counts.join(' | ')}`,...(pt.length?pt:['   • 0']),...(noteTxt?[`   📝 Note: ${noteTxt}`]:[]),'');staffRows.push({name:s.name,floor:s.fn,o:s.cO,s:uS?s.cS:0,e:uE?s.cE:0,total:tot,counts:counts.join(' | ')})});tx=ln.join('\n').trim();backupResultBox();$('resBox').classList.add('show');syncShareState();const computedResult={sum,tx,staffRows,at:new Date().toISOString(),by:session?.staffName||clientId};saveLocalSnapshot({...snapshotState(),result:computedResult});if(pushCalcFlag){$('stMsg').textContent=`Calculated by ${computedResult.by}`;sendSubPatch('state',{hasCalc:true,result:computedResult},true);saveShiftArchive(computedResult);writeAudit(`Calculated: ${sum}`)}}
+function calc(fr,ptp,pushCalcFlag=false){const rFl=gRF(),aSr=qa('.sr');if(!rFl.length||!aSr.length||!hasCalc)return;const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:clampNonNeg(q('.hc',r).value),tp:(q('.htp',r)?.value==='s'?'s':'o')}));const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:uS?Math.max(0,f.rS-f.dd-(uE?f.e:0)):0,e:uE?f.e:0}));const st=aSr.filter(r=>r.dataset.off!=='1').map(r=>{const oi=aSr.indexOf(r),sid=r.dataset.sid,fi=+q('.sf',r).value,noS=!uS||r.dataset.ns==='1',mx=q('.mx',r).value.trim(),cap=mx===''?9999:clampNonNeg(mx),ma=manualAdj[sid]||{};return{r,oi,sid,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',maO:ma.co,maS:ma.cs,maE:ma.ce,cO1:ma.co!==undefined?+ma.co:cap,cS1:ma.cs!==undefined?+ma.cs:cap,cE1:ma.ce!==undefined?+ma.ce:cap,fn:fl[fi]?.name||'None',tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))}});let tHO=0,tHS=0;st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(!uS||s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));const pO=fl.reduce((a,b)=>a+b.o,0),pS=uS?fl.reduce((a,b)=>a+b.s,0):0,tE=uE?fl.reduce((a,b)=>a+b.e,0):0,gO=pO+tHO,tS=uS?(pS+tHS):0;st.forEach(s=>{s.tO=s.maO!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;s.tS=(!uS||s.noS)?s.cS:(s.maS!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);s.tE=(uE&&uS&&!s.noS&&s.maE!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE});balanceBucket(st,gO,'tO','cO',s=>Math.min(s.cO1,s.cap-(s.tS+s.tE)),s=>s.maO!==undefined,fl);if(uS)balanceBucket(st,tS,'tS','cS',s=>s.noS?0:Math.min(s.cS1,s.cap-(s.tO+s.tE)),s=>s.noS||s.maS!==undefined,fl);else st.forEach(s=>s.tS=0);if(uE)balanceBucket(st,tE,'tE','cE',s=>s.noS?0:Math.min(s.cE1,s.cap-(s.tO+s.tS)),s=>s.noS||s.maE!==undefined,fl);else st.forEach(s=>s.tE=0);let tGuard=800;while(tGuard-- >0){const canGive=st.filter(s=>(s.tO>s.cO&&s.maO===undefined)||(uS&&!s.noS&&s.tS>s.cS&&s.maS===undefined)||(uE&&!s.noS&&s.tE>s.cE&&s.maE===undefined));const canTake=st.filter(s=>(s.tO+s.tS+(uE?s.tE:0))<s.cap&&(s.maO===undefined||(uS&&!s.noS&&s.maS===undefined)||(uE&&!s.noS&&s.maE===undefined)));if(!canGive.length||!canTake.length)break;canGive.sort((a,b)=>(b.tO+b.tS+(uE?b.tE:0))-(a.tO+a.tS+(uE?a.tE:0))||travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE));canTake.sort((a,b)=>(a.tO+a.tS+(uE?a.tE:0))-(b.tO+b.tS+(uE?b.tE:0))||travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE));const hi=canGive[0],lo=canTake[0];if((hi.tO+hi.tS+(uE?hi.tE:0))-(lo.tO+lo.tS+(uE?lo.tE:0))<=1)break;if(uE&&!lo.noS&&lo.maE===undefined&&hi.maE===undefined&&hi.tE>hi.cE){hi.tE--;lo.tE++}else if(uS&&!lo.noS&&lo.maS===undefined&&hi.maS===undefined&&hi.tS>hi.cS){hi.tS--;lo.tS++}else if(lo.maO===undefined&&hi.maO===undefined&&hi.tO>hi.cO){hi.tO--;lo.tO++}else break}dstAll(fl,st,uE);rO=fl.reduce((a,b)=>a+b.o,0);rS=uS?fl.reduce((a,b)=>a+b.s,0):0;rE=uE?fl.reduce((a,b)=>a+b.e,0):0;const rb=$('rm');rb.innerHTML='';if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`];if(uS)rt.push(`Stay:${rS}`);if(uE)rt.push(`Eco:${rE}`);rb.append(`Remaining [${rt.join(', ')}] Assign to? `);st.forEach(s=>{if(s.r===fr||((ptp==='s'||ptp==='e')&&s.noS))return;const b=bt('aj ap','+ '+s.name,()=>{const k=ptp||(rO?'o':(rS?'s':'e')),cv=k==='o'?s.cO:(k==='s'?s.cS:s.cE);manualAdj[s.sid]=manualAdj[s.sid]||{};manualAdj[s.sid]['c'+k]=cv+1;sendSubPatch(`state/adj/${encodeURIComponent(s.sid)}`,manualAdj[s.sid],true);calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';const tDD=uS?rFl.reduce((a,b)=>a+b.dd,0):0,tLO=rFl.reduce((a,b)=>a+b.lo,0),sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''}${uS?` | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}`:''}${uE?` | Eco: ${tE}`:''} | Total: ${gO+(uS?tS:0)+tE}`;$('sum').textContent=sum;$('tb').innerHTML='';const ln=[`🏨 *${session?.branchName||'Branch'} — Room Distribution*`,`📅 ${$('dt').value}`,`📊 ${sum}`,'━━━━━━━━━━━━━━━',''],staffRows=[];st.forEach(s=>{const tr=mk('tr'),td3=mk('td'),pt=[];s.map.forEach((m,j)=>{if(m.o||(uS&&m.s)||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(uS&&m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`   • ${fl[j].name}: ${p.join(', ')}`)}});if(!td3.children.length)td3.textContent='0';const noteInp=mk('input',{className:'st-note',type:'text',placeholder:'Note (e.g. 301 VIP, extra bed)...',value:staffNotes[s.sid]||'',oninput:()=>{staffNotes[s.sid]=noteInp.value;saveLocalSnapshot(snapshotState());sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,noteInp.value)},onblur:()=>{const val=noteInp.value.trim();staffNotes[s.sid]=val;sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,val,true)}});td3.append(noteInp);const tot=s.cO+(uS?s.cS:0)+(uE?s.cE:0),nt=(uS&&s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;const td4=mk('td');td4.append(mk('div',{style:'font-weight:700;margin-bottom:3px',textContent:`Total: ${tot}`}));const tps=[['O','o',s.cO]];if(uS)tps.push(['S','s',s.cS]);if(uE)tps.push(['E','e',s.cE]);tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',onclick:e=>{e.stopPropagation();actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});sp.append(`${l}: `,mk('b',{textContent:String(v)}));const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);const counts=[`O: ${s.cO}`];if(uS)counts.push(`S: ${s.cS}`);if(uE)counts.push(`E: ${s.cE}`);const noteTxt=(staffNotes[s.sid]||'').trim();ln.push(`👤 *${s.name}* (${s.fn})${nt} — *${tot}*`,`   ${counts.join(' | ')}`,...(pt.length?pt:['   • 0']),...(noteTxt?[`   📝 Note: ${noteTxt}`]:[]),'');staffRows.push({name:s.name,floor:s.fn,o:s.cO,s:uS?s.cS:0,e:uE?s.cE:0,total:tot,counts:counts.join(' | ')})});tx=ln.join('\n').trim();backupResultBox();$('resBox').classList.add('show');syncShareState();const computedResult={sum,tx,staffRows,at:new Date().toISOString(),by:session?.staffName||clientId};saveLocalSnapshot({...snapshotState(),result:computedResult});if(pushCalcFlag){$('stMsg').textContent=`Calculated by ${computedResult.by}`;sendSubPatch('state',{hasCalc:true,result:computedResult},true);saveShiftArchive(computedResult);writeAudit(`Calculated: ${sum}`)}}
 
 document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=>x.classList.remove('open'))}});
 document.addEventListener('focusout',()=>setTimeout(flushPendingOps,200));
