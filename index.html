@@ -394,7 +394,7 @@ const namesBackupKey=()=>session?`rm_names_bak_${session.branchKey}`:'';
 function saveNamesBackup(){if(!session||isAdminViewActive())return;try{localStorage.setItem(namesBackupKey(),JSON.stringify({f:sortFloorList(floorCache),s:sortStaffList(staffCache)}))}catch(_){}}
 function loadNamesBackup(){if(!session)return null;try{return JSON.parse(localStorage.getItem(namesBackupKey())||'null')}catch(_){return null}}
 function hasActiveTyping(){const el=document.activeElement;return !!(el&&$('appBox').contains(el)&&(el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='TEXTAREA')&&!el.readOnly)}
-function applyNamesLockUI(){const btn=$('bLockNames');if(btn){btn.textContent=namesLocked?'Names: LOCKED':'Names: UNLOCKED';btn.classList.toggle('unlocked',!namesLocked)}qa('.fn, .sn').forEach(inp=>{inp.readOnly=namesLocked||isAdminViewActive();inp.classList.toggle('locked-name',namesLocked||isAdminViewActive())})}
+function applyNamesLockUI(){const btn=$('bLockNames');if(btn){btn.textContent=namesLocked?'Names: LOCKED':'Names: UNLOCKED';btn.classList.toggle('unlocked',!namesLocked)}const lock=namesLocked||isAdminViewActive();qa('.fn, .sn').forEach(inp=>{inp.readOnly=lock;inp.classList.toggle('locked-name',lock)});qa('.ob,.sb,.sf,.mx').forEach(el=>{el.disabled=lock})}
 function toggleNamesLock(){
   if(isAdminViewActive())return;
   if(namesLocked){
@@ -742,6 +742,12 @@ function updS(sv,skipSync=false){
       const item=staffCache[i];if(!item)return;
       r.dataset.sid=item.id;
       const snEl=q('.sn',r),sfEl=q('.sf',r),mxEl=q('.mx',r);
+      const obEl=q('.ob',r),sbEl=q('.sb',r);
+      r.dataset.ns=item.ns?'1':'0';
+      r.dataset.off=item.off?'1':'0';
+      r.classList.toggle('off-r',!!item.off);
+      if(obEl){obEl.classList.toggle('off',!!item.off);obEl.textContent=item.off?'OFF':'ON'}
+      if(sbEl){sbEl.classList.toggle('no',!!item.ns);sbEl.textContent=item.ns?'No Stay':'Stay OK'}
       if(snEl&&document.activeElement!==snEl&&item.n!==undefined)snEl.value=item.n;
       if(sfEl&&document.activeElement!==sfEl){const refVal=item.fId||item.f;if(refVal!==undefined)fS(sfEl,fl,refVal)}
       if(mxEl&&document.activeElement!==mxEl&&item.mx!==undefined)mxEl.value=item.mx;
@@ -761,10 +767,10 @@ function updS(sv,skipSync=false){
       return{id:sid,order:i,n:snInp.value,fId,f:s.value,mx:mxInput.value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'};
     };
     const syncRow=()=>{if(isAdminViewActive())return;const p=readStaff();staffCache[i]=p;saveNamesBackup();sendSubPatch(`state/s/${encodeURIComponent(sid)}`,p);sendSubPatch('state',{t:c})};
-    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{if(isAdminViewActive())return;const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];syncRow();sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,null,true);writeAudit(`${snInp.value}: ${x?'OFF':'ON'}`)});
+    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{if(isAdminViewActive())return;const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];syncRow();sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,null,true);writeAudit(`${snInp.value}: ${x?'OFF':'ON'}`);if(hasCalc)calc(null,null,true)});
     const s=mk('select',{className:'sf',onchange:()=>{if(isAdminViewActive())return;const idx=Number(s.value);s.dataset.fId=(idx>=0&&fl[idx])?fl[idx].id:'';syncRow()}});
     fS(s,fl,item.fId||(item.f!==undefined?item.f:(i<fl.length?i:'-1')));
-    const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{if(isAdminViewActive())return;const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}syncRow();writeAudit(`${snInp.value}: ${x?'No Stay':'Stay OK'}`)});
+    const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{if(isAdminViewActive())return;const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}syncRow();writeAudit(`${snInp.value}: ${x?'No Stay':'Stay OK'}`);if(hasCalc)calc(null,null,true)});
     const mxInput=ni('mx',item.mx??'','',()=>{if(isAdminViewActive())return;delete manualAdj[sid];syncRow();sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,null)});mxInput.placeholder='Max';
     const snInp=mk('input',{className:'sn'+(namesLocked?' locked-name':''),readOnly:namesLocked,value:item.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>{if(namesLocked||isAdminViewActive())return;sA();syncRow()}});
     r.append(ob,snInp,s,mxInput,b);d.append(r);
