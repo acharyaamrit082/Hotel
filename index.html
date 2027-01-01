@@ -1685,6 +1685,32 @@ function applyCrossCategoryAverageRules(fl,st,totalOut,totalStay,totalEco){
     s.cE=uE&&!s.noEco?(desired.e[i]||0):0;
   });
 
+  // Keep regular Out and Stay assignments within one room of each other.
+  // Staff marked No Stay are excluded from Stay fairness; staff with a Max
+  // limit keep their own fixed/capped assignment and are excluded from both.
+  function enforceOneRoomDifference(prop){
+    const eligible=st.map((s,i)=>({s,i})).filter(({s})=>{
+      if(s.hC)return false;
+      return prop==='o'||(uS&&!s.noS);
+    });
+    if(eligible.length<2)return;
+
+    const getValue=s=>prop==='o'?(s.cO||0):(s.cS||0);
+    const setValue=(s,value)=>{if(prop==='o')s.cO=value;else s.cS=value};
+    const fixedTotal=st.reduce((sum,s)=>{
+      if(!eligible.some(({s:eligibleStaff})=>eligibleStaff===s))return sum+getValue(s);
+      return sum;
+    },0);
+    const categoryTotal=prop==='o'?totalOut:(uS?totalStay:0);
+    const eligibleTotal=Math.max(0,categoryTotal-fixedTotal);
+    const targets=fairTargets(eligibleTotal,eligible.length,dateOffset($('dt')?.value));
+
+    eligible.forEach(({s},i)=>setValue(s,targets[i]||0));
+  }
+
+  enforceOneRoomDifference('o');
+  if(uS)enforceOneRoomDifference('s');
+
   st.forEach(s=>{
     const need={o:s.cO,s:uS?s.cS:0,e:uE?s.cE:0};
     for(const fi of orderedFloorIndexes(fl,s)){
