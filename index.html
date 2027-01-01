@@ -90,6 +90,8 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .staff-table-wrap table{min-width:760px}
 .staff-photo-thumb{width:44px;height:44px;object-fit:cover;border-radius:5px;border:1px solid #ddd}
 .expiry-ok{color:#166534;font-weight:700}.expiry-soon{color:#b45309;font-weight:700}.expiry-expired{color:#b91c1c;font-weight:700}
+.expiry-alert-btn{background:#dc2626;position:relative}
+.expiry-alert-btn.clear{background:#16a34a}
 @media(max-width:640px){.staff-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-form-grid .wide-mobile{grid-column:1/-1}}
 </style>
 </head>
@@ -136,7 +138,10 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
     <div class="c staff-manager-card" id="staffDetailsCard" style="display:none">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0">Staff Details (Manager Only)</div>
-        <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="resetStaffForm()">Clear Form</button>
+        <div class="row" style="margin:0">
+          <button type="button" class="expiry-alert-btn" id="expiryAlertBtn" style="padding:6px 10px;font-size:12px" onclick="showExpiryAlert()">Expiry Alert (0)</button>
+          <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="resetStaffForm()">Clear Form</button>
+        </div>
       </div>
       <input type="hidden" id="staffRecordId">
       <div class="staff-form-grid">
@@ -432,9 +437,52 @@ function expiryText(dateStr){
   return `<span class="${cls}">${escHtml(dateStr)}</span>`;
 }
 
+function getExpiryStatus(dateStr){
+  if(!dateStr)return {state:'none',days:null};
+  const end=new Date(dateStr+'T23:59:59');
+  if(Number.isNaN(end.getTime()))return {state:'none',days:null};
+  const days=Math.ceil((end.getTime()-Date.now())/86400000);
+  if(days<0)return {state:'expired',days};
+  if(days<=60)return {state:'soon',days};
+  return {state:'valid',days};
+}
+
+function getExpiryAlertItems(){
+  return Object.entries(staffRegistryCache||{}).flatMap(([id,staff])=>{
+    const items=[];
+    [['ID',staff.idExpiry],['Passport',staff.passportExpiry],['Visa / Work Permit',staff.visaExpiry]].forEach(([label,dateStr])=>{
+      const status=getExpiryStatus(dateStr);
+      if(status.state==='expired'||status.state==='soon')items.push({id,name:staff.name||'Staff',label,date:dateStr||'-',...status});
+    });
+    return items;
+  }).sort((a,b)=>(a.days??0)-(b.days??0)||a.name.localeCompare(b.name));
+}
+
+function updateExpiryAlertButton(){
+  const btn=$('expiryAlertBtn');if(!btn)return;
+  const items=getExpiryAlertItems();
+  btn.textContent=`Expiry Alert (${items.length})`;
+  btn.classList.toggle('clear',items.length===0);
+  btn.title=items.length?'One click: view expired and soon-expiring documents':'No expired or soon-expiring documents';
+}
+
+function showExpiryAlert(){
+  const items=getExpiryAlertItems();
+  if(!items.length){
+    alert('No expired or soon-expiring ID, passport, or visa/work permit found.');
+    return;
+  }
+  const lines=items.map(x=>{
+    const detail=x.state==='expired'?'Expired':`${x.days} day(s) left`;
+    return `${x.name} — ${x.label}: ${x.date} (${detail})`;
+  });
+  alert('Expiry Alert\n\n'+lines.join('\n'));
+}
+
 function renderStaffRegistry(){
   const tb=$('staffRegistryTable');if(!tb)return;
   const records=Object.entries(staffRegistryCache||{}).map(([id,x])=>({id,...x})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  updateExpiryAlertButton();
   tb.innerHTML='';
   if(!records.length){tb.innerHTML='<tr><td colspan="8">No staff details.</td></tr>';return}
   records.forEach(x=>{
