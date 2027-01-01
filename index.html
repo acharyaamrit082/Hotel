@@ -355,6 +355,7 @@ let tx='',rO=0,rS=0,rE=0,uE=1,uL=1,uS=1,actKey='',hasCalc=false,namesLocked=true
 let manualAdj={},staffNotes={},staffCache=[],floorCache=[],historyCache=[],auditCache=[],session=null,hbTimer=null,countTimer=null;
 let presenceMap={},lastUpdatedAt='',lastLocalPatchAt=0,isApplyingRemote=false,hasPendingRemote=false,lastResultBackup=null,isSharing=false,shareGraceUntil=0;
 let knownFloorIds=new Set(),knownStaffIds=new Set(),lastEnteredKey='';
+let pendingStaffPhotos={};
 window.__remoteLastResetDate='';
 const subPatchTimers=new Map(),subPatchBuf=new Map(),dirtyFloors=new Set(),dirtyHelps=new Set();
 const clientId=(()=>{try{let id=localStorage.getItem(CID_K);if(!id){id='c_'+Math.random().toString(36).slice(2,9);localStorage.setItem(CID_K,id)}return id}catch(_){return 'c_'+Math.random().toString(36).slice(2,9)}})();
@@ -405,6 +406,7 @@ function resetStaffForm(){
   ['staffRecordId','staffDetailName','staffDetailPosition','staffDetailPhone','staffDetailIdNo','staffDetailIdExpiry','staffDetailPassportNo','staffDetailPassportExpiry','staffDetailVisaExpiry','staffDetailNationality','staffDetailNotes','staffJoinDate','staffIdPhotoData','staffPassportPhotoData'].forEach(id=>{if($(id))$(id).value=''});
   ['staffIdPhoto','staffPassportPhoto'].forEach(id=>{if($(id))$(id).value=''});
   ['staffIdPhotoPreview','staffPassportPhotoPreview'].forEach(id=>{if($(id)){ $(id).src='';$(id).style.display='none' }});
+  pendingStaffPhotos={};
   if($('staffRegistryMsg'))$('staffRegistryMsg').textContent='';
 }
 
@@ -412,12 +414,17 @@ async function previewStaffPhoto(inputId,previewId,dataId){
   const input=$(inputId),file=input?.files?.[0];if(!file)return;
   try{
     const bitmap=await createImageBitmap(file);
-    const maxSide=900,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+    if(file.size>12*1024*1024){throw new Error('Photo is too large')}
+    const maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
     const canvas=document.createElement('canvas');
     canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
     const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-    const data=canvas.toDataURL('image/jpeg',0.72);
-    $(dataId).value=data;$(previewId).src=data;$(previewId).style.display='block';
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.72));
+    if(!blob)throw new Error('Photo compression failed');
+    const key=dataId==='staffIdPhotoData'?'id':'passport';
+    pendingStaffPhotos[key]={blob,name:file.name};
+    const url=URL.createObjectURL(blob);
+    $(previewId).src=url;$(previewId).style.display='block';
   }catch(_){$('staffRegistryMsg').textContent='Photo could not be processed.'}
 }
 
@@ -630,6 +637,7 @@ function showStaffProfile(x){
 }
 
 function editStaffDetail(x){
+  pendingStaffPhotos={};
   $('staffRecordId').value=x.id||'';
   $('staffDetailName').value=x.name||'';$('staffDetailPosition').value=x.position||'';$('staffDetailPhone').value=x.phone||'';
   $('staffDetailIdNo').value=x.idNumber||'';$('staffDetailIdExpiry').value=x.idExpiry||'';$('staffDetailPassportNo').value=x.passportNumber||'';
@@ -647,12 +655,31 @@ async function saveStaffDetail(){
   const name=$('staffDetailName').value.trim();
   if(!name){$('staffRegistryMsg').textContent='Full name is required.';$('staffDetailName').focus();return}
   const id=$('staffRecordId').value||uid('staff');
+  let idPhoto=$('staffIdPhotoData').value||staffRegistryCache[id]?.idPhoto||'';
+  let passportPhoto=$('staffPassportPhotoData').value||staffRegistryCache[id]?.passportPhoto||'';
+  let idPhotoPath=staffRegistryCache[id]?.idPhotoPath||'';
+  let passportPhotoPath=staffRegistryCache[id]?.passportPhotoPath||'';
+  try{
+    if(pendingStaffPhotos.id){
+      const path=`staff_photos/${encodeURIComponent(session.branchKey)}/${encodeURIComponent(id)}/id.jpg`;
+      idPhoto=await window.firebaseStorageApi.upload(path,pendingStaffPhotos.id.blob,'image/jpeg');
+      idPhotoPath=path;
+    }
+    if(pendingStaffPhotos.passport){
+      const path=`staff_photos/${encodeURIComponent(session.branchKey)}/${encodeURIComponent(id)}/passport.jpg`;
+      passportPhoto=await window.firebaseStorageApi.upload(path,pendingStaffPhotos.passport.blob,'image/jpeg');
+      passportPhotoPath=path;
+    }
+  }catch(_){
+    $('staffRegistryMsg').textContent='Photo upload failed. Check Firebase Storage permissions.';
+    return;
+  }
   const record={
     name,position:$('staffDetailPosition').value.trim(),phone:$('staffDetailPhone').value.trim(),
     idNumber:$('staffDetailIdNo').value.trim(),idExpiry:$('staffDetailIdExpiry').value,
     passportNumber:$('staffDetailPassportNo').value.trim(),passportExpiry:$('staffDetailPassportExpiry').value,
     visaExpiry:$('staffDetailVisaExpiry').value,nationality:$('staffDetailNationality').value.trim(),
-    notes:$('staffDetailNotes').value.trim(),idPhoto:$('staffIdPhotoData').value||'',passportPhoto:$('staffPassportPhotoData').value||'',
+    notes:$('staffDetailNotes').value.trim(),idPhoto,passportPhoto,idPhotoPath,passportPhotoPath,
     employmentHistory:staffRegistryCache[id]?.employmentHistory||{},salaryHistory:staffRegistryCache[id]?.salaryHistory||{},
     updatedAt:new Date().toISOString(),updatedBy:session.email||'manager'
   };
@@ -667,6 +694,9 @@ async function deleteStaffDetail(id){
   if(!isAdminViewActive()||!id)return;
   if(!confirm('यो staff को सबै saved details delete गर्ने हो?'))return;
   try{
+    const record=staffRegistryCache[id]||{};
+    await window.firebaseStorageApi.delete(record.idPhotoPath);
+    await window.firebaseStorageApi.delete(record.passportPhotoPath);
     await rtdbReq(`staff_hr/${encodeURIComponent(session.branchKey)}/${encodeURIComponent(id)}`,'DELETE');
     delete staffRegistryCache[id];renderStaffRegistry();resetStaffForm();$('staffRegistryMsg').textContent='Staff details deleted.';
   }catch(_){$('staffRegistryMsg').textContent='Delete failed.'}
@@ -1301,10 +1331,12 @@ window.onload=()=>{
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signOut as fbSignOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
 const app = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(app);
 const db = getDatabase(app);
+const storage = getStorage(app);
 let unsubBranch = null;
 
 window.firebaseAuthApi = {
@@ -1312,6 +1344,18 @@ window.firebaseAuthApi = {
   signOut: () => fbSignOut(auth),
   getUid: () => auth.currentUser?.uid || '',
   getToken: async () => auth.currentUser ? await auth.currentUser.getIdToken() : ''
+};
+
+window.firebaseStorageApi = {
+  upload: async (path, blob, contentType='image/jpeg') => {
+    const fileRef=storageRef(storage,path);
+    await uploadBytes(fileRef,blob,{contentType,cacheControl:'public,max-age=86400'});
+    return await getDownloadURL(fileRef);
+  },
+  delete: async path => {
+    if(!path)return;
+    await deleteObject(storageRef(storage,path)).catch(()=>{});
+  }
 };
 
 function bindRealtimeBranch(branchKey){
