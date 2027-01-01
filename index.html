@@ -476,8 +476,8 @@ function normalizeDriveUrl(rawUrl){
   const raw=String(rawUrl||'').trim();
   if(!raw)return '';
   if(!/^https?:\/\//i.test(raw))return '';
-  const match=raw.match(/(?:\/d\/|[?&]id=)([A-Za-z0-9_-]+)/);
-  if(match?.[1])return `https://drive.google.com/file/d/${match[1]}/view`;
+  const match=raw.match(/(?:\/d\/|[?&]id=|\/open\?id=)([A-Za-z0-9_-]+)/);
+  if(match?.[1])return `https://drive.google.com/file/d/${match[1]}/preview`;
   return raw;
 }
 
@@ -611,8 +611,9 @@ function renderStaffRegistry(){
       event.dataTransfer?.setData('text/plain',x.id);
       if(event.dataTransfer)event.dataTransfer.effectAllowed='copy';
     });
-    const passportPhoto=x.passportDriveLink
-      ? `<a href="${escHtml(x.passportDriveLink)}" target="_blank" rel="noopener noreferrer">${x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'Open Passport'}</a>`
+    const passportDrivePreview=normalizeDriveUrl(x.passportDriveLink);
+    const passportPhoto=passportDrivePreview
+      ? `<a href="${escHtml(passportDrivePreview)}" target="_blank" rel="noopener noreferrer">${x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'Open Passport'}</a>`
       : (x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'-');
     tr.append(
       mk('td',{innerHTML:`<b>${escHtml(x.name||'-')}</b><br><small>${escHtml(x.phone||'')}${x.nationality?' · '+escHtml(x.nationality):''}</small>`}),
@@ -765,7 +766,10 @@ function showStaffProfile(x,loadFresh=true){
     if(status.state==='valid')return `<span class="expiry-ok">Valid</span>`;
     return '<span class="expiry-ok">Not set</span>';
   };
-  const photoLink=(url,label)=>url?`<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">${escHtml(label)}: Open</a>`:'-';
+  const photoLink=(url,label)=>{
+    const previewUrl=normalizeDriveUrl(url);
+    return previewUrl?`<a href="${escHtml(previewUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(label)}: Open</a>`:'-';
+  };
   content.innerHTML=`
     <div class="profile-hero">
       <div class="profile-identity">

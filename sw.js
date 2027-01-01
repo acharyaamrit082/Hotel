@@ -1,4 +1,4 @@
-const CACHE_NAME = 'room-dist-pwa-v4_11';
+const CACHE_NAME = 'room-dist-pwa-v4_12';
 const ASSETS = [
   './',
   './index.html',
