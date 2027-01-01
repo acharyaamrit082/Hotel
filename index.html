@@ -92,6 +92,15 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .expiry-ok{color:#166534;font-weight:700}.expiry-soon{color:#b45309;font-weight:700}.expiry-expired{color:#b91c1c;font-weight:700}
 .expiry-alert-btn{background:#dc2626;position:relative}
 .expiry-alert-btn.clear{background:#16a34a}
+.profile-box{display:none;margin-top:10px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc}
+.profile-box.show{display:block}
+.profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.profile-grid .wide{grid-column:1/-1}
+.mini-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.mini-table th,.mini-table td{border:1px solid #ddd;padding:6px;text-align:left}
+.mini-table th{background:#0040dd;color:#fff}
+.chart-photo{max-width:180px;max-height:180px;border-radius:8px;border:1px solid #ddd;object-fit:contain}
+@media(max-width:640px){.profile-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.staff-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-form-grid .wide-mobile{grid-column:1/-1}}
 </style>
 </head>
@@ -155,6 +164,10 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <div class="field"><label for="staffDetailVisaExpiry">Visa / Work Permit Expiry</label><input id="staffDetailVisaExpiry" type="date"></div>
         <div class="field"><label for="staffDetailNationality">Nationality</label><input id="staffDetailNationality" placeholder="Nationality"></div>
         <div class="field wide-mobile"><label for="staffDetailNotes">Remarks</label><input id="staffDetailNotes" placeholder="Remarks"></div>
+        <div class="field"><label for="staffJoinDate">Employment Start Date</label><input id="staffJoinDate" type="date"></div>
+        <div class="field"><label for="staffDateOfBirth">Date of Birth</label><input id="staffDateOfBirth" type="date"></div>
+        <div class="field"><label for="staffBirthTime">Birth Time</label><input id="staffBirthTime" type="time"></div>
+        <div class="field"><label for="staffBirthPlace">Birth Place</label><input id="staffBirthPlace" placeholder="Birth place"></div>
       </div>
       <div class="photo-row" style="margin-top:8px">
         <div class="photo-box">
@@ -173,6 +186,14 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
           </div>
           <input type="hidden" id="staffPassportPhotoData">
         </div>
+        <div class="photo-box">
+          <label for="staffBirthChartPhoto">Birth Chart / Janmakundali</label>
+          <div class="row" style="margin:0">
+            <img id="staffBirthChartPreview" class="photo-preview" alt="Birth chart preview">
+            <input id="staffBirthChartPhoto" type="file" accept="image/*" capture="environment" onchange="previewStaffPhoto('staffBirthChartPhoto','staffBirthChartPreview','staffBirthChartPhotoData')">
+          </div>
+          <input type="hidden" id="staffBirthChartPhotoData">
+        </div>
       </div>
       <div class="row" style="margin-top:8px;margin-bottom:0">
         <button type="button" class="g" style="flex:1" onclick="saveStaffDetail()">Save Staff Details</button>
@@ -184,6 +205,13 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
           <thead><tr><th>Name</th><th>Position</th><th>ID Photo</th><th>ID Expiry</th><th>Passport Photo</th><th>Passport Expiry</th><th>Visa Expiry</th><th>Actions</th></tr></thead>
           <tbody id="staffRegistryTable"><tr><td colspan="8">No staff details.</td></tr></tbody>
         </table>
+      </div>
+      <div class="profile-box" id="staffProfileBox">
+        <div class="top">
+          <div class="sub" style="border:0;margin:0;padding:0" id="staffProfileTitle">Staff 360 Profile</div>
+          <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="closeStaffProfile()">Close</button>
+        </div>
+        <div id="staffProfileContent"></div>
       </div>
     </div>
 
@@ -339,7 +367,6 @@ let tx='',rO=0,rS=0,rE=0,uE=1,uL=1,uS=1,actKey='',hasCalc=false,namesLocked=true
 let manualAdj={},staffNotes={},staffCache=[],floorCache=[],historyCache=[],auditCache=[],session=null,hbTimer=null,countTimer=null;
 let presenceMap={},lastUpdatedAt='',lastLocalPatchAt=0,isApplyingRemote=false,hasPendingRemote=false,lastResultBackup=null,isSharing=false,shareGraceUntil=0;
 let knownFloorIds=new Set(),knownStaffIds=new Set(),lastEnteredKey='';
-let staffRegistryCache={},staffRegistryLoading=false;
 window.__remoteLastResetDate='';
 const subPatchTimers=new Map(),subPatchBuf=new Map(),dirtyFloors=new Set(),dirtyHelps=new Set();
 const clientId=(()=>{try{let id=localStorage.getItem(CID_K);if(!id){id='c_'+Math.random().toString(36).slice(2,9);localStorage.setItem(CID_K,id)}return id}catch(_){return 'c_'+Math.random().toString(36).slice(2,9)}})();
@@ -387,9 +414,9 @@ function loadLocalSnapshot(bk){if(!bk)return null;try{return JSON.parse(localSto
 function clearBranchLocalCache(bk){if(!bk)return;try{localStorage.removeItem(localSnapKey(bk))}catch(_){}}
 
 function resetStaffForm(){
-  ['staffRecordId','staffDetailName','staffDetailPosition','staffDetailPhone','staffDetailIdNo','staffDetailIdExpiry','staffDetailPassportNo','staffDetailPassportExpiry','staffDetailVisaExpiry','staffDetailNationality','staffDetailNotes','staffIdPhotoData','staffPassportPhotoData'].forEach(id=>{if($(id))$(id).value=''});
-  ['staffIdPhoto','staffPassportPhoto'].forEach(id=>{if($(id))$(id).value=''});
-  ['staffIdPhotoPreview','staffPassportPhotoPreview'].forEach(id=>{if($(id)){ $(id).src='';$(id).style.display='none' }});
+  ['staffRecordId','staffDetailName','staffDetailPosition','staffDetailPhone','staffDetailIdNo','staffDetailIdExpiry','staffDetailPassportNo','staffDetailPassportExpiry','staffDetailVisaExpiry','staffDetailNationality','staffDetailNotes','staffJoinDate','staffDateOfBirth','staffBirthTime','staffBirthPlace','staffIdPhotoData','staffPassportPhotoData','staffBirthChartPhotoData'].forEach(id=>{if($(id))$(id).value=''});
+  ['staffIdPhoto','staffPassportPhoto','staffBirthChartPhoto'].forEach(id=>{if($(id))$(id).value=''});
+  ['staffIdPhotoPreview','staffPassportPhotoPreview','staffBirthChartPreview'].forEach(id=>{if($(id)){ $(id).src='';$(id).style.display='none' }});
   if($('staffRegistryMsg'))$('staffRegistryMsg').textContent='';
 }
 
@@ -411,14 +438,32 @@ async function loadStaffRegistry(){
   if(staffRegistryLoading)return;
   staffRegistryLoading=true;
   try{
-    const d=await rtdbReq(`hotel_staff_registry/${encodeURIComponent(session.branchKey)}`);
-    staffRegistryCache=d&&typeof d==='object'?d:{};
+    const directory=await rtdbReq('hotel_staff_directory');
+    staffRegistryCache=directory&&typeof directory==='object'?{...directory}:{};
+    const legacyByBranch=await Promise.all(BRANCH_LIST.map(b=>rtdbReq(`hotel_staff_registry/${encodeURIComponent(b.key)}`).catch(()=>null)));
+    legacyByBranch.forEach((legacy,bIndex)=>{
+      if(!legacy||typeof legacy!=='object')return;
+      Object.entries(legacy).forEach(([id,x])=>{
+        const existing=staffRegistryCache[id];
+        staffRegistryCache[id]={...x,...(existing||{})};
+        const employment={...toObjectMap(x.employmentHistory)};
+        if(!existing?.employmentHistory)staffRegistryCache[id].employmentHistory={...employment};
+      })
+    });
     renderStaffRegistry();
   }catch(_){
     staffRegistryCache={};
     renderStaffRegistry();
     if($('staffRegistryMsg'))$('staffRegistryMsg').textContent='Staff details could not be loaded.';
   }finally{staffRegistryLoading=false}
+}
+
+function toObjectMap(value){
+  if(!value)return {};
+  if(Array.isArray(value)){
+    const out={};value.forEach((x,i)=>{if(x)out[x.id||`item_${i}`]=x});return out;
+  }
+  return typeof value==='object'?value:{};
 }
 
 function expiryClass(dateStr){
@@ -500,10 +545,115 @@ function renderStaffRegistry(){
       mk('td',{innerHTML:''})
     );
     const actions=tr.lastElementChild;
+    const view=bt('b','View 360',()=>showStaffProfile(x));view.style.marginRight='4px';view.style.padding='6px 8px';view.style.fontSize='11px';
     const edit=bt('p','Edit',()=>editStaffDetail(x));edit.style.marginRight='4px';edit.style.padding='6px 8px';edit.style.fontSize='11px';
     const del=bt('r','Delete',()=>deleteStaffDetail(x.id));del.style.padding='6px 8px';del.style.fontSize='11px';
-    actions.append(edit,del);tb.append(tr);
+    actions.append(view,edit,del);tb.append(tr);
   })
+}
+
+function closeStaffProfile(){
+  $('staffProfileBox')?.classList.remove('show');
+  $('staffProfileContent').innerHTML='';
+}
+
+async function persistStaffProfileRecord(id){
+  const record=staffRegistryCache[id];if(!record)return;
+  record.updatedAt=new Date().toISOString();record.updatedBy=session?.email||'manager';
+  try{
+    const branchKey=session?.branchKey;
+    await rtdbReq(`hotel_staff_directory/${encodeURIComponent(id)}`,'PUT',record);
+    if(branchKey)await rtdbReq(`hotel_staff_registry/${encodeURIComponent(branchKey)}/${encodeURIComponent(id)}`,'PUT',record);
+    renderStaffRegistry();
+    showStaffProfile(record);
+    $('staffRegistryMsg').textContent='Staff profile record saved.';
+  }catch(_){$('staffRegistryMsg').textContent='Profile save failed. Check Firebase permissions.'}
+}
+
+async function addEmploymentRecord(id){
+  if(!isAdminViewActive()||!id||!staffRegistryCache[id])return;
+  const branchKey=$('profileEmpBranch')?.value||session?.branchKey;
+  const startDate=$('profileEmpStart')?.value||'';
+  if(!branchKey||!startDate){$('staffRegistryMsg').textContent='Branch and start date are required.';return}
+  const record=staffRegistryCache[id];
+  record.employmentHistory=toObjectMap(record.employmentHistory);
+  const key=uid('emp');
+  record.employmentHistory[key]={branchKey,branchName:BRANCH_LIST.find(b=>b.key===branchKey)?.name||branchKey,position:$('profileEmpPosition')?.value.trim()||record.position||'',startDate,endDate:$('profileEmpEnd')?.value||'',addedAt:new Date().toISOString()};
+  if(!record.joinDate)record.joinDate=startDate;
+  await persistStaffProfileRecord(id);
+}
+
+async function addSalaryRecord(id){
+  if(!isAdminViewActive()||!id||!staffRegistryCache[id])return;
+  const month=$('profileSalaryMonth')?.value||'';
+  const amount=Number($('profileSalaryAmount')?.value);
+  if(!month||!Number.isFinite(amount)||amount<0){$('staffRegistryMsg').textContent='Salary month and valid amount are required.';return}
+  const branchKey=$('profileSalaryBranch')?.value||session?.branchKey;
+  const record=staffRegistryCache[id];
+  record.salaryHistory=toObjectMap(record.salaryHistory);
+  const key=uid('pay');
+  record.salaryHistory[key]={branchKey,branchName:BRANCH_LIST.find(b=>b.key===branchKey)?.name||branchKey,month,amount,currency:$('profileSalaryCurrency')?.value||'JPY',paidDate:$('profileSalaryPaid')?.value||'',note:$('profileSalaryNote')?.value.trim()||'',addedAt:new Date().toISOString()};
+  await persistStaffProfileRecord(id);
+}
+
+function formatMoney(value,currency){
+  const amount=Number(value)||0;
+  try{return new Intl.NumberFormat('en-US',{style:'currency',currency:currency||'JPY',maximumFractionDigits:0}).format(amount)}
+  catch(_){return `${amount} ${(currency||'JPY')}`}
+}
+
+function branchOptions(selected){
+  return BRANCH_LIST.map(b=>`<option value="${escHtml(b.key)}" ${b.key===selected?'selected':''}>${escHtml(b.name)}</option>`).join('');
+}
+
+function showStaffProfile(x){
+  const box=$('staffProfileBox'),content=$('staffProfileContent');if(!box||!content)return;
+  $('staffProfileTitle').textContent=`360 Profile — ${x.name||'Staff'}`;
+  const employment=Object.entries(toObjectMap(x.employmentHistory)).map(([id,v])=>({id,...v})).sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||''));
+  const salary=Object.entries(toObjectMap(x.salaryHistory)).map(([id,v])=>({id,...v})).sort((a,b)=>(b.paidDate||b.month||'').localeCompare(a.paidDate||a.month||''));
+  const empRows=employment.length?employment.map(v=>{
+    const branch=BRANCH_LIST.find(b=>b.key===v.branchKey)?.name||v.branchName||v.branchKey||'-';
+    return `<tr><td>${escHtml(branch)}</td><td>${escHtml(v.position||'-')}</td><td>${escHtml(v.startDate||'-')}</td><td>${escHtml(v.endDate||'Current')}</td></tr>`;
+  }).join(''):'<tr><td colspan="4">No branch history.</td></tr>';
+  const salaryRows=salary.length?salary.map(v=>{
+    const branch=BRANCH_LIST.find(b=>b.key===v.branchKey)?.name||v.branchName||v.branchKey||'-';
+    return `<tr><td>${escHtml(v.month||'-')}</td><td>${escHtml(branch)}</td><td>${escHtml(formatMoney(v.amount,v.currency))}</td><td>${escHtml(v.paidDate||'-')}</td><td>${escHtml(v.note||'-')}</td></tr>`;
+  }).join(''):'<tr><td colspan="5">No salary records.</td></tr>';
+  content.innerHTML=`
+    <div class="profile-grid">
+      <div class="field"><b>Name:</b><br>${escHtml(x.name||'-')}</div>
+      <div class="field"><b>Position:</b><br>${escHtml(x.position||'-')}</div>
+      <div class="field"><b>Employee / ID:</b><br>${escHtml(x.idNumber||'-')}</div>
+      <div class="field"><b>Phone:</b><br>${escHtml(x.phone||'-')}</div>
+      <div class="field"><b>Joining Date:</b><br>${escHtml(x.joinDate||'-')}</div>
+      <div class="field"><b>Nationality:</b><br>${escHtml(x.nationality||'-')}</div>
+      <div class="field"><b>Date of Birth:</b><br>${escHtml(x.dateOfBirth||'-')}</div>
+      <div class="field"><b>Birth Time:</b><br>${escHtml(x.birthTime||'-')}</div>
+      <div class="field"><b>Birth Place:</b><br>${escHtml(x.birthPlace||'-')}</div>
+      <div class="field wide"><b>Janmakundali:</b><br>${x.birthChartPhoto?`<img class="chart-photo" src="${escHtml(x.birthChartPhoto)}" alt="Janmakundali">`:'Not uploaded'}</div>
+    </div>
+    <div class="sub" style="margin-top:12px">Branch Employment History</div>
+    <div class="profile-grid">
+      <div class="field"><label for="profileEmpBranch">Branch</label><select id="profileEmpBranch">${branchOptions(session.branchKey)}</select></div>
+      <div class="field"><label for="profileEmpPosition">Position</label><input id="profileEmpPosition" value="${escHtml(x.position||'')}"></div>
+      <div class="field"><label for="profileEmpStart">Start Date</label><input id="profileEmpStart" type="date" value="${escHtml(x.joinDate||'')}"></div>
+      <div class="field"><label for="profileEmpEnd">End Date (optional)</label><input id="profileEmpEnd" type="date"></div>
+      <div class="field wide"><button type="button" class="g" onclick="addEmploymentRecord('${escHtml(x.id)}')">Add Employment Record</button></div>
+    </div>
+    <table class="mini-table"><thead><tr><th>Branch</th><th>Position</th><th>Start</th><th>End</th></tr></thead><tbody>${empRows}</tbody></table>
+    <div class="sub" style="margin-top:12px">Salary Payment History</div>
+    <div class="profile-grid">
+      <div class="field"><label for="profileSalaryMonth">Salary Month</label><input id="profileSalaryMonth" type="month"></div>
+      <div class="field"><label for="profileSalaryBranch">Branch</label><select id="profileSalaryBranch">${branchOptions(session.branchKey)}</select></div>
+      <div class="field"><label for="profileSalaryAmount">Amount</label><input id="profileSalaryAmount" type="number" min="0"></div>
+      <div class="field"><label for="profileSalaryCurrency">Currency</label><select id="profileSalaryCurrency"><option value="JPY">JPY</option><option value="NPR">NPR</option><option value="USD">USD</option></select></div>
+      <div class="field"><label for="profileSalaryPaid">Paid Date</label><input id="profileSalaryPaid" type="date"></div>
+      <div class="field"><label for="profileSalaryNote">Note</label><input id="profileSalaryNote" placeholder="Cash / bank / note"></div>
+      <div class="field wide"><button type="button" class="g" onclick="addSalaryRecord('${escHtml(x.id)}')">Add Salary Record</button></div>
+    </div>
+    <table class="mini-table"><thead><tr><th>Month</th><th>Branch</th><th>Salary</th><th>Paid Date</th><th>Note</th></tr></thead><tbody>${salaryRows}</tbody></table>`;
+  box.classList.add('show');
+  box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function editStaffDetail(x){
@@ -511,9 +661,12 @@ function editStaffDetail(x){
   $('staffDetailName').value=x.name||'';$('staffDetailPosition').value=x.position||'';$('staffDetailPhone').value=x.phone||'';
   $('staffDetailIdNo').value=x.idNumber||'';$('staffDetailIdExpiry').value=x.idExpiry||'';$('staffDetailPassportNo').value=x.passportNumber||'';
   $('staffDetailPassportExpiry').value=x.passportExpiry||'';$('staffDetailVisaExpiry').value=x.visaExpiry||'';$('staffDetailNationality').value=x.nationality||'';$('staffDetailNotes').value=x.notes||'';
+  $('staffJoinDate').value=x.joinDate||'';$('staffDateOfBirth').value=x.dateOfBirth||'';$('staffBirthTime').value=x.birthTime||'';$('staffBirthPlace').value=x.birthPlace||'';
   $('staffIdPhotoData').value=x.idPhoto||'';$('staffPassportPhotoData').value=x.passportPhoto||'';
+  $('staffBirthChartPhotoData').value=x.birthChartPhoto||'';
   if(x.idPhoto){$('staffIdPhotoPreview').src=x.idPhoto;$('staffIdPhotoPreview').style.display='block'}else{$('staffIdPhotoPreview').style.display='none'}
   if(x.passportPhoto){$('staffPassportPhotoPreview').src=x.passportPhoto;$('staffPassportPhotoPreview').style.display='block'}else{$('staffPassportPhotoPreview').style.display='none'}
+  if(x.birthChartPhoto){$('staffBirthChartPreview').src=x.birthChartPhoto;$('staffBirthChartPreview').style.display='block'}else{$('staffBirthChartPreview').style.display='none'}
   $('staffDetailsCard').scrollIntoView({behavior:'smooth',block:'start'});
   $('staffRegistryMsg').textContent='Editing: '+(x.name||'Staff');
 }
@@ -529,11 +682,14 @@ async function saveStaffDetail(){
     passportNumber:$('staffDetailPassportNo').value.trim(),passportExpiry:$('staffDetailPassportExpiry').value,
     visaExpiry:$('staffDetailVisaExpiry').value,nationality:$('staffDetailNationality').value.trim(),
     notes:$('staffDetailNotes').value.trim(),idPhoto:$('staffIdPhotoData').value||'',passportPhoto:$('staffPassportPhotoData').value||'',
+    joinDate:$('staffJoinDate').value,dateOfBirth:$('staffDateOfBirth').value,birthTime:$('staffBirthTime').value,birthPlace:$('staffBirthPlace').value.trim(),birthChartPhoto:$('staffBirthChartPhotoData').value||'',
+    employmentHistory:staffRegistryCache[id]?.employmentHistory||{},salaryHistory:staffRegistryCache[id]?.salaryHistory||{},
     updatedAt:new Date().toISOString(),updatedBy:session.email||'manager'
   };
   $('staffRegistryMsg').textContent='Saving...';
   try{
     await rtdbReq(`hotel_staff_registry/${encodeURIComponent(session.branchKey)}/${encodeURIComponent(id)}`,'PUT',record);
+    await rtdbReq(`hotel_staff_directory/${encodeURIComponent(id)}`,'PUT',record);
     staffRegistryCache[id]=record;renderStaffRegistry();resetStaffForm();$('staffRegistryMsg').textContent='Staff details saved.';
   }catch(_){$('staffRegistryMsg').textContent='Save failed. Check Firebase permissions.'}
 }
@@ -543,6 +699,7 @@ async function deleteStaffDetail(id){
   if(!confirm('यो staff को सबै saved details delete गर्ने हो?'))return;
   try{
     await rtdbReq(`hotel_staff_registry/${encodeURIComponent(session.branchKey)}/${encodeURIComponent(id)}`,'DELETE');
+    await rtdbReq(`hotel_staff_directory/${encodeURIComponent(id)}`,'DELETE');
     delete staffRegistryCache[id];renderStaffRegistry();resetStaffForm();$('staffRegistryMsg').textContent='Staff details deleted.';
   }catch(_){$('staffRegistryMsg').textContent='Delete failed.'}
 }
