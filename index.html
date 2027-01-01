@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#0040dd">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
-<title>Hotel Staff & Room Distribution (Manager PWA)</title>
+<title>Room Distribution (Smooth Pro v4.3 Manager Auth PWA)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -77,71 +77,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .log-item:last-child{border-bottom:0}
 .log-meta{color:#666;font-size:11px;white-space:nowrap}
 .hdr-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.staff-manager-card{border-left:4px solid #5856d6}
-.staff-manager-card input,.staff-manager-card select{min-height:38px}
-.staff-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.staff-form-grid .field{display:flex;flex-direction:column;gap:4px}
-.staff-form-grid label{font-size:11px;font-weight:700;color:#555}
-.photo-row{display:flex;gap:10px;flex-wrap:wrap}
-.photo-box{border:1px dashed #cbd5e1;border-radius:8px;padding:8px;min-width:150px;flex:1}
-.photo-box label{display:block;font-size:11px;font-weight:700;color:#555;margin-bottom:5px}
-.photo-preview{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid #ddd;background:#f8fafc;display:none}
-.staff-table-wrap{overflow:auto;margin-top:8px}
-.staff-table-wrap table{min-width:760px}
-.staff-photo-thumb{width:44px;height:44px;object-fit:cover;border-radius:5px;border:1px solid #ddd}
-.expiry-ok{color:#166534;font-weight:700}.expiry-soon{color:#b45309;font-weight:700}.expiry-expired{color:#b91c1c;font-weight:700}
-.expiry-alert-btn{background:#dc2626;position:relative}
-.expiry-alert-btn.clear{background:#16a34a}
-.profile-box{display:none;margin-top:10px;border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc}
-.profile-box.show{display:block}
-.profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.profile-grid .wide{grid-column:1/-1}
-.mini-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
-.mini-table th,.mini-table td{border:1px solid #ddd;padding:6px;text-align:left}
-.mini-table th{background:#0040dd;color:#fff}
-.drive-link-row{display:flex;gap:6px;margin-top:7px;align-items:center}
-.drive-link-row input{min-width:0;font-size:12px}
-.drive-open-btn{background:#4285f4;padding:7px 8px;font-size:11px;white-space:nowrap}
-@media(max-width:640px){.profile-grid{grid-template-columns:1fr}}
-@media(max-width:640px){.staff-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-form-grid .wide-mobile{grid-column:1/-1}}
-.profile-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:640px){.profile-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-detail-grid{grid-template-columns:1fr}.profile-hero{flex-direction:column}.profile-status{justify-content:flex-start}}
-.manager-nav{display:none;gap:6px;margin:0 0 10px;padding:6px;background:#eef2f7;border-radius:10px;overflow-x:auto}
-.manager-nav.show{display:flex}
-.manager-nav button{background:#fff;color:#1c1c1e;border:1px solid #d7dde7;white-space:nowrap}
-.manager-nav button.active{background:#0040dd;color:#fff;border-color:#0040dd}
-.profile-hero{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:14px;border-radius:10px;background:linear-gradient(135deg,#eef4ff,#f8fafc);border:1px solid #dbe7f7;margin-bottom:10px}
-.profile-identity b{display:block;font-size:18px;color:#1e293b}
-.profile-identity small{display:block;color:#64748b;margin-top:3px}
-.profile-status{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.profile-status span{padding:5px 8px;border-radius:999px;font-size:11px;font-weight:700}
-.profile-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
-.profile-kpi{padding:10px;border-radius:8px;border:1px solid #e2e8f0;background:#fff}
-.profile-kpi small{display:block;color:#64748b;font-weight:700;margin-bottom:4px}
-.profile-kpi strong{display:block;font-size:18px;color:#1e293b}
-.profile-section{margin-top:12px;padding:10px;background:#fff;border:1px solid #e2e8f0;border-radius:9px}
-.profile-section .sub{margin:0 0 8px;color:#334155}
-.profile-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.profile-detail{min-width:0;padding:9px;border-radius:7px;background:#f8fafc;border:1px solid #eef2f7;overflow-wrap:anywhere}
-.profile-detail small{display:block;color:#64748b;font-weight:700;margin-bottom:3px}
-.profile-detail b{color:#1e293b}
-.profile-actions{display:flex;gap:6px;flex-wrap:wrap}
-.profile-actions button{min-height:34px;padding:7px 9px;font-size:12px}
-.profile-table-wrap{overflow:auto}
-.profile-table-wrap table{min-width:650px}
-.manager-subnav{display:flex;gap:6px;margin:6px 0 10px}
-.manager-subnav button{background:#e8edf5;color:#334155}
-.manager-subnav button.active{background:#5856d6}
-.staff-search-row{display:flex;gap:8px;align-items:center;margin:8px 0}
-.staff-search-row input{font-size:15px;padding:10px 12px}
-.staff-search-result{font-size:12px;color:#64748b;white-space:nowrap}
-.staff-drop-zone{margin:8px 0;padding:12px;border:2px dashed #9bb7e7;border-radius:9px;background:#f5f8ff;color:#475569;text-align:center;font-size:13px;font-weight:600;transition:background .15s,border-color .15s}
-.staff-drop-zone:focus-visible,.staff-drop-zone.drag-over{outline:3px solid #bfdbfe;border-color:#0040dd;background:#eaf2ff}
-.staff-draggable{cursor:grab}
-.staff-draggable:active{cursor:grabbing}
-.staff-entry-hidden,.staff-registry-hidden{display:none!important}
-#roomWorkspace{display:block}
-#roomWorkspace.manager-hidden{display:none}
 </style>
 </head>
 <body>
@@ -152,7 +87,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <span class="badge">Secured</span>
     </div>
     <div class="row" style="flex-wrap:wrap">
-      <input id="emailInp" type="email" placeholder="Branch / Manager Email" style="flex:1.4;min-width:170px">
+      <input id="emailInp" type="email" value="annex@gmail.com" placeholder="Branch / Manager Email" style="flex:1.4;min-width:170px">
       <input id="staffTagInp" placeholder="Your Name" style="max-width:125px">
       <input id="passInp" type="password" placeholder="Password" style="flex:1;min-width:130px">
       <button type="button" class="b" id="loginBtn" style="flex:0 0 auto" onclick="loginBranch()">Login</button>
@@ -181,84 +116,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="toggleAuditLog()">Logs</button>
         <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="pullCloud(true)">Sync</button>
         <button type="button" class="r" style="padding:6px 10px;font-size:12px" onclick="logoutBranch()">Logout</button>
-      </div>
-    </div>
-
-    <div class="manager-nav" id="managerNav" role="tablist" aria-label="Manager sections">
-      <button type="button" id="managerTabSearch" class="active" role="tab" aria-selected="true" onclick="setManagerView('staff')">Staff Search</button>
-      <button type="button" id="managerTabDistribution" role="tab" aria-selected="false" onclick="setManagerView('distribution')">Room Distribution</button>
-      <button type="button" id="managerTabHistory" role="tab" aria-selected="false" onclick="setManagerView('history')">History & PDF</button>
-      <button type="button" id="managerTabLogs" role="tab" aria-selected="false" onclick="setManagerView('logs')">Audit Logs</button>
-    </div>
-
-    <div class="c staff-manager-card" id="staffDetailsCard" style="display:none">
-      <div class="top">
-        <div class="sub" style="border:0;margin:0;padding:0">Staff Details (Manager Only)</div>
-        <div class="row" style="margin:0">
-          <button type="button" class="expiry-alert-btn" id="expiryAlertBtn" style="padding:6px 10px;font-size:12px" onclick="showExpiryAlert()">Expiry Alert (0)</button>
-          <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="resetStaffForm()">Clear Form</button>
-        </div>
-      </div>
-      <div class="manager-subnav" role="tablist" aria-label="Staff records">
-        <button type="button" id="staffTabSearch" class="active" role="tab" aria-selected="true" onclick="setStaffManagerTab('search')">Search Saved Staff</button>
-        <button type="button" id="staffTabEntry" role="tab" aria-selected="false" onclick="setStaffManagerTab('entry')">Add / Edit Staff</button>
-      </div>
-      <div class="staff-search-row" id="staffSearchView">
-        <input type="search" id="staffSearchInput" placeholder="Search staff name..." autocomplete="off">
-        <span class="staff-search-result" id="staffSearchResult">0 records</span>
-      </div>
-      <div id="staffDropZone" class="staff-drop-zone" role="status" aria-live="polite">
-        Drag a staff row here to open the full profile, or use View 360.
-      </div>
-      <div id="staffEntryView" class="staff-entry-hidden">
-      <input type="hidden" id="staffRecordId">
-      <div class="staff-form-grid">
-        <div class="field"><label for="staffDetailName">Full Name *</label><input id="staffDetailName" placeholder="Full name"></div>
-        <div class="field"><label for="staffDetailPosition">Position</label><input id="staffDetailPosition" placeholder="Position"></div>
-        <div class="field"><label for="staffDetailPhone">Phone</label><input id="staffDetailPhone" type="tel" placeholder="Phone"></div>
-        <div class="field"><label for="staffDetailPassportNo">Passport Number</label><input id="staffDetailPassportNo" placeholder="Passport number"></div>
-        <div class="field"><label for="staffDetailPassportExpiry">Passport Expiry</label><input id="staffDetailPassportExpiry" type="date"></div>
-        <div class="field"><label for="staffDetailVisaExpiry">Visa / Work Permit Expiry</label><input id="staffDetailVisaExpiry" type="date"></div>
-        <div class="field"><label for="staffDetailNationality">Nationality</label><input id="staffDetailNationality" placeholder="Nationality"></div>
-        <div class="field wide-mobile"><label for="staffDetailNotes">Remarks</label><input id="staffDetailNotes" placeholder="Remarks"></div>
-        <div class="field"><label for="staffJoinDate">Employment Start Date</label><input id="staffJoinDate" type="date"></div>
-        <div class="field"><label for="staffBankName">Bank Name</label><input id="staffBankName" placeholder="Bank name"></div>
-        <div class="field"><label for="staffBankBranch">Bank Branch</label><input id="staffBankBranch" placeholder="Bank branch"></div>
-        <div class="field"><label for="staffBankAccountName">Account Holder Name</label><input id="staffBankAccountName" placeholder="Account holder name"></div>
-        <div class="field"><label for="staffBankAccountNo">Bank Account Number</label><input id="staffBankAccountNo" inputmode="numeric" autocomplete="off" placeholder="Account number"></div>
-      </div>
-      <div class="photo-row" style="margin-top:8px">
-        <div class="photo-box">
-          <label for="staffPassportPhoto">Passport Photo</label>
-          <div class="row" style="margin:0">
-            <img id="staffPassportPhotoPreview" class="photo-preview" alt="Passport preview">
-            <input id="staffPassportPhoto" type="file" accept="image/*" capture="environment" onchange="previewStaffPhoto('staffPassportPhoto','staffPassportPhotoPreview','staffPassportPhotoData')">
-          </div>
-          <div class="drive-link-row">
-            <input id="staffPassportDriveLink" type="url" placeholder="Google Drive passport link">
-            <button type="button" class="drive-open-btn" onclick="openDrivePhoto('staffPassportDriveLink')">Open</button>
-          </div>
-          <input type="hidden" id="staffPassportPhotoData">
-        </div>
-      </div>
-      <div class="row" style="margin-top:8px;margin-bottom:0">
-        <button type="button" class="g" style="flex:1" onclick="saveStaffDetail()">Save Staff Details</button>
-        <button type="button" class="gy" style="flex:1" onclick="resetStaffForm()">Cancel</button>
-      </div>
-      <div id="staffRegistryMsg" class="st-msg"></div>
-      </div>
-      <div class="staff-table-wrap" id="staffRegistryView">
-        <table>
-          <thead><tr><th>Name</th><th>Position</th><th>Passport Photo</th><th>Passport Expiry</th><th>Visa Expiry</th><th>Actions</th></tr></thead>
-          <tbody id="staffRegistryTable"><tr><td colspan="6">No staff details.</td></tr></tbody>
-        </table>
-      </div>
-      <div class="profile-box" id="staffProfileBox">
-        <div class="top">
-          <div class="sub" style="border:0;margin:0;padding:0" id="staffProfileTitle">Staff 360 Profile</div>
-          <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="closeStaffProfile()">Close</button>
-        </div>
-        <div id="staffProfileContent"></div>
       </div>
     </div>
 
@@ -300,7 +157,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div class="log-list" id="logView">No logs loaded.</div>
     </div>
 
-    <div id="roomWorkspace">
     <div class="c" id="flCard">
       <div class="top" style="margin-bottom:4px">
         <div class="row" style="margin:0">
@@ -371,12 +227,11 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       </div>
       <div id="hl"></div>
     </div>
-    </div>
   </div>
 </div>
 
 <script>
-const BUILD_STAMP = '2027-01-01T23:13:04+00:00';
+const BUILD_STAMP = '2026-12-31T21:21:00+09:00';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
   authDomain: "hotel-room-fb040.firebaseapp.com",
@@ -415,9 +270,7 @@ const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 let tx='',rO=0,rS=0,rE=0,uE=1,uL=1,uS=1,actKey='',hasCalc=false,namesLocked=true,autoResetInFlight=false,isAdminView=false;
 let manualAdj={},staffNotes={},staffCache=[],floorCache=[],historyCache=[],auditCache=[],session=null,hbTimer=null,countTimer=null;
 let presenceMap={},lastUpdatedAt='',lastLocalPatchAt=0,isApplyingRemote=false,hasPendingRemote=false,lastResultBackup=null,isSharing=false,shareGraceUntil=0;
-let knownFloorIds=new Set(),knownStaffIds=new Set(),lastEnteredKey='';
-let pendingStaffPhotos={};
-let staffRegistryLoadingKey='';
+let knownFloorIds=new Set(),knownStaffIds=new Set();
 window.__remoteLastResetDate='';
 const subPatchTimers=new Map(),subPatchBuf=new Map(),dirtyFloors=new Set(),dirtyHelps=new Set();
 const clientId=(()=>{try{let id=localStorage.getItem(CID_K);if(!id){id='c_'+Math.random().toString(36).slice(2,9);localStorage.setItem(CID_K,id)}return id}catch(_){return 'c_'+Math.random().toString(36).slice(2,9)}})();
@@ -463,485 +316,6 @@ function saveStaffName(bk,name){if(!bk||!name)return;try{localStorage.setItem(st
 function saveLocalSnapshot(stateObj){if(!session?.branchKey||isAdminViewActive())return;try{localStorage.setItem(localSnapKey(session.branchKey),JSON.stringify({state:stateObj,at:Date.now()}))}catch(_){}}
 function loadLocalSnapshot(bk){if(!bk)return null;try{return JSON.parse(localStorage.getItem(localSnapKey(bk))||'null')}catch(_){return null}}
 function clearBranchLocalCache(bk){if(!bk)return;try{localStorage.removeItem(localSnapKey(bk))}catch(_){}}
-
-function resetStaffForm(){
-  ['staffRecordId','staffDetailName','staffDetailPosition','staffDetailPhone','staffDetailPassportNo','staffDetailPassportExpiry','staffDetailVisaExpiry','staffDetailNationality','staffDetailNotes','staffJoinDate','staffBankName','staffBankBranch','staffBankAccountName','staffBankAccountNo','staffPassportPhotoData','staffPassportDriveLink'].forEach(id=>{if($(id))$(id).value=''});
-  if($('staffPassportPhoto'))$('staffPassportPhoto').value='';
-  if($('staffPassportPhotoPreview')){$('staffPassportPhotoPreview').src='';$('staffPassportPhotoPreview').style.display='none'}
-  pendingStaffPhotos={};
-  if($('staffRegistryMsg'))$('staffRegistryMsg').textContent='';
-}
-
-function normalizeDriveUrl(rawUrl){
-  const raw=String(rawUrl||'').trim();
-  if(!raw)return '';
-  if(!/^https?:\/\//i.test(raw))return '';
-  const match=raw.match(/(?:\/d\/|[?&]id=|\/open\?id=)([A-Za-z0-9_-]+)/);
-  if(match?.[1])return `https://drive.google.com/file/d/${match[1]}/preview`;
-  return raw;
-}
-
-function openDrivePhoto(inputId){
-  const url=normalizeDriveUrl($(inputId)?.value);
-  if(!url){$('staffRegistryMsg').textContent='Valid Google Drive link is required.';return}
-  window.open(url,'_blank','noopener,noreferrer');
-}
-
-async function previewStaffPhoto(inputId,previewId,dataId){
-  const input=$(inputId),file=input?.files?.[0];if(!file)return;
-  try{
-    const bitmap=await createImageBitmap(file);
-    if(file.size>12*1024*1024){throw new Error('Photo is too large')}
-    const maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
-    const canvas=document.createElement('canvas');
-    canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-    const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.72));
-    if(!blob)throw new Error('Photo compression failed');
-    pendingStaffPhotos.passport={blob,name:file.name};
-    const url=URL.createObjectURL(blob);
-    $(previewId).src=url;$(previewId).style.display='block';
-  }catch(_){$('staffRegistryMsg').textContent='Photo could not be processed.'}
-}
-
-async function loadStaffRegistry(){
-  if(!isAdminViewActive()||!session?.branchKey)return;
-  const branchKey=session.branchKey;
-  if(staffRegistryLoadingKey===branchKey)return;
-  staffRegistryLoadingKey=branchKey;
-  try{
-    const d=await rtdbReq(`staff_hr/${encodeURIComponent(branchKey)}`);
-    if(!isAdminViewActive()||session?.branchKey!==branchKey)return;
-    staffRegistryCache=d&&typeof d==='object'?d:{};
-    if(!$('staffProfileBox')?.classList.contains('show')&&$('staffDropZone'))$('staffDropZone').textContent=`${session.branchName}: drag a staff row here to open the full profile, or use View 360.`;
-    renderStaffRegistry();
-  }catch(_){
-    if(!isAdminViewActive()||session?.branchKey!==branchKey)return;
-    staffRegistryCache={};
-    renderStaffRegistry();
-    if($('staffDropZone'))$('staffDropZone').textContent=`Could not load staff records for ${session.branchName}.`;
-    if($('staffRegistryMsg'))$('staffRegistryMsg').textContent='Staff details could not be loaded.';
-  }finally{
-    if(staffRegistryLoadingKey===branchKey)staffRegistryLoadingKey='';
-  }
-}
-
-function toObjectMap(value){
-  if(!value)return {};
-  if(Array.isArray(value)){
-    const out={};value.forEach((x,i)=>{if(x)out[x.id||`item_${i}`]=x});return out;
-  }
-  return typeof value==='object'?value:{};
-}
-
-function expiryClass(dateStr){
-  if(!dateStr)return 'expiry-ok';
-  const end=new Date(dateStr+'T23:59:59');
-  if(Number.isNaN(end.getTime()))return 'expiry-ok';
-  const days=(end.getTime()-Date.now())/86400000;
-  if(days<0)return 'expiry-expired';
-  if(days<=60)return 'expiry-soon';
-  return 'expiry-ok';
-}
-
-function expiryText(dateStr){
-  if(!dateStr)return '-';
-  const cls=expiryClass(dateStr);
-  return `<span class="${cls}">${escHtml(dateStr)}</span>`;
-}
-
-function getExpiryStatus(dateStr){
-  if(!dateStr)return {state:'none',days:null};
-  const end=new Date(dateStr+'T23:59:59');
-  if(Number.isNaN(end.getTime()))return {state:'none',days:null};
-  const days=Math.ceil((end.getTime()-Date.now())/86400000);
-  if(days<0)return {state:'expired',days};
-  if(days<=60)return {state:'soon',days};
-  return {state:'valid',days};
-}
-
-function getExpiryAlertItems(){
-  return Object.entries(staffRegistryCache||{}).flatMap(([id,staff])=>{
-    const items=[];
-    [['Passport',staff.passportExpiry],['Visa / Work Permit',staff.visaExpiry]].forEach(([label,dateStr])=>{
-      const status=getExpiryStatus(dateStr);
-      if(status.state==='expired'||status.state==='soon')items.push({id,name:staff.name||'Staff',label,date:dateStr||'-',...status});
-    });
-    return items;
-  }).sort((a,b)=>(a.days??0)-(b.days??0)||a.name.localeCompare(b.name));
-}
-
-function updateExpiryAlertButton(){
-  const btn=$('expiryAlertBtn');if(!btn)return;
-  const items=getExpiryAlertItems();
-  btn.textContent=`Expiry Alert (${items.length})`;
-  btn.classList.toggle('clear',items.length===0);
-  btn.title=items.length?'One click: view expired and soon-expiring documents':'No expired or soon-expiring documents';
-}
-
-function showExpiryAlert(){
-  const items=getExpiryAlertItems();
-  if(!items.length){
-    alert('No expired or soon-expiring passport or visa/work permit found.');
-    return;
-  }
-  const lines=items.map(x=>{
-    const detail=x.state==='expired'?'Expired':`${x.days} day(s) left`;
-    return `${x.name} — ${x.label}: ${x.date} (${detail})`;
-  });
-  alert('Expiry Alert\n\n'+lines.join('\n'));
-}
-
-function renderStaffRegistry(){
-  const tb=$('staffRegistryTable');if(!tb)return;
-  const allRecords=Object.entries(staffRegistryCache||{}).map(([id,x])=>({id,...x}));
-  const query=( $('staffSearchInput')?.value||'').trim().toLowerCase();
-  const records=allRecords.filter(x=>{
-    if(!query)return true;
-    return [x.name]
-      .some(value=>String(value||'').toLowerCase().includes(query));
-  }).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
-  updateExpiryAlertButton();
-  tb.innerHTML='';
-  if($('staffSearchResult'))$('staffSearchResult').textContent=`${records.length} of ${allRecords.length} records`;
-  if(!records.length){tb.innerHTML=`<tr><td colspan="6">${query?'No staff matched your search.':'No staff details.'}</td></tr>`;return}
-  records.forEach(x=>{
-    const tr=mk('tr',{draggable:true,className:'staff-draggable'});
-    tr.addEventListener('dragstart',event=>{
-      event.dataTransfer?.setData('text/plain',x.id);
-      if(event.dataTransfer)event.dataTransfer.effectAllowed='copy';
-    });
-    const passportDrivePreview=normalizeDriveUrl(x.passportDriveLink);
-    const passportPhoto=passportDrivePreview
-      ? `<a href="${escHtml(passportDrivePreview)}" target="_blank" rel="noopener noreferrer">${x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'Open Passport'}</a>`
-      : (x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'-');
-    tr.append(
-      mk('td',{innerHTML:`<b>${escHtml(x.name||'-')}</b><br><small>${escHtml(x.phone||'')}${x.nationality?' · '+escHtml(x.nationality):''}</small>`}),
-      mk('td',{innerHTML:escHtml(x.position||'-')}),
-      mk('td',{innerHTML:passportPhoto}),
-      mk('td',{innerHTML:expiryText(x.passportExpiry)}),
-      mk('td',{innerHTML:expiryText(x.visaExpiry)}),
-      mk('td',{innerHTML:''})
-    );
-    const actions=tr.lastElementChild;
-    const view=bt('b','View 360',()=>showStaffProfile(x));view.style.marginRight='4px';view.style.padding='6px 8px';view.style.fontSize='11px';
-    const edit=bt('p','Edit',()=>editStaffDetail(x));edit.style.marginRight='4px';edit.style.padding='6px 8px';edit.style.fontSize='11px';
-    const del=bt('r','Delete',()=>deleteStaffDetail(x.id));del.style.padding='6px 8px';del.style.fontSize='11px';
-    actions.append(view,edit,del);tb.append(tr);
-  })
-}
-
-function closeStaffProfile(){
-  $('staffProfileBox')?.classList.remove('show');
-  $('staffProfileContent').innerHTML='';
-  if($('staffDropZone'))$('staffDropZone').textContent='Drag a staff row here to open the full profile, or use View 360.';
-}
-
-async function persistStaffProfileRecord(id,previousJson=''){
-  const record=staffRegistryCache[id];if(!record)return;
-  const branchKey=session?.branchKey;
-  if(!branchKey)return;
-  record.updatedAt=new Date().toISOString();record.updatedBy=session?.email||'manager';
-  try{
-    if(branchKey)await rtdbReq(`staff_hr/${encodeURIComponent(branchKey)}/${encodeURIComponent(id)}`,'PUT',record);
-    if(session?.branchKey!==branchKey)return;
-    renderStaffRegistry();
-    showStaffProfile(record);
-    $('staffRegistryMsg').textContent='Staff profile record saved.';
-  }catch(_){
-    if(previousJson){
-      try{staffRegistryCache[id]=JSON.parse(previousJson)}catch(_){}
-    }
-    renderStaffRegistry();
-    $('staffRegistryMsg').textContent='Profile save failed. Check Firebase permissions.';
-  }
-}
-
-async function addEmploymentRecord(id){
-  if(!isAdminViewActive()||!id||!staffRegistryCache[id])return;
-  const branchKey=$('profileEmpBranch')?.value||session?.branchKey;
-  const startDate=$('profileEmpStart')?.value||'';
-  if(!branchKey||!startDate){$('staffRegistryMsg').textContent='Branch and start date are required.';return}
-  const record=staffRegistryCache[id];
-  const previousJson=JSON.stringify(record);
-  record.employmentHistory=toObjectMap(record.employmentHistory);
-  const key=uid('emp');
-  record.employmentHistory[key]={branchKey,branchName:BRANCH_LIST.find(b=>b.key===branchKey)?.name||branchKey,position:$('profileEmpPosition')?.value.trim()||record.position||'',startDate,endDate:$('profileEmpEnd')?.value||'',addedAt:new Date().toISOString()};
-  if(!record.joinDate)record.joinDate=startDate;
-  await persistStaffProfileRecord(id,previousJson);
-}
-
-async function addSalaryRecord(id){
-  if(!isAdminViewActive()||!id||!staffRegistryCache[id])return;
-  const month=$('profileSalaryMonth')?.value||'';
-  const amountValue=$('profileSalaryAmount')?.value||'';
-  const amount=Number(amountValue);
-  if(!month||!amountValue||!Number.isFinite(amount)||amount<0){$('staffRegistryMsg').textContent='Salary month and valid amount are required.';return}
-  const branchKey=$('profileSalaryBranch')?.value||session?.branchKey;
-  const record=staffRegistryCache[id];
-  const previousJson=JSON.stringify(record);
-  record.salaryHistory=toObjectMap(record.salaryHistory);
-  const key=uid('pay');
-  record.salaryHistory[key]={branchKey,branchName:BRANCH_LIST.find(b=>b.key===branchKey)?.name||branchKey,month,amount,currency:$('profileSalaryCurrency')?.value||'JPY',paidDate:$('profileSalaryPaid')?.value||'',note:$('profileSalaryNote')?.value.trim()||'',addedAt:new Date().toISOString()};
-  await persistStaffProfileRecord(id,previousJson);
-}
-
-async function addTransportRecord(id){
-  if(!isAdminViewActive()||!id||!staffRegistryCache[id])return;
-  const month=$('profileTransportMonth')?.value||'';
-  const amountValue=$('profileTransportAmount')?.value||'';
-  const amount=Number(amountValue);
-  if(!month||!amountValue||!Number.isFinite(amount)||amount<0){$('staffRegistryMsg').textContent='Transportation month and valid amount are required.';return}
-  const branchKey=$('profileTransportBranch')?.value||session?.branchKey;
-  const record=staffRegistryCache[id];
-  const previousJson=JSON.stringify(record);
-  record.transportHistory=toObjectMap(record.transportHistory);
-  const key=uid('transport');
-  record.transportHistory[key]={
-    branchKey,
-    branchName:BRANCH_LIST.find(b=>b.key===branchKey)?.name||branchKey,
-    month,
-    amount,
-    currency:$('profileTransportCurrency')?.value||'JPY',
-    paidDate:$('profileTransportPaid')?.value||'',
-    note:$('profileTransportNote')?.value.trim()||'',
-    addedAt:new Date().toISOString()
-  };
-  await persistStaffProfileRecord(id,previousJson);
-}
-
-function formatMoney(value,currency){
-  const amount=Number(value)||0;
-  try{return new Intl.NumberFormat('en-US',{style:'currency',currency:currency||'JPY',maximumFractionDigits:0}).format(amount)}
-  catch(_){return `${amount} ${(currency||'JPY')}`}
-}
-
-function branchOptions(selected){
-  return BRANCH_LIST.map(b=>`<option value="${escHtml(b.key)}" ${b.key===selected?'selected':''}>${escHtml(b.name)}</option>`).join('');
-}
-
-function showStaffProfile(x,loadFresh=true){
-  const box=$('staffProfileBox'),content=$('staffProfileContent');if(!box||!content)return;
-  if($('staffDropZone'))$('staffDropZone').textContent=`Selected: ${x.name||'Staff'} · Full profile shown below. Drag another staff row here to switch.`;
-  $('staffProfileTitle').textContent=`360 Profile — ${x.name||'Staff'}`;
-  const employment=Object.entries(toObjectMap(x.employmentHistory)).map(([id,v])=>({id,...v})).sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||''));
-  const salary=Object.entries(toObjectMap(x.salaryHistory)).map(([id,v])=>({id,...v})).sort((a,b)=>(b.paidDate||b.month||'').localeCompare(a.paidDate||a.month||''));
-  const transport=Object.entries(toObjectMap(x.transportHistory)).map(([id,v])=>({id,...v})).sort((a,b)=>(b.paidDate||b.month||'').localeCompare(a.paidDate||a.month||''));
-  const empRows=employment.length?employment.map(v=>{
-    const branch=BRANCH_LIST.find(b=>b.key===v.branchKey)?.name||v.branchName||v.branchKey||'-';
-    return `<tr><td>${escHtml(branch)}</td><td>${escHtml(v.position||'-')}</td><td>${escHtml(v.startDate||'-')}</td><td>${escHtml(v.endDate||'Current')}</td></tr>`;
-  }).join(''):'<tr><td colspan="4">No branch history.</td></tr>';
-  const salaryRows=salary.length?salary.map(v=>{
-    const branch=BRANCH_LIST.find(b=>b.key===v.branchKey)?.name||v.branchName||v.branchKey||'-';
-    return `<tr><td>${escHtml(v.month||'-')}</td><td>${escHtml(branch)}</td><td>${escHtml(formatMoney(v.amount,v.currency))}</td><td>${escHtml(v.paidDate||'-')}</td><td>${escHtml(v.note||'-')}</td></tr>`;
-  }).join(''):'<tr><td colspan="5">No salary records.</td></tr>';
-  const transportRows=transport.length?transport.map(v=>{
-    const branch=BRANCH_LIST.find(b=>b.key===v.branchKey)?.name||v.branchName||v.branchKey||'-';
-    return `<tr><td>${escHtml(v.month||'-')}</td><td>${escHtml(branch)}</td><td>${escHtml(formatMoney(v.amount,v.currency))}</td><td>${escHtml(v.paidDate||'-')}</td><td>${escHtml(v.note||'-')}</td></tr>`;
-  }).join(''):'<tr><td colspan="5">No transportation records.</td></tr>';
-  let workDays=0,workOut=0,workStay=0,workEco=0,workTotal=0;
-  getDeduplicatedHistory().forEach(h=>{
-    const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');
-    const match=rows.find(r=>String(r.name||'').toLowerCase()===String(x.name||'').toLowerCase());
-    if(!match)return;
-    workDays+=1;workOut+=Number(match.o)||0;workStay+=Number(match.s)||0;workEco+=Number(match.e)||0;workTotal+=Number(match.total)||0;
-  });
-  const salaryTotals=new Map();
-  salary.forEach(v=>{
-    const currency=v.currency||'JPY';
-    salaryTotals.set(currency,(salaryTotals.get(currency)||0)+(Number(v.amount)||0));
-  });
-  const salarySummary=[...salaryTotals.entries()].map(([currency,total])=>formatMoney(total,currency)).join(' · ')||'No payments';
-  const transportTotals=new Map();
-  transport.forEach(v=>{
-    const currency=v.currency||'JPY';
-    transportTotals.set(currency,(transportTotals.get(currency)||0)+(Number(v.amount)||0));
-  });
-  const transportSummary=[...transportTotals.entries()].map(([currency,total])=>formatMoney(total,currency)).join(' · ')||'No payments';
-  const passportStatus=getExpiryStatus(x.passportExpiry);
-  const visaStatus=getExpiryStatus(x.visaExpiry);
-  const statusBadge=status=>{
-    if(status.state==='expired')return '<span class="expiry-expired">Expired</span>';
-    if(status.state==='soon')return `<span class="expiry-soon">${status.days} days left</span>`;
-    if(status.state==='valid')return `<span class="expiry-ok">Valid</span>`;
-    return '<span class="expiry-ok">Not set</span>';
-  };
-  const photoLink=(url,label)=>{
-    const previewUrl=normalizeDriveUrl(url);
-    return previewUrl?`<a href="${escHtml(previewUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(label)}: Open</a>`:'-';
-  };
-  content.innerHTML=`
-    <div class="profile-hero">
-      <div class="profile-identity">
-        <b>${escHtml(x.name||'Staff')}</b>
-        <small>${escHtml(x.position||'Position not set')} · ${escHtml(x.nationality||'Nationality not set')}</small>
-      </div>
-      <div class="profile-status">${statusBadge(passportStatus)}${statusBadge(visaStatus)}</div>
-    </div>
-    <div class="profile-kpis">
-      <div class="profile-kpi"><small>Work Days</small><strong>${workDays}</strong></div>
-      <div class="profile-kpi"><small>Total Rooms</small><strong>${workTotal}</strong></div>
-      <div class="profile-kpi"><small>Out / Stay / Eco</small><strong>${workOut} / ${workStay} / ${workEco}</strong></div>
-      <div class="profile-kpi"><small>Salary Paid</small><strong style="font-size:14px">${escHtml(salarySummary)}</strong></div>
-      <div class="profile-kpi"><small>Transport Paid</small><strong style="font-size:14px">${escHtml(transportSummary)}</strong></div>
-    </div>
-    <div class="profile-section">
-      <div class="sub">Personal & Identity Details</div>
-      <div class="profile-detail-grid">
-        <div class="profile-detail"><small>Phone</small><b>${escHtml(x.phone||'-')}</b></div>
-        <div class="profile-detail"><small>Nationality</small><b>${escHtml(x.nationality||'-')}</b></div>
-        <div class="profile-detail"><small>Joining Date</small><b>${escHtml(x.joinDate||'-')}</b></div>
-        <div class="profile-detail"><small>Passport Number</small><b>${escHtml(x.passportNumber||'-')}</b></div>
-        <div class="profile-detail"><small>Passport Expiry</small><b>${escHtml(x.passportExpiry||'-')}</b></div>
-        <div class="profile-detail"><small>Passport Photo</small><b>${photoLink(x.passportDriveLink,'Passport')}${x.passportPhoto?` · <a href="${escHtml(x.passportPhoto)}" target="_blank" rel="noopener noreferrer">Stored photo</a>`:''}</b></div>
-        <div class="profile-detail"><small>Visa / Work Permit Expiry</small><b>${escHtml(x.visaExpiry||'-')}</b></div>
-        <div class="profile-detail"><small>Remarks</small><b>${escHtml(x.notes||'-')}</b></div>
-        <div class="profile-detail"><small>Position</small><b>${escHtml(x.position||'-')}</b></div>
-      </div>
-      <div class="profile-actions" style="margin-top:8px"><button type="button" class="p" onclick="editStaffDetail(staffRegistryCache['${escHtml(x.id)}'])">Edit Staff Details</button></div>
-    </div>
-    <div class="profile-section">
-      <div class="sub">Bank Account Details</div>
-      <div class="profile-detail-grid">
-        <div class="profile-detail"><small>Bank Name</small><b>${escHtml(x.bankName||'-')}</b></div>
-        <div class="profile-detail"><small>Bank Branch</small><b>${escHtml(x.bankBranch||'-')}</b></div>
-        <div class="profile-detail"><small>Account Holder</small><b>${escHtml(x.bankAccountName||'-')}</b></div>
-        <div class="profile-detail"><small>Account Number</small><b>${escHtml(x.bankAccountNo||'-')}</b></div>
-      </div>
-    </div>
-    <div class="profile-section">
-      <div class="sub">Branch Employment History</div>
-      <div class="profile-grid">
-        <div class="field"><label for="profileEmpBranch">Branch</label><select id="profileEmpBranch">${branchOptions(session.branchKey)}</select></div>
-        <div class="field"><label for="profileEmpPosition">Position</label><input id="profileEmpPosition" value="${escHtml(x.position||'')}"></div>
-        <div class="field"><label for="profileEmpStart">Start Date</label><input id="profileEmpStart" type="date" value="${escHtml(x.joinDate||'')}"></div>
-        <div class="field"><label for="profileEmpEnd">End Date (optional)</label><input id="profileEmpEnd" type="date"></div>
-        <div class="field wide"><button type="button" class="g" onclick="addEmploymentRecord('${escHtml(x.id)}')">Add Employment Record</button></div>
-      </div>
-      <div class="profile-table-wrap"><table class="mini-table"><thead><tr><th>Branch</th><th>Position</th><th>Start</th><th>End</th></tr></thead><tbody>${empRows}</tbody></table></div>
-    </div>
-    <div class="profile-section">
-      <div class="sub">Salary Payment History</div>
-      <div class="profile-grid">
-        <div class="field"><label for="profileSalaryMonth">Salary Month</label><input id="profileSalaryMonth" type="month"></div>
-        <div class="field"><label for="profileSalaryBranch">Branch</label><select id="profileSalaryBranch">${branchOptions(session.branchKey)}</select></div>
-        <div class="field"><label for="profileSalaryAmount">Amount</label><input id="profileSalaryAmount" type="number" min="0"></div>
-        <div class="field"><label for="profileSalaryCurrency">Currency</label><select id="profileSalaryCurrency"><option value="JPY">JPY</option><option value="NPR">NPR</option><option value="USD">USD</option></select></div>
-        <div class="field"><label for="profileSalaryPaid">Paid Date</label><input id="profileSalaryPaid" type="date"></div>
-        <div class="field"><label for="profileSalaryNote">Note</label><input id="profileSalaryNote" placeholder="Cash / bank / note"></div>
-        <div class="field wide"><button type="button" class="g" onclick="addSalaryRecord('${escHtml(x.id)}')">Add Salary Record</button></div>
-      </div>
-      <div class="profile-table-wrap"><table class="mini-table"><thead><tr><th>Month</th><th>Branch</th><th>Salary</th><th>Paid Date</th><th>Note</th></tr></thead><tbody>${salaryRows}</tbody></table></div>
-    </div>
-    <div class="profile-section">
-      <div class="sub">Transportation Allowance History</div>
-      <div class="profile-grid">
-        <div class="field"><label for="profileTransportMonth">Month</label><input id="profileTransportMonth" type="month"></div>
-        <div class="field"><label for="profileTransportBranch">Branch</label><select id="profileTransportBranch">${branchOptions(session.branchKey)}</select></div>
-        <div class="field"><label for="profileTransportAmount">Amount</label><input id="profileTransportAmount" type="number" min="0" step="0.01"></div>
-        <div class="field"><label for="profileTransportCurrency">Currency</label><select id="profileTransportCurrency"><option value="JPY">JPY</option><option value="NPR">NPR</option><option value="USD">USD</option></select></div>
-        <div class="field"><label for="profileTransportPaid">Paid Date</label><input id="profileTransportPaid" type="date"></div>
-        <div class="field"><label for="profileTransportNote">Note</label><input id="profileTransportNote" placeholder="Transport / commute / note"></div>
-        <div class="field wide"><button type="button" class="g" onclick="addTransportRecord('${escHtml(x.id)}')">Add Transportation Record</button></div>
-      </div>
-      <div class="profile-table-wrap"><table class="mini-table"><thead><tr><th>Month</th><th>Branch</th><th>Allowance</th><th>Paid Date</th><th>Note</th></tr></thead><tbody>${transportRows}</tbody></table></div>
-    </div>
-  `;
-  box.classList.add('show');
-  box.scrollIntoView({behavior:'smooth',block:'start'});
-  if(loadFresh&&navigator.onLine){
-    const profileId=x.id;
-    loadHistory().then(()=>{
-      if($('staffProfileBox')?.classList.contains('show'))showStaffProfile(staffRegistryCache[profileId]||x,false);
-    });
-  }
-}
-
-function editStaffDetail(x){
-  pendingStaffPhotos={};
-  setStaffManagerTab('entry');
-  $('staffRecordId').value=x.id||'';
-  $('staffDetailName').value=x.name||'';$('staffDetailPosition').value=x.position||'';$('staffDetailPhone').value=x.phone||'';
-  $('staffDetailPassportNo').value=x.passportNumber||'';
-  $('staffDetailPassportExpiry').value=x.passportExpiry||'';$('staffDetailVisaExpiry').value=x.visaExpiry||'';$('staffDetailNationality').value=x.nationality||'';$('staffDetailNotes').value=x.notes||'';
-  $('staffJoinDate').value=x.joinDate||'';
-  $('staffBankName').value=x.bankName||'';$('staffBankBranch').value=x.bankBranch||'';$('staffBankAccountName').value=x.bankAccountName||'';$('staffBankAccountNo').value=x.bankAccountNo||'';
-  $('staffPassportPhotoData').value=x.passportPhoto||'';
-  $('staffPassportDriveLink').value=x.passportDriveLink||'';
-  if(x.passportPhoto){$('staffPassportPhotoPreview').src=x.passportPhoto;$('staffPassportPhotoPreview').style.display='block'}else{$('staffPassportPhotoPreview').style.display='none'}
-  $('staffDetailsCard').scrollIntoView({behavior:'smooth',block:'start'});
-  $('staffRegistryMsg').textContent='Editing: '+(x.name||'Staff');
-}
-
-async function saveStaffDetail(){
-  if(!isAdminViewActive()||!session?.branchKey)return;
-  const branchKey=session.branchKey;
-  const id=$('staffRecordId').value||uid('staff');
-  const formSnapshot={
-    name:$('staffDetailName').value.trim(),
-    position:$('staffDetailPosition').value.trim(),
-    phone:$('staffDetailPhone').value.trim(),
-    joinDate:$('staffJoinDate').value,
-    passportNumber:$('staffDetailPassportNo').value.trim(),
-    passportExpiry:$('staffDetailPassportExpiry').value,
-    visaExpiry:$('staffDetailVisaExpiry').value,
-    nationality:$('staffDetailNationality').value.trim(),
-    notes:$('staffDetailNotes').value.trim(),
-    bankName:$('staffBankName').value.trim(),
-    bankBranch:$('staffBankBranch').value.trim(),
-    bankAccountName:$('staffBankAccountName').value.trim(),
-    bankAccountNo:$('staffBankAccountNo').value.trim(),
-    passportDriveLink:normalizeDriveUrl($('staffPassportDriveLink')?.value)
-  };
-  if(!formSnapshot.name){$('staffRegistryMsg').textContent='Full name is required.';$('staffDetailName').focus();return}
-  const cachedRecord=staffRegistryCache[id]||{};
-  let passportPhoto=$('staffPassportPhotoData').value||cachedRecord.passportPhoto||'';
-  let passportPhotoPath=cachedRecord.passportPhotoPath||'';
-  try{
-    if(pendingStaffPhotos.passport){
-      const path=`staff_photos/${encodeURIComponent(branchKey)}/${encodeURIComponent(id)}/passport.jpg`;
-      passportPhoto=await window.firebaseStorageApi.upload(path,pendingStaffPhotos.passport.blob,'image/jpeg');
-      passportPhotoPath=path;
-    }
-  }catch(_){
-    $('staffRegistryMsg').textContent='Photo upload failed. Check Firebase Storage permissions.';
-    return;
-  }
-  const record={
-    name:formSnapshot.name,position:formSnapshot.position,phone:formSnapshot.phone,
-    joinDate:formSnapshot.joinDate,
-    bankName:formSnapshot.bankName,
-    bankBranch:formSnapshot.bankBranch,
-    bankAccountName:formSnapshot.bankAccountName,
-    bankAccountNo:formSnapshot.bankAccountNo,
-    passportNumber:formSnapshot.passportNumber,passportExpiry:formSnapshot.passportExpiry,
-    visaExpiry:formSnapshot.visaExpiry,nationality:formSnapshot.nationality,
-    notes:formSnapshot.notes,passportPhoto,passportPhotoPath,
-    passportDriveLink:formSnapshot.passportDriveLink,
-    employmentHistory:cachedRecord.employmentHistory||{},salaryHistory:cachedRecord.salaryHistory||{},transportHistory:cachedRecord.transportHistory||{},
-    updatedAt:new Date().toISOString(),updatedBy:session.email||'manager'
-  };
-  $('staffRegistryMsg').textContent='Saving...';
-  try{
-    await rtdbReq(`staff_hr/${encodeURIComponent(branchKey)}/${encodeURIComponent(id)}`,'PUT',record);
-    if(session?.branchKey!==branchKey)return;
-    staffRegistryCache[id]=record;renderStaffRegistry();resetStaffForm();$('staffRegistryMsg').textContent='Staff details saved.';
-  }catch(_){$('staffRegistryMsg').textContent='Save failed. Check Firebase permissions.'}
-}
-
-async function deleteStaffDetail(id){
-  if(!isAdminViewActive()||!id)return;
-  if(!confirm('यो staff को सबै saved details delete गर्ने हो?'))return;
-  const branchKey=session?.branchKey;
-  if(!branchKey)return;
-  try{
-    const record=staffRegistryCache[id]||{};
-    await window.firebaseStorageApi.delete(record.passportPhotoPath);
-    await rtdbReq(`staff_hr/${encodeURIComponent(branchKey)}/${encodeURIComponent(id)}`,'DELETE');
-    if(session?.branchKey!==branchKey)return;
-    delete staffRegistryCache[id];renderStaffRegistry();resetStaffForm();$('staffRegistryMsg').textContent='Staff details deleted.';
-  }catch(_){$('staffRegistryMsg').textContent='Delete failed.'}
-}
 
 let backGuardArmed=false;
 function armBackGuard(){if(backGuardArmed)return;backGuardArmed=true;try{history.pushState({rmApp:1},'',location.href)}catch(_){}window.addEventListener('popstate',()=>{if(!session)return;try{history.pushState({rmApp:1},'',location.href)}catch(_){}ensureResultBoxVisible();if($('syncStatus'))$('syncStatus').textContent='Back blocked (Safe)'})}
@@ -996,7 +370,7 @@ function loadQueue(){try{const arr=JSON.parse(localStorage.getItem(QUEUE_K)||'[]
 function saveQueue(qArr){try{localStorage.setItem(QUEUE_K,JSON.stringify(qArr.slice(-80)))}catch(_){}}
 function enqueueOp(path,method,body){
   if(isAdminViewActive())return;
-  const qArr=loadQueue().filter(x=>!(x.path===path&&x.method===method&&method!=='DELETE'));
+  const qArr=loadQueue().filter(x=>!(x.path===path&&(method==='PUT'||method==='PATCH'||x.method==='DELETE')));
   qArr.push({branchKey:session?.branchKey||'',path,method,body,at:Date.now()});
   saveQueue(qArr);
 }
@@ -1020,7 +394,7 @@ const namesBackupKey=()=>session?`rm_names_bak_${session.branchKey}`:'';
 function saveNamesBackup(){if(!session||isAdminViewActive())return;try{localStorage.setItem(namesBackupKey(),JSON.stringify({f:sortFloorList(floorCache),s:sortStaffList(staffCache)}))}catch(_){}}
 function loadNamesBackup(){if(!session)return null;try{return JSON.parse(localStorage.getItem(namesBackupKey())||'null')}catch(_){return null}}
 function hasActiveTyping(){const el=document.activeElement;return !!(el&&$('appBox').contains(el)&&(el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='TEXTAREA')&&!el.readOnly)}
-function applyNamesLockUI(){const btn=$('bLockNames');if(btn){btn.textContent=namesLocked?'Names: LOCKED':'Names: UNLOCKED';btn.classList.toggle('unlocked',!namesLocked)}const lock=namesLocked||isAdminViewActive();qa('.fn, .sn').forEach(inp=>{inp.readOnly=lock;inp.classList.toggle('locked-name',lock)});qa('.ob,.sb,.sf,.mx').forEach(el=>{el.disabled=lock})}
+function applyNamesLockUI(){const btn=$('bLockNames');if(btn){btn.textContent=namesLocked?'Names: LOCKED':'Names: UNLOCKED';btn.classList.toggle('unlocked',!namesLocked)}qa('.fn, .sn').forEach(inp=>{inp.readOnly=namesLocked||isAdminViewActive();inp.classList.toggle('locked-name',namesLocked||isAdminViewActive())})}
 function toggleNamesLock(){
   if(isAdminViewActive())return;
   if(namesLocked){
@@ -1043,9 +417,9 @@ async function flushSubPatch(subPath){clearTimeout(subPatchTimers.get(subPath));
 function sendSubPatch(subPath,obj,immediate=false){if(!session||isAdminViewActive()||isApplyingRemote)return;lastLocalPatchAt=Date.now();saveLocalSnapshot(snapshotState());if(obj===null)subPatchBuf.set(subPath,null);else{const prev=subPatchBuf.get(subPath);subPatchBuf.set(subPath,{...(prev&&typeof prev==='object'?prev:{}),...obj})}$('syncStatus').textContent='Saving...';if(immediate){flushSubPatch(subPath);return}clearTimeout(subPatchTimers.get(subPath));subPatchTimers.set(subPath,setTimeout(()=>flushSubPatch(subPath),160))}
 
 function writeAudit(action){if(!session||isAdminViewActive())return;const entry={by:session.staffName||actorKey(),action,at:new Date().toISOString()},path=`branch_rooms/${encodeURIComponent(session.branchKey)}/audit/${uid('al')}`;if(!navigator.onLine){enqueueOp(path,'PUT',entry);return}rtdbReq(path,'PUT',entry).catch(()=>{})}
-function toggleAuditLog(){const b=$('logBox');b.classList.toggle('show');if(b.classList.contains('show'))loadAuditLog();else if(isAdminViewActive())setManagerView('staff')}
+function toggleAuditLog(){const b=$('logBox');b.classList.toggle('show');if(b.classList.contains('show'))loadAuditLog()}
 async function loadAuditLog(){if(!session||!navigator.onLine)return;try{const d=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/audit`);const entries=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];auditCache=entries.slice(0,30);const el=$('logView');if(!auditCache.length){el.textContent='No audit logs yet.';return}el.innerHTML='';auditCache.forEach(x=>{const row=mk('div',{className:'log-item'}),left=mk('span');left.append(mk('b',{textContent:x.by||'Staff'}),` — ${x.action||''}`);row.append(left,mk('span',{className:'log-meta',textContent:x.at?new Date(x.at).toLocaleTimeString():''}));el.append(row)})}catch(_){$('logView').textContent='Audit log load failed.'}}
-function validateFloors(){const msgs=[];qa('.fr').forEach(r=>{const name=q('.fn',r)?.value.trim()||'Floor',o=clampNonNeg(q('.fo',r)?.value),s=clampNonNeg(q('.fs',r)?.value),lo=clampNonNeg(q('.flo',r)?.value),dd=clampNonNeg(q('.fdd',r)?.value);const badLO=uL&&lo>o,badSD=uS&&dd>s;r.classList.toggle('warn-f',badLO||badSD);if(badLO)msgs.push(`${name}: LO (${lo}) > Out (${o})`);if(badSD)msgs.push(`${name}: DD (${dd}) > Stay (${s})`)});const wb=$('valWarn');if(!wb)return;if(msgs.length){wb.style.display='block';wb.textContent='Validation Warning: '+msgs.join(' | ')}else{wb.style.display='none';wb.textContent=''}}
+function validateFloors(){const msgs=[];qa('.fr').forEach(r=>{const name=q('.fn',r)?.value.trim()||'Floor',o=clampNonNeg(q('.fo',r)?.value),s=clampNonNeg(q('.fs',r)?.value),e=clampNonNeg(q('.fe',r)?.value),lo=clampNonNeg(q('.flo',r)?.value),dd=clampNonNeg(q('.fdd',r)?.value);const badLO=uL&&lo>o,badSD=uS&&((dd+(uE?e:0))>s);r.classList.toggle('warn-f',badLO||badSD);if(badLO)msgs.push(`${name}: LO (${lo}) > Out (${o})`);if(badSD)msgs.push(`${name}: DD${uE?'+Eco':''} (${dd+(uE?e:0)}) > Stay (${s})`)});const wb=$('valWarn');if(!wb)return;if(msgs.length){wb.style.display='block';wb.textContent='Validation Warning: '+msgs.join(' | ')}else{wb.style.display='none';wb.textContent=''}}
 
 function migrateState(d){
   const base=defaultState();
@@ -1076,6 +450,7 @@ function stopPresenceLoop(){clearInterval(hbTimer);hbTimer=null}
 function backupResultBox(){if(!hasCalc||!tx||!$('tb').children.length)return;lastResultBackup={tx,summary:$('sum').textContent,tbodyHtml:$('tb').innerHTML}}
 function ensureResultBoxVisible(){if(!hasCalc)return;$('resBox').classList.add('show');if(!$('tb').children.length&&lastResultBackup){tx=lastResultBackup.tx;$('sum').textContent=lastResultBackup.summary;$('tb').innerHTML=lastResultBackup.tbodyHtml;syncShareState()}}
 
+// === STEP 5: Manager View (Copy-Paste Ready @ 2026-12-31 21:21 JST) ===
 const STEP5_STAMP = BUILD_STAMP;
 function getAdminLockedControls(){return ['bLockNames','sbToggle','eb','lb','tbF','tb1','bCalc','bReset','bAdj','bRef','bDelH','bAddH','dt']}
 function setAdminControlsDisabled(disabled){
@@ -1094,97 +469,13 @@ function renderAdminBranchSwitcher(){
   BRANCH_LIST.forEach(b=>sel.add(new Option(b.name,b.key,b.key===cur,b.key===cur)));
   sel.value=cur;sel.style.display='inline-block';
 }
-function setStaffManagerTab(view){
-  const searchView=view==='search';
-  $('staffEntryView')?.classList.toggle('staff-entry-hidden',searchView);
-  $('staffSearchView')?.classList.toggle('staff-registry-hidden',!searchView);
-  $('staffTabSearch')?.classList.toggle('active',searchView);
-  $('staffTabEntry')?.classList.toggle('active',!searchView);
-  $('staffTabSearch')?.setAttribute('aria-selected',String(searchView));
-  $('staffTabEntry')?.setAttribute('aria-selected',String(!searchView));
-  if(searchView){
-    $('staffSearchInput')?.focus();
-  }else{
-    $('staffDetailName')?.focus();
-  }
-}
-function setManagerView(view){
-  if(!isAdminViewActive())return;
-  const staffView=view==='staff';
-  const distributionView=view==='distribution';
-  const historyView=view==='history';
-  const logView=view==='logs';
-  $('staffDetailsCard')?.style.setProperty('display',staffView?'block':'none');
-  $('roomWorkspace')?.classList.toggle('manager-hidden',!distributionView);
-  $('histBox')?.classList.toggle('show',historyView);
-  $('logBox')?.classList.toggle('show',logView);
-  [
-    ['managerTabSearch','staff'],
-    ['managerTabDistribution','distribution'],
-    ['managerTabHistory','history'],
-    ['managerTabLogs','logs']
-  ].forEach(([id,key])=>{
-    const active=view===key;
-    $(id)?.classList.toggle('active',active);
-    $(id)?.setAttribute('aria-selected',String(active));
-  });
-  if(historyView){
-    if(!$('repFrom')?.value||!$('repTo')?.value)setQuickRange(30);
-    loadHistory();
-  }
-  if(logView)loadAuditLog();
-  if(staffView)setStaffManagerTab('search');
-}
-function selectStaffProfile(id){
-  if(!isAdminViewActive()||!id)return;
-  const record=staffRegistryCache[id];
-  if(!record)return;
-  showStaffProfile({...record,id});
-}
 function applyAdminViewUI(){
   const adminActive=isAdminViewActive();
   renderAdminBranchSwitcher();
-  const staffCard=$('staffDetailsCard');
-  const managerNav=$('managerNav');
-  if(managerNav)managerNav.classList.toggle('show',adminActive);
-  if(!adminActive){
-    if(staffCard)staffCard.style.display='none';
-    $('roomWorkspace')?.classList.remove('manager-hidden');
-    $('histBox')?.classList.remove('show');
-    $('logBox')?.classList.remove('show');
-    resetStaffForm();
-    setAdminControlsDisabled(false);
-    applyNamesLockUI();
-    renderUpdatedFloors();
-    return;
-  }
+  if(!adminActive){setAdminControlsDisabled(false);applyNamesLockUI();renderUpdatedFloors();return}
   if(session?.branchName&&$('branchBadge'))$('branchBadge').textContent=`Manager: ${session.branchName}`;
   setAdminControlsDisabled(true);
   if($('syncStatus'))$('syncStatus').textContent='Manager View (Read-Only)';
-  setManagerView('staff');
-  const searchInput=$('staffSearchInput');
-  if(searchInput&&!searchInput.dataset.bound){
-    searchInput.dataset.bound='true';
-    searchInput.addEventListener('input',()=>renderStaffRegistry());
-  }
-  const dropZone=$('staffDropZone');
-  if(dropZone&&!dropZone.dataset.bound){
-    dropZone.dataset.bound='true';
-    dropZone.addEventListener('dragover',event=>{
-      event.preventDefault();
-      if(event.dataTransfer)event.dataTransfer.dropEffect='copy';
-      dropZone.classList.add('drag-over');
-    });
-    dropZone.addEventListener('dragleave',event=>{
-      if(!dropZone.contains(event.relatedTarget))dropZone.classList.remove('drag-over');
-    });
-    dropZone.addEventListener('drop',event=>{
-      event.preventDefault();
-      dropZone.classList.remove('drag-over');
-      selectStaffProfile(event.dataTransfer?.getData('text/plain'));
-    });
-  }
-  loadStaffRegistry();
 }
 async function switchAdminBranch(branchKey){
   if(!session||!isAdminViewActive()||!branchKey)return;
@@ -1194,12 +485,9 @@ async function switchAdminBranch(branchKey){
   try{localStorage.setItem(SESSION_K,JSON.stringify(session))}catch(_){}
   if($('branchBadge'))$('branchBadge').textContent=`Manager: ${meta.name}`;
   if($('syncStatus'))$('syncStatus').textContent='Loading branch...';
-  closeStaffProfile();
-  if($('staffDropZone'))$('staffDropZone').textContent=`Loading staff records for ${meta.name}…`;
   lastUpdatedAt='';presenceMap={};renderPresence();
   let row=null;
   try{row=await rtdbReq(`branch_rooms/${encodeURIComponent(meta.key)}`);}catch(_){if($('syncStatus'))$('syncStatus').textContent='Read failed (Check Rules)'}
-  if(session?.branchKey!==meta.key)return;
   if(row){applyRemoteRow(row,true)}
   else{isApplyingRemote=true;loadState(defaultState());isApplyingRemote=false;$('resBox')?.classList.remove('show')}
   if($('histBox')?.classList.contains('show'))loadHistory();
@@ -1209,13 +497,13 @@ async function switchAdminBranch(branchKey){
 }
 
 function setQuickRange(days){const to=getTodayStr(),d=new Date();d.setDate(d.getDate()-(days-1));if($('repFrom'))$('repFrom').value=d.toLocaleDateString('en-CA');if($('repTo'))$('repTo').value=to;renderMonthlyReport()}
-function toggleHistory(){const b=$('histBox');b.classList.toggle('show');if(b.classList.contains('show')){if(!$('repFrom')?.value||!$('repTo')?.value)setQuickRange(30);loadHistory()}else if(isAdminViewActive())setManagerView('staff')}
+function toggleHistory(){const b=$('histBox');b.classList.toggle('show');if(b.classList.contains('show')){if(!$('repFrom')?.value||!$('repTo')?.value)setQuickRange(30);loadHistory()}}
 function parseStaffFromTx(txText,targetStaff='__ALL__'){if(!txText)return[];const blocks=txText.split(/\n(?=👤 \*)/),rows=[];for(const blk of blocks){const m=blk.match(/👤 \*(.+?)\* \((.+?)\).*?— \*(\d+)\*[\s\S]*?(O:\s*\d+(?:\s*\|\s*S:\s*\d+)?(?:\s*\|\s*E:\s*\d+)?)/);if(!m)continue;const name=m[1].trim();if(targetStaff!=='__ALL__'&&name.toLowerCase()!==targetStaff.toLowerCase())continue;rows.push({name,floor:m[2].trim(),o:Number((m[4].match(/O:\s*(\d+)/)||[])[1]||0),s:Number((m[4].match(/S:\s*(\d+)/)||[])[1]||0),e:Number((m[4].match(/E:\s*(\d+)/)||[])[1]||0),total:Number(m[3])||0,counts:m[4].trim()})}return rows}
 function getDeduplicatedHistory(){const byDate=new Map();for(const h of historyCache){const d=(h.date||'').slice(0,10);if(!d)continue;const prev=byDate.get(d);if(!prev||(h.at||'')>(prev.at||''))byDate.set(d,{...h,date:d})}return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date))}
 function populateReportStaffOptions(){const sel=$('repStaff');if(!sel)return;const cur=sel.value||'__ALL__',names=new Set();qa('.sn').forEach(i=>{const v=i.value.trim();if(v)names.add(v)});getDeduplicatedHistory().forEach(h=>{if(Array.isArray(h.staffRows))h.staffRows.forEach(r=>{if(r?.name)names.add(r.name)});else parseStaffFromTx(h.tx||'','__ALL__').forEach(r=>names.add(r.name))});sel.innerHTML='<option value="__ALL__">All Staff</option>';[...names].sort((a,b)=>a.localeCompare(b)).forEach(n=>sel.add(new Option(n,n)));if([...sel.options].some(o=>o.value===cur))sel.value=cur}
 function getFilteredMonthlyEntries(){const fromD=$('repFrom')?.value||'',toD=$('repTo')?.value||'';return getDeduplicatedHistory().filter(h=>(!fromD||h.date>=fromD)&&(!toD||h.date<=toD))}
 function renderMonthlyReport(){populateReportStaffOptions();const staffPick=$('repStaff')?.value||'__ALL__',entries=getFilteredMonthlyEntries(),agg=new Map();for(const h of entries){const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');for(const r of rows){if(staffPick!=='__ALL__'&&r.name.toLowerCase()!==staffPick.toLowerCase())continue;const cur=agg.get(r.name)||{name:r.name,days:0,o:0,s:0,e:0,total:0};cur.days+=1;cur.o+=Number(r.o)||0;cur.s+=Number(r.s)||0;cur.e+=Number(r.e)||0;cur.total+=Number(r.total)||0;agg.set(r.name,cur)}}const list=[...agg.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));const grand=list.reduce((sum,x)=>sum+x.total,0),fromD=$('repFrom')?.value||'Start',toD=$('repTo')?.value||'End';if($('repSummary'))$('repSummary').textContent=`${fromD} → ${toD} | Shifts: ${entries.length} | Total Rooms: ${grand}`;const tb=$('repSummaryTb');if(!tb)return;tb.innerHTML='';if(!list.length){tb.innerHTML='<tr><td colspan="7">No records in selected range.</td></tr>';return}list.forEach(x=>{const avg=x.days?(x.total/x.days).toFixed(1):'0.0';const tr=mk('tr');tr.append(mk('td',{textContent:x.name}),mk('td',{textContent:String(x.days)}),mk('td',{textContent:String(x.o)}),mk('td',{textContent:String(x.s)}),mk('td',{textContent:String(x.e)}),mk('td',{innerHTML:`<b>${Number(x.total)||0}</b>`}),mk('td',{textContent:avg}));tb.append(tr)})}
-async function loadHistory(){if(!session||!navigator.onLine)return;const branchKey=session.branchKey;try{const d=await rtdbReq(`branch_rooms/${encodeURIComponent(branchKey)}/history`);if(session?.branchKey!==branchKey)return;const entries=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];historyCache=entries;const sel=$('histSel');sel.innerHTML='';if(!historyCache.length){sel.add(new Option('No saved shifts',''));$('histView').textContent='No archive selected.';renderMonthlyReport();return}historyCache.forEach((h,i)=>sel.add(new Option(`${h.date||'-'} | ${h.by||'Staff'} | ${(h.sum||'').slice(0,38)}`,String(i))));renderSelectedHistory();renderMonthlyReport()}catch(_){if(session?.branchKey===branchKey)$('histView').textContent='History load failed.'}}
+async function loadHistory(){if(!session||!navigator.onLine)return;try{const d=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/history`);const entries=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];historyCache=entries.slice(0,45);const sel=$('histSel');sel.innerHTML='';if(!historyCache.length){sel.add(new Option('No saved shifts',''));$('histView').textContent='No archive selected.';renderMonthlyReport();return}historyCache.forEach((h,i)=>sel.add(new Option(`${h.date||'-'} | ${h.by||'Staff'} | ${(h.sum||'').slice(0,38)}`,String(i))));renderSelectedHistory();renderMonthlyReport()}catch(_){$('histView').textContent='History load failed.'}}
 function renderSelectedHistory(){const item=historyCache[Number($('histSel').value)];$('histView').textContent=item?(item.tx||item.sum||''):'No archive selected.'}
 function saveShiftArchive(computedResult){if(!session||isAdminViewActive())return;const dateStr=$('dt')?.value||getTodayStr(),archiveId=`sh_${dateStr.replace(/[^0-9-]/g,'')}`;const staffRows=Array.isArray(computedResult.staffRows)?computedResult.staffRows:parseStaffFromTx(computedResult.tx||'','__ALL__');const entry={date:dateStr,sum:computedResult.sum,tx:computedResult.tx,staffRows,by:computedResult.by,at:computedResult.at};const existingIdx=historyCache.findIndex(h=>h.date===dateStr);if(existingIdx>=0)historyCache[existingIdx]={id:archiveId,...entry};else historyCache.unshift({id:archiveId,...entry});if($('histBox')?.classList.contains('show'))renderMonthlyReport();const path=`branch_rooms/${encodeURIComponent(session.branchKey)}/history/${archiveId}`;if(!navigator.onLine){enqueueOp(path,'PUT',entry);return}rtdbReq(path,'PUT',entry).catch(()=>enqueueOp(path,'PUT',entry))}
 
@@ -1239,21 +527,13 @@ async function loginBranch(){
     $('passInp').value='';
     let row=null;
     try{row=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);}catch(_){}
-    enterAppOnce(row);
+    enterApp(row);
     writeAudit('Logged in (Auth)');
   }catch(e){
     $('loginErr').textContent='Login failed: '+(e?.message||e);
   }finally{
     $('loginBtn').disabled=false;
   }
-}
-
-function enterAppOnce(row){
-  if(!session)return;
-  const key=`${session.uid||''}:${session.branchKey}:${row?.updated_at||''}`;
-  if(key===lastEnteredKey&&$('appBox')?.classList.contains('show'))return;
-  lastEnteredKey=key;
-  enterApp(row);
 }
 
 function enterApp(row){
@@ -1282,7 +562,7 @@ function enterApp(row){
 async function logoutBranch(){
   writeAudit('Logged out');sendPresence(true);stopPresenceLoop();window.stopRealtimeListenerForSession?.();
   subPatchTimers.forEach(t=>clearTimeout(t));subPatchTimers.clear();subPatchBuf.clear();dirtyFloors.clear();dirtyHelps.clear();
-  knownFloorIds.clear();knownStaffIds.clear();lastEnteredKey='';
+  knownFloorIds.clear();knownStaffIds.clear();
   const bk=session?.branchKey||'';
   if(!isAdminViewActive())clearBranchLocalCache(bk);
   session=null;isAdminView=false;presenceMap={};renderPresence();lastUpdatedAt='';lastLocalPatchAt=0;hasPendingRemote=false;lastResultBackup=null;
@@ -1303,14 +583,6 @@ function pruneRemovedKeys(subPath,activeIds,knownSet){
   if(Object.keys(patch).length)sendSubPatch(subPath,patch,true);
 }
 
-function isNewerStamp(nextStamp,prevStamp){
-  if(!nextStamp)return false;
-  if(!prevStamp)return true;
-  const nMs=Date.parse(nextStamp),pMs=Date.parse(prevStamp);
-  if(Number.isFinite(nMs)&&Number.isFinite(pMs))return nMs>=pMs;
-  return String(nextStamp)>=String(prevStamp);
-}
-
 function applyRemoteRow(row,force=false){
   if(!row)return;
   if(row.presence&&typeof row.presence==='object'){presenceMap=row.presence;renderPresence()}
@@ -1319,7 +591,6 @@ function applyRemoteRow(row,force=false){
   Object.values(d.h||{}).forEach(x=>{if(x?.id&&x.done)dirtyHelps.delete(x.id)});
   if(!force&&!isAdminViewActive()&&row.updated_by&&row.updated_by===actorKey()){ensureResultBoxVisible();return}
   if(!force&&row.updated_at&&row.updated_at===lastUpdatedAt){ensureResultBoxVisible();return}
-  if(!force&&row.updated_at&&lastUpdatedAt&&!isNewerStamp(row.updated_at,lastUpdatedAt)){ensureResultBoxVisible();return}
   if(!force&&!isAdminViewActive()&&(isSharing||Date.now()<shareGraceUntil||hasActiveTyping())){hasPendingRemote=true;return}
   hasPendingRemote=false;
   lastUpdatedAt=row.updated_at||String(Date.now());
@@ -1455,12 +726,6 @@ function updS(sv,skipSync=false){
       const item=staffCache[i];if(!item)return;
       r.dataset.sid=item.id;
       const snEl=q('.sn',r),sfEl=q('.sf',r),mxEl=q('.mx',r);
-      const obEl=q('.ob',r),sbEl=q('.sb',r);
-      r.dataset.ns=item.ns?'1':'0';
-      r.dataset.off=item.off?'1':'0';
-      r.classList.toggle('off-r',!!item.off);
-      if(obEl){obEl.classList.toggle('off',!!item.off);obEl.textContent=item.off?'OFF':'ON'}
-      if(sbEl){sbEl.classList.toggle('no',!!item.ns);sbEl.textContent=item.ns?'No Stay':'Stay OK'}
       if(snEl&&document.activeElement!==snEl&&item.n!==undefined)snEl.value=item.n;
       if(sfEl&&document.activeElement!==sfEl){const refVal=item.fId||item.f;if(refVal!==undefined)fS(sfEl,fl,refVal)}
       if(mxEl&&document.activeElement!==mxEl&&item.mx!==undefined)mxEl.value=item.mx;
@@ -1480,10 +745,10 @@ function updS(sv,skipSync=false){
       return{id:sid,order:i,n:snInp.value,fId,f:s.value,mx:mxInput.value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'};
     };
     const syncRow=()=>{if(isAdminViewActive())return;const p=readStaff();staffCache[i]=p;saveNamesBackup();sendSubPatch(`state/s/${encodeURIComponent(sid)}`,p);sendSubPatch('state',{t:c})};
-    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{if(isAdminViewActive())return;const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];syncRow();sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,null,true);writeAudit(`${snInp.value}: ${x?'OFF':'ON'}`);if(hasCalc)calc(null,null,true)});
+    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{if(isAdminViewActive())return;const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];syncRow();sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,null,true);writeAudit(`${snInp.value}: ${x?'OFF':'ON'}`)});
     const s=mk('select',{className:'sf',onchange:()=>{if(isAdminViewActive())return;const idx=Number(s.value);s.dataset.fId=(idx>=0&&fl[idx])?fl[idx].id:'';syncRow()}});
     fS(s,fl,item.fId||(item.f!==undefined?item.f:(i<fl.length?i:'-1')));
-    const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{if(isAdminViewActive())return;const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}syncRow();writeAudit(`${snInp.value}: ${x?'No Stay':'Stay OK'}`);if(hasCalc)calc(null,null,true)});
+    const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{if(isAdminViewActive())return;const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}syncRow();writeAudit(`${snInp.value}: ${x?'No Stay':'Stay OK'}`)});
     const mxInput=ni('mx',item.mx??'','',()=>{if(isAdminViewActive())return;delete manualAdj[sid];syncRow();sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,null)});mxInput.placeholder='Max';
     const snInp=mk('input',{className:'sn'+(namesLocked?' locked-name':''),readOnly:namesLocked,value:item.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>{if(namesLocked||isAdminViewActive())return;sA();syncRow()}});
     r.append(ob,snInp,s,mxInput,b);d.append(r);
@@ -1502,272 +767,10 @@ function travelPenalty(s,fl,useE){const usedFloors=s.map.reduce((n,m)=>n+((m.o+(
 const pts=s=>s.tO+(uS?s.tS:0)+s.tE*.5;
 function balanceBucket(st,total,prop,minProp,capFn,lockCheck,fl){const elig=st.filter(s=>!lockCheck(s)),off=dateOffset($('dt')?.value);st.forEach(s=>{const m=s[minProp]||0;s[prop]=lockCheck(s)?Math.max(m,Math.min(total,s[prop]||0)):Math.max(m,Math.min(capFn(s),s[prop]||0))});if(elig.length){const t=fairTargets(total,elig.length,off);elig.forEach((s,i)=>{s[prop]=Math.max(s[minProp]||0,Math.min(t[i],capFn(s)))})}let diff=total-st.reduce((a,b)=>a+(b[prop]||0),0),guard=10000;while(diff!==0&&guard-- >0){if(diff>0){const c=st.filter(s=>!lockCheck(s)&&(s[prop]||0)<capFn(s));if(!c.length)break;c.sort((a,b)=>((a[prop]||0)-(b[prop]||0))||(travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE))||(pts(a)-pts(b))||(off%2?b.oi-a.oi:a.oi-b.oi));c[0][prop]++;diff--}else{const c=st.filter(s=>!lockCheck(s)&&(s[prop]||0)>(s[minProp]||0));if(!c.length)break;c.sort((a,b)=>((b[prop]||0)-(a[prop]||0))||(travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE))||(pts(b)-pts(a))||(off%2?b.oi-a.oi:a.oi-b.oi));c[0][prop]--;diff++}}}
 function takeFromFloor(fl,s,fi,need,useE){const f=fl[fi];if(!f)return;const to=Math.min(need.o,f.o);f.o-=to;s.map[fi].o+=to;s.cO+=to;need.o-=to;if(uS){const ts=Math.min(need.s,f.s);f.s-=ts;s.map[fi].s+=ts;s.cS+=ts;need.s-=ts}if(useE){const te=Math.min(need.e,f.e);f.e-=te;s.map[fi].e+=te;s.cE+=te;need.e-=te}}
-function orderedFloorIndexes(fl,s){
-  if(s.fi<0||s.fi>=fl.length)return fl.map((_,fi)=>fi);
-  const indexes=[s.fi];
-  for(let distance=1;distance<fl.length;distance++){
-    if(s.fi-distance>=0)indexes.push(s.fi-distance);
-    if(s.fi+distance<fl.length)indexes.push(s.fi+distance);
-  }
-  return indexes;
-}
-function dstAll(fl,st,useE){
-  const needs=st.map(s=>({o:Math.max(0,s.tO-s.cO),s:uS?Math.max(0,s.tS-s.cS):0,e:useE?Math.max(0,s.tE-s.cE):0}));
-  st.forEach((s,i)=>{
-    const nd=needs[i];
-    for(const fi of orderedFloorIndexes(fl,s)){
-      if(nd.o+nd.s+nd.e<=0)break;
-      takeFromFloor(fl,s,fi,nd,useE);
-    }
-  });
-}
-
-function applyNewEcoDistributionRules(fl,st,tE){
-  if(!uE||!st.length||tE<=0)return;
-  const off=dateOffset($('dt')?.value);
-  const elig=st.filter(s=>!s.noEco);
-  const manualEcoMap=new Map();
-  let manualEcoTotal=0;
-
-  elig.forEach(s=>{
-    if(s.maE===undefined)return;
-    const target=Math.max(0,Math.min(tE,Number(s.maE)||0,s.cap-(s.cO+(uS?s.cS:0))));
-    manualEcoMap.set(s.sid,target);
-    manualEcoTotal+=target;
-  });
-
-  if(manualEcoTotal>tE){
-    let excess=manualEcoTotal-tE;
-    [...manualEcoMap.entries()].sort((a,b)=>b[1]-a[1]).forEach(([sid,target])=>{
-      if(excess<=0)return;
-      const reduce=Math.min(excess,target);
-      manualEcoMap.set(sid,target-reduce);
-      excess-=reduce;
-    });
-    manualEcoTotal=tE;
-  }
-
-  const remainingEco=Math.max(0,tE-manualEcoTotal);
-  const automaticElig=elig.filter(s=>!manualEcoMap.has(s.sid));
-  const quotaList=automaticElig.length?fairTargets(remainingEco,automaticElig.length,off):[];
-  const quotaMap=new Map();
-  manualEcoMap.forEach((target,sid)=>quotaMap.set(sid,target));
-  automaticElig.forEach((s,i)=>quotaMap.set(s.sid,quotaList[i]??0));
-  st.filter(s=>!s.noEco).forEach(s=>{
-    s.ecoQuota=quotaMap.get(s.sid)||0;
-    s.ecoMaxAllowed=s.ecoQuota;
-    s.ecoAssigned=0;
-    s.extraEco=0;
-    s.stayDed=0;
-  });
-
-  // Reset prior Eco assignments before rebuilding the equal Eco distribution.
-  st.forEach(s=>{
-    s.cE=0;s.tE=0;
-    s.map.forEach(m=>{m.e=0});
-  });
-
-  st.filter(s=>!s.noEco).forEach(s=>{
-    let remaining=Math.max(0,s.ecoQuota);
-    const floorOrder=orderedFloorIndexes(fl,s);
-    for(const fi of floorOrder){
-      if(remaining<=0)break;
-      const f=fl[fi];
-      if(!f||f.e<=0)continue;
-      const roomLimit=Math.max(0,s.cap-(s.cO+(uS?s.cS:0)+s.cE));
-      const tk=Math.min(remaining,f.e,roomLimit);
-      if(tk>0){
-        f.e-=tk;
-        s.map[fi].e+=tk;
-        s.cE+=tk;
-        s.ecoAssigned+=tk;
-        remaining-=tk;
-      }
-    }
-  });
-
-  st.forEach(s=>{s.tE=s.cE;s.tS=s.cS});
-}
-
-function applyCrossCategoryAverageRules(fl,st,totalOut,totalStay,totalEco){
-  if(!st.length)return;
-
-  // Return all distributed rooms to the floor pools, then rebuild the three
-  // buckets under the "above-average in one category" protection rule.
-  st.forEach(s=>{
-    s.map.forEach((m,fi)=>{
-      fl[fi].o+=m.o||0;
-      fl[fi].s+=m.s||0;
-      fl[fi].e+=m.e||0;
-      m.o=0;m.s=0;m.e=0;m.h=m.h||0;
-    });
-  });
-
-  const outAverage=st.length?totalOut/st.length:0;
-  const stayElig=st.filter(s=>!s.noS);
-  const ecoElig=st.filter(s=>!s.noEco);
-  const stayAverage=stayElig.length?totalStay/stayElig.length:0;
-  const ecoAverage=ecoElig.length?totalEco/ecoElig.length:0;
-  const desired={
-    o:st.map(s=>s.cO||0),
-    s:st.map(s=>uS&&!s.noS?(s.cS||0):0),
-    e:st.map(s=>uE&&!s.noEco?(s.cE||0):0)
-  };
-  const protectedOut=st.map(s=>((s.cO||0)>outAverage));
-  const protectedStay=st.map(s=>uS&&!s.noS&&((s.cS||0)>stayAverage));
-  const protectedEco=st.map(s=>uE&&!s.noEco&&((s.cE||0)>ecoAverage));
-
-  function rebalanceCategory(prop,total){
-    if(total<=0){
-      st.forEach((s,i)=>desired[prop][i]=0);
-      return;
-    }
-
-    const eligible=st.map((s,i)=>({s,i})).filter(({s})=>{
-      if(prop==='s')return uS&&!s.noS;
-      if(prop==='e')return uE&&!s.noEco;
-      return true;
-    });
-    if(!eligible.length){
-      st.forEach((s,i)=>desired[prop][i]=0);
-      return;
-    }
-
-    eligible.forEach(({i})=>{
-      const protectedByOther=prop==='o'
-        ? protectedStay[i]||protectedEco[i]
-        : prop==='s'
-          ? protectedOut[i]||protectedEco[i]
-          : protectedOut[i]||protectedStay[i];
-      const averageLimit=prop==='o'?Math.floor(outAverage):prop==='s'?Math.floor(stayAverage):Math.floor(ecoAverage);
-      const limit=protectedByOther?Math.max(0,averageLimit):Math.max(desired[prop][i]||0,0);
-      if((desired[prop][i]||0)>limit){
-        desired[prop][i]=limit;
-      }
-    });
-
-    const currentTotal=desired[prop].reduce((sum,value)=>sum+(value||0),0);
-    remaining=total-currentTotal;
-    let guard=10000;
-    while(remaining>0&&guard--){
-      const candidates=eligible.filter(({i})=>{
-        const protectedByOther=prop==='o'
-          ? protectedStay[i]||protectedEco[i]
-          : prop==='s'
-            ? protectedOut[i]||protectedEco[i]
-            : protectedOut[i]||protectedStay[i];
-        const averageLimit=prop==='o'?Math.floor(outAverage):prop==='s'?Math.floor(stayAverage):Math.floor(ecoAverage);
-        if(protectedByOther&&(desired[prop][i]||0)>=averageLimit)return false;
-        return true;
-      });
-      if(!candidates.length)break;
-      candidates.sort((a,b)=>(desired[prop][a.i]||0)-(desired[prop][b.i]||0)||a.i-b.i);
-      desired[prop][candidates[0].i]=(desired[prop][candidates[0].i]||0)+1;
-      remaining--;
-    }
-
-    while(remaining<0&&guard--){
-      const candidates=eligible.filter(({i})=>(desired[prop][i]||0)>0);
-      if(!candidates.length)break;
-      candidates.sort((a,b)=>(desired[prop][b.i]||0)-(desired[prop][a.i]||0)||a.i-b.i);
-      desired[prop][candidates[0].i]--;
-      remaining++;
-    }
-  }
-
-  rebalanceCategory('o',totalOut);
-  if(uS)rebalanceCategory('s',totalStay);
-  if(uE)rebalanceCategory('e',totalEco);
-
-  st.forEach((s,i)=>{
-    s.cO=desired.o[i]||0;
-    s.cS=uS&&!s.noS?(desired.s[i]||0):0;
-    s.cE=uE&&!s.noEco?(desired.e[i]||0):0;
-  });
-
-  // Fair category quotas: one room spread at most, and staff who were above
-  // average in the latest previous shift rotate back to the new average.
-  // Staff marked No Stay, Eco, or Max remain ineligible for this pass.
-  const currentDate=$('dt')?.value||getTodayStr();
-  const priorShift=getDeduplicatedHistory()
-    .filter(h=>h.date&&h.date<currentDate)
-    .sort((a,b)=>b.date.localeCompare(a.date))[0];
-
-  function getPreviousAboveStaff(prop){
-    if(!priorShift)return new Set();
-    const rows=Array.isArray(priorShift.staffRows)&&priorShift.staffRows.length
-      ? priorShift.staffRows
-      : parseStaffFromTx(priorShift.tx||'','__ALL__');
-    if(!rows.length)return new Set();
-    const values=prop==='s'
-      ? rows.map(r=>Number(r.s)||0).filter(value=>value>0)
-      : rows.map(r=>Number(r.o)||0);
-    const average=values.length?values.reduce((sum,value)=>sum+value,0)/values.length:0;
-    return new Set(rows
-      .filter(r=>(Number(prop==='o'?r.o:r.s)||0)>average)
-      .map(r=>r.name.trim().toLowerCase())
-      .filter(Boolean));
-  }
-
-  function distributeFairCategory(prop,total){
-    const eligible=st.map((s,i)=>({s,i})).filter(({s})=>{
-      if(s.hC)return false;
-      if(prop==='s')return uS&&!s.noS;
-      return true;
-    });
-    if(!eligible.length)return;
-
-    const getValue=s=>prop==='o'?(s.cO||0):(s.cS||0);
-    const setValue=(s,value)=>{if(prop==='o')s.cO=value;else s.cS=value};
-    const eligibleSet=new Set(eligible.map(({s})=>s));
-    const fixedTotal=st.reduce((sum,s)=>eligibleSet.has(s)?sum:sum+getValue(s),0);
-    const remaining=Math.max(0,total-fixedTotal);
-    const targets=fairTargets(remaining,eligible.length,dateOffset(currentDate));
-    eligible.forEach(({s},i)=>setValue(s,targets[i]||0));
-
-    const previousAbove=getPreviousAboveStaff(prop);
-    if(previousAbove.size){
-      const average=Math.floor(remaining/eligible.length);
-      let guard=10000;
-      eligible.forEach(({s})=>{
-        if(previousAbove.has((s.name||'').trim().toLowerCase())&&getValue(s)>average){
-          setValue(s,average);
-        }
-      });
-      let delta=remaining-eligible.reduce((sum,{s})=>sum+getValue(s),0);
-      while(delta>0&&guard--){
-        const candidates=eligible.filter(({s})=>!previousAbove.has((s.name||'').trim().toLowerCase()));
-        if(!candidates.length)break;
-        candidates.sort((a,b)=>getValue(a.s)-getValue(b.s)||a.i-b.i);
-        setValue(candidates[0].s,getValue(candidates[0].s)+1);
-        delta--;
-      }
-      while(delta<0&&guard--){
-        const candidates=eligible.filter(({s})=>getValue(s)>0&&!previousAbove.has((s.name||'').trim().toLowerCase()));
-        if(!candidates.length)break;
-        candidates.sort((a,b)=>getValue(b.s)-getValue(a.s)||a.i-b.i);
-        setValue(candidates[0].s,getValue(candidates[0].s)-1);
-        delta++;
-      }
-    }
-  }
-
-  distributeFairCategory('o',totalOut);
-  if(uS)distributeFairCategory('s',totalStay);
-
-  st.forEach(s=>{
-    const need={o:s.cO,s:uS?s.cS:0,e:uE?s.cE:0};
-    for(const fi of orderedFloorIndexes(fl,s)){
-      if(need.o+need.s+need.e<=0)break;
-      takeFromFloor(fl,s,fi,need,uE);
-    }
-  });
-  st.forEach(s=>{s.tO=s.cO;s.tS=s.cS;s.tE=s.cE});
-}
-
+function dstAll(fl,st,useE){const needs=st.map(s=>({o:Math.max(0,s.tO-s.cO),s:uS?Math.max(0,s.tS-s.cS):0,e:useE?Math.max(0,s.tE-s.cE):0}));st.forEach((s,i)=>{const nd=needs[i];if(s.fi>=0&&fl[s.fi]&&(nd.o+nd.s+nd.e)>0)takeFromFloor(fl,s,s.fi,nd,useE)});const usedFloors=s=>s.map.reduce((acc,m)=>acc+((m.o+(uS?m.s:0)+(useE?m.e:0))>0?1:0),0);let ok=true;while(ok){ok=false;const cands=st.map((s,i)=>({s,nd:needs[i],rem:needs[i].o+needs[i].s+needs[i].e})).filter(x=>x.rem>0).sort((a,b)=>(usedFloors(a.s)-usedFloors(b.s))||((a.s.fi>=0?0:1)-(b.s.fi>=0?0:1))||(b.rem-a.rem));for(const {s,nd} of cands){let bestFi=-1,best=null;for(let fi=0;fi<fl.length;fi++){const f=fl[fi],co=Math.min(nd.o,f.o),cs=uS?Math.min(nd.s,f.s):0,ce=useE?Math.min(nd.e,f.e):0;if(co+cs+ce<=0)continue;const sc=[co===nd.o&&(!uS||cs===nd.s)&&(!useE||ce===nd.e)?1:0,(s.map[fi].o+(uS?s.map[fi].s:0)+(useE?s.map[fi].e:0))>0?1:0,s.fi===fi?1:0,co+cs+ce,-(s.fi>=0?Math.abs(s.fi-fi):99)];if(!best||sc.some((v,k)=>v!==best[k]?v>best[k]:false)){best=sc;bestFi=fi}}if(bestFi>=0){takeFromFloor(fl,s,bestFi,nd,useE);ok=true;break}}}}
 function adj(r,tp,cur,d){if(isAdminViewActive())return;const sid=r.dataset.sid,ck='cur'+tp.toUpperCase(),rem=tp==='o'?rO:(tp==='s'?rS:rE);manualAdj[sid]=manualAdj[sid]||{};const sName=q('.sn',r)?.value||sid;if(d<0){if(cur>0){manualAdj[sid]['c'+tp]=cur-1;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true);writeAudit(`Adj ${sName} ${tp.toUpperCase()} -1`);calc(r,tp,true)}}else if(!((tp==='s'||tp==='e')&&(!uS||r.dataset.ns==='1'))){if(rem>0){manualAdj[sid]['c'+tp]=cur+1;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}else{const dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;const dsid=dn.dataset.sid;manualAdj[dsid]=manualAdj[dsid]||{};manualAdj[dsid]['c'+tp]=Math.max(0,(+dn.dataset[ck]||0)-1);manualAdj[sid]['c'+tp]=cur+1;sendSubPatch(`state/adj/${encodeURIComponent(dsid)}`,manualAdj[dsid],true);sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}writeAudit(`Adj ${sName} ${tp.toUpperCase()} +1`);calc(null,null,true)}}
 function snapshotState(){const fl=gRF(),st=qa('.sr').map((r,idx)=>{const sel=q('.sf',r),fIdx=Number(sel?.value);return{id:r.dataset.sid,order:idx,n:q('.sn',r).value,fId:(fIdx>=0&&fl[fIdx])?fl[fIdx].id:'',f:sel?.value||'-1',mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'}});return{v:SCHEMA_VERSION,namesLocked,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,lastResetDate:window.__remoteLastResetDate||'',fl:$('flCount').value,t:$('st').value,adj:manualAdj,notes:staffNotes,f:qa('.fr').map((r,idx)=>({id:r.dataset.fid,order:idx,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),s:st,h:qa('.hr').map(r=>{const sIdx=Number(q('.hs',r).value)||0,fIdx=Number(q('.hf',r).value)||0;return{id:r.dataset.hid,sId:st[sIdx]?.id||'',fId:fl[fIdx]?.id||'',s:String(sIdx),f:String(fIdx),c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked}})}}
-function calc(fr,ptp,pushCalcFlag=false){const rFl=gRF(),aSr=qa('.sr');if(!rFl.length||!aSr.length||!hasCalc)return;const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:clampNonNeg(q('.hc',r).value),tp:(q('.htp',r)?.value==='s'?'s':'o')}));const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:uS?Math.max(0,f.rS-f.dd):0,e:uE?f.e:0}));const st=aSr.filter(r=>r.dataset.off!=='1').map(r=>{const oi=aSr.indexOf(r),sid=r.dataset.sid,fi=+q('.sf',r).value,noS=!uS||r.dataset.ns==='1',noEco=!uS||r.dataset.ns==='1',mx=q('.mx',r).value.trim(),cap=mx===''?9999:clampNonNeg(mx),ma=manualAdj[sid]||{};return{r,oi,sid,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,noEco,cap,hC:mx!=='',maO:ma.co,maS:ma.cs,maE:ma.ce,cO1:ma.co!==undefined?+ma.co:cap,cS1:ma.cs!==undefined?+ma.cs:cap,cE1:ma.ce!==undefined?+ma.ce:cap,fn:fl[fi]?.name||'None',tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))}});let tHO=0,tHS=0;st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(!uS||s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));const pO=fl.reduce((a,b)=>a+b.o,0),pS=uS?fl.reduce((a,b)=>a+b.s,0):0,tE=uE?fl.reduce((a,b)=>a+b.e,0):0,gO=pO+tHO,tS=uS?(pS+tHS):0;st.forEach(s=>{s.tO=s.maO!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;s.tS=(!uS||s.noS)?s.cS:(s.maS!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);s.tE=(uE&&!s.noEco&&s.maE!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):0});balanceBucket(st,gO,'tO','cO',s=>Math.min(s.cO1,s.cap-(s.tS+s.tE)),s=>s.maO!==undefined,fl);if(uS)balanceBucket(st,tS,'tS','cS',s=>s.noS?0:Math.min(s.cS1,s.cap-(s.tO+s.tE)),s=>s.noS||s.maS!==undefined,fl);else st.forEach(s=>s.tS=0);if(uE)balanceBucket(st,tE,'tE','cE',s=>s.noEco?0:Math.min(s.cE1,s.cap-(s.tO+s.tS)),s=>s.noEco||s.maE!==undefined,fl);else st.forEach(s=>s.tE=0);dstAll(fl,st,false);if(uE&&tE>0){applyNewEcoDistributionRules(fl,st,tE)}applyCrossCategoryAverageRules(fl,st,gO,tS,tE);rO=fl.reduce((a,b)=>a+b.o,0);rS=uS?fl.reduce((a,b)=>a+b.s,0):0;rE=uE?fl.reduce((a,b)=>a+b.e,0):0;const rb=$('rm');rb.innerHTML='';if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`];if(uS)rt.push(`Stay:${rS}`);if(uE)rt.push(`Eco:${rE}`);rb.append(`Remaining [${rt.join(', ')}] Assign to? `);st.forEach(s=>{if(s.r===fr||((ptp==='s'&&s.noS)||(ptp==='e'&&s.noEco)))return;const b=bt('aj ap','+ '+s.name,()=>{if(isAdminViewActive())return;const k=ptp||(rO?'o':(rS?'s':'e')),cv=k==='o'?s.cO:(k==='s'?s.cS:s.cE);manualAdj[s.sid]=manualAdj[s.sid]||{};manualAdj[s.sid]['c'+k]=cv+1;sendSubPatch(`state/adj/${encodeURIComponent(s.sid)}`,manualAdj[s.sid],true);calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';const tDD=uS?rFl.reduce((a,b)=>a+b.dd,0):0,tLO=rFl.reduce((a,b)=>a+b.lo,0),sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''}${uS?` | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}`:''}${uE?` | Eco: ${tE}`:''} | Total: ${gO+(uS?tS:0)+tE}`;$('sum').textContent=sum;$('tb').innerHTML='';const ln=[`🏨 *${session?.branchName||'Branch'} — Room Distribution*`,`📅 ${$('dt').value}`,`📊 ${sum}`,'━━━━━━━━━━━━━━━',''],staffRows=[];st.forEach(s=>{const tr=mk('tr'),td3=mk('td'),pt=[];s.map.forEach((m,j)=>{if(m.o||(uS&&m.s)||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(uS&&m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`   • ${fl[j].name}: ${p.join(', ')}`)}});if(!td3.children.length)td3.textContent='0';const noteInp=mk('input',{className:'st-note',type:'text',readOnly:isAdminViewActive(),placeholder:'Note (e.g. 301 VIP, extra bed)...',value:staffNotes[s.sid]||'',oninput:()=>{if(isAdminViewActive())return;staffNotes[s.sid]=noteInp.value;saveLocalSnapshot(snapshotState());sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,noteInp.value)},onblur:()=>{if(isAdminViewActive())return;const val=noteInp.value.trim();staffNotes[s.sid]=val;sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,val,true)}});td3.append(noteInp);const tot=s.cO+(uS?s.cS:0)+(uE?s.cE:0),nt=(uS&&s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;const td4=mk('td');td4.append(mk('div',{style:'font-weight:700;margin-bottom:3px',textContent:`Total: ${tot}`}));const tps=[['O','o',s.cO]];if(uS)tps.push(['S','s',s.cS]);if(uE)tps.push(['E','e',s.cE]);tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',onclick:e=>{e.stopPropagation();if(isAdminViewActive())return;actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});sp.append(`${l}: `,mk('b',{textContent:String(v)}));const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();if(isAdminViewActive())return;actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);const counts=[`O: ${s.cO}`];if(uS)counts.push(`S: ${s.cS}`);if(uE)counts.push(`E: ${s.cE}`);const noteTxt=(staffNotes[s.sid]||'').trim();ln.push(`👤 *${s.name}* (${s.fn})${nt} — *${tot}*`,`   ${counts.join(' | ')}`,...(pt.length?pt:['   • 0']),...(noteTxt?[`   📝 Note: ${noteTxt}`]:[]),'');staffRows.push({name:s.name,floor:s.fn,o:s.cO,s:uS?s.cS:0,e:uE?s.cE:0,total:tot,counts:counts.join(' | ')})});tx=ln.join('\n').trim();backupResultBox();$('resBox').classList.add('show');syncShareState();const computedResult={sum,tx,staffRows,at:new Date().toISOString(),by:session?.staffName||actorKey()};if(!isAdminViewActive())saveLocalSnapshot({...snapshotState(),result:computedResult});if(pushCalcFlag&&!isAdminViewActive()){$('stMsg').textContent=`Calculated by ${computedResult.by}`;sendSubPatch('state',{hasCalc:true,result:computedResult},true);saveShiftArchive(computedResult);writeAudit(`Calculated: ${sum}`)}}
+function calc(fr,ptp,pushCalcFlag=false){const rFl=gRF(),aSr=qa('.sr');if(!rFl.length||!aSr.length||!hasCalc)return;const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:clampNonNeg(q('.hc',r).value),tp:(q('.htp',r)?.value==='s'?'s':'o')}));const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:uS?Math.max(0,f.rS-f.dd-(uE?f.e:0)):0,e:uE?f.e:0}));const st=aSr.filter(r=>r.dataset.off!=='1').map(r=>{const oi=aSr.indexOf(r),sid=r.dataset.sid,fi=+q('.sf',r).value,noS=!uS||r.dataset.ns==='1',mx=q('.mx',r).value.trim(),cap=mx===''?9999:clampNonNeg(mx),ma=manualAdj[sid]||{};return{r,oi,sid,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',maO:ma.co,maS:ma.cs,maE:ma.ce,cO1:ma.co!==undefined?+ma.co:cap,cS1:ma.cs!==undefined?+ma.cs:cap,cE1:ma.ce!==undefined?+ma.ce:cap,fn:fl[fi]?.name||'None',tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))}});let tHO=0,tHS=0;st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(!uS||s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));const pO=fl.reduce((a,b)=>a+b.o,0),pS=uS?fl.reduce((a,b)=>a+b.s,0):0,tE=uE?fl.reduce((a,b)=>a+b.e,0):0,gO=pO+tHO,tS=uS?(pS+tHS):0;st.forEach(s=>{s.tO=s.maO!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;s.tS=(!uS||s.noS)?s.cS:(s.maS!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);s.tE=(uE&&uS&&!s.noS&&s.maE!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE});balanceBucket(st,gO,'tO','cO',s=>Math.min(s.cO1,s.cap-(s.tS+s.tE)),s=>s.maO!==undefined,fl);if(uS)balanceBucket(st,tS,'tS','cS',s=>s.noS?0:Math.min(s.cS1,s.cap-(s.tO+s.tE)),s=>s.noS||s.maS!==undefined,fl);else st.forEach(s=>s.tS=0);if(uE)balanceBucket(st,tE,'tE','cE',s=>s.noS?0:Math.min(s.cE1,s.cap-(s.tO+s.tS)),s=>s.noS||s.maE!==undefined,fl);else st.forEach(s=>s.tE=0);let tGuard=800;while(tGuard-- >0){const canGive=st.filter(s=>(s.tO>s.cO&&s.maO===undefined)||(uS&&!s.noS&&s.tS>s.cS&&s.maS===undefined)||(uE&&!s.noS&&s.tE>s.cE&&s.maE===undefined));const canTake=st.filter(s=>(s.tO+s.tS+(uE?s.tE:0))<s.cap&&(s.maO===undefined||(uS&&!s.noS&&s.maS===undefined)||(uE&&!s.noS&&s.maE===undefined)));if(!canGive.length||!canTake.length)break;canGive.sort((a,b)=>(b.tO+b.tS+(uE?b.tE:0))-(a.tO+a.tS+(uE?a.tE:0))||travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE));canTake.sort((a,b)=>(a.tO+a.tS+(uE?a.tE:0))-(b.tO+b.tS+(uE?b.tE:0))||travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE));const hi=canGive[0],lo=canTake[0];if((hi.tO+hi.tS+(uE?hi.tE:0))-(lo.tO+lo.tS+(uE?lo.tE:0))<=1)break;if(uE&&!lo.noS&&lo.maE===undefined&&hi.maE===undefined&&hi.tE>hi.cE){hi.tE--;lo.tE++}else if(uS&&!lo.noS&&lo.maS===undefined&&hi.maS===undefined&&hi.tS>hi.cS){hi.tS--;lo.tS++}else if(lo.maO===undefined&&hi.maO===undefined&&hi.tO>hi.cO){hi.tO--;lo.tO++}else break}dstAll(fl,st,uE);rO=fl.reduce((a,b)=>a+b.o,0);rS=uS?fl.reduce((a,b)=>a+b.s,0):0;rE=uE?fl.reduce((a,b)=>a+b.e,0):0;const rb=$('rm');rb.innerHTML='';if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`];if(uS)rt.push(`Stay:${rS}`);if(uE)rt.push(`Eco:${rE}`);rb.append(`Remaining [${rt.join(', ')}] Assign to? `);st.forEach(s=>{if(s.r===fr||((ptp==='s'||ptp==='e')&&s.noS))return;const b=bt('aj ap','+ '+s.name,()=>{if(isAdminViewActive())return;const k=ptp||(rO?'o':(rS?'s':'e')),cv=k==='o'?s.cO:(k==='s'?s.cS:s.cE);manualAdj[s.sid]=manualAdj[s.sid]||{};manualAdj[s.sid]['c'+k]=cv+1;sendSubPatch(`state/adj/${encodeURIComponent(s.sid)}`,manualAdj[s.sid],true);calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';const tDD=uS?rFl.reduce((a,b)=>a+b.dd,0):0,tLO=rFl.reduce((a,b)=>a+b.lo,0),sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''}${uS?` | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}`:''}${uE?` | Eco: ${tE}`:''} | Total: ${gO+(uS?tS:0)+tE}`;$('sum').textContent=sum;$('tb').innerHTML='';const ln=[`🏨 *${session?.branchName||'Branch'} — Room Distribution*`,`📅 ${$('dt').value}`,`📊 ${sum}`,'━━━━━━━━━━━━━━━',''],staffRows=[];st.forEach(s=>{const tr=mk('tr'),td3=mk('td'),pt=[];s.map.forEach((m,j)=>{if(m.o||(uS&&m.s)||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(uS&&m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`   • ${fl[j].name}: ${p.join(', ')}`)}});if(!td3.children.length)td3.textContent='0';const noteInp=mk('input',{className:'st-note',type:'text',readOnly:isAdminViewActive(),placeholder:'Note (e.g. 301 VIP, extra bed)...',value:staffNotes[s.sid]||'',oninput:()=>{if(isAdminViewActive())return;staffNotes[s.sid]=noteInp.value;saveLocalSnapshot(snapshotState());sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,noteInp.value)},onblur:()=>{if(isAdminViewActive())return;const val=noteInp.value.trim();staffNotes[s.sid]=val;sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,val,true)}});td3.append(noteInp);const tot=s.cO+(uS?s.cS:0)+(uE?s.cE:0),nt=(uS&&s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;const td4=mk('td');td4.append(mk('div',{style:'font-weight:700;margin-bottom:3px',textContent:`Total: ${tot}`}));const tps=[['O','o',s.cO]];if(uS)tps.push(['S','s',s.cS]);if(uE)tps.push(['E','e',s.cE]);tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',onclick:e=>{e.stopPropagation();if(isAdminViewActive())return;actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});sp.append(`${l}: `,mk('b',{textContent:String(v)}));const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();if(isAdminViewActive())return;actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);const counts=[`O: ${s.cO}`];if(uS)counts.push(`S: ${s.cS}`);if(uE)counts.push(`E: ${s.cE}`);const noteTxt=(staffNotes[s.sid]||'').trim();ln.push(`👤 *${s.name}* (${s.fn})${nt} — *${tot}*`,`   ${counts.join(' | ')}`,...(pt.length?pt:['   • 0']),...(noteTxt?[`   📝 Note: ${noteTxt}`]:[]),'');staffRows.push({name:s.name,floor:s.fn,o:s.cO,s:uS?s.cS:0,e:uE?s.cE:0,total:tot,counts:counts.join(' | ')})});tx=ln.join('\n').trim();backupResultBox();$('resBox').classList.add('show');syncShareState();const computedResult={sum,tx,staffRows,at:new Date().toISOString(),by:session?.staffName||actorKey()};if(!isAdminViewActive())saveLocalSnapshot({...snapshotState(),result:computedResult});if(pushCalcFlag&&!isAdminViewActive()){$('stMsg').textContent=`Calculated by ${computedResult.by}`;sendSubPatch('state',{hasCalc:true,result:computedResult},true);saveShiftArchive(computedResult);writeAudit(`Calculated: ${sum}`)}}
 
 document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=>x.classList.remove('open'))}});
 document.addEventListener('focusout',()=>setTimeout(flushPendingOps,200));
@@ -1798,12 +801,10 @@ window.onload=()=>{
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signOut as fbSignOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
 const app = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(app);
 const db = getDatabase(app);
-const storage = getStorage(app);
 let unsubBranch = null;
 
 window.firebaseAuthApi = {
@@ -1811,18 +812,6 @@ window.firebaseAuthApi = {
   signOut: () => fbSignOut(auth),
   getUid: () => auth.currentUser?.uid || '',
   getToken: async () => auth.currentUser ? await auth.currentUser.getIdToken() : ''
-};
-
-window.firebaseStorageApi = {
-  upload: async (path, blob, contentType='image/jpeg') => {
-    const fileRef=storageRef(storage,path);
-    await uploadBytes(fileRef,blob,{contentType,cacheControl:'public,max-age=86400'});
-    return await getDownloadURL(fileRef);
-  },
-  delete: async path => {
-    if(!path)return;
-    await deleteObject(storageRef(storage,path)).catch(()=>{});
-  }
 };
 
 function bindRealtimeBranch(branchKey){
@@ -1852,8 +841,7 @@ onAuthStateChanged(auth, async user => {
   const email=(user.email||'').toLowerCase();
   const adminFlag=isAdminEmail(email);
   const br=resolveBranchFromEmail(email);
-  let saved={};
-  try{saved=JSON.parse(localStorage.getItem(SESSION_K)||'null')||{}}catch(_){saved={}}
+  const saved=JSON.parse(localStorage.getItem(SESSION_K)||'null')||{};
   const chosenKey=(adminFlag&&BRANCH_LIST.some(b=>b.key===saved.branchKey))?saved.branchKey:br.branchKey;
   const chosenName=adminFlag?(BRANCH_LIST.find(b=>b.key===chosenKey)?.name||br.branchName):br.branchName;
   session={
@@ -1869,7 +857,7 @@ onAuthStateChanged(auth, async user => {
   localStorage.setItem(SESSION_K,JSON.stringify(session));
   let row=null;
   try{row=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);}catch(_){}
-  enterAppOnce(row);
+  enterApp(row);
 });
 
 window.startRealtimeListenerForSession=()=>{if(session?.branchKey&&auth.currentUser)bindRealtimeBranch(session.branchKey)};
