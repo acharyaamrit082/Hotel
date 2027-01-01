@@ -135,6 +135,10 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .staff-search-row{display:flex;gap:8px;align-items:center;margin:8px 0}
 .staff-search-row input{font-size:15px;padding:10px 12px}
 .staff-search-result{font-size:12px;color:#64748b;white-space:nowrap}
+.staff-drop-zone{margin:8px 0;padding:12px;border:2px dashed #9bb7e7;border-radius:9px;background:#f5f8ff;color:#475569;text-align:center;font-size:13px;font-weight:600;transition:background .15s,border-color .15s}
+.staff-drop-zone:focus-visible,.staff-drop-zone.drag-over{outline:3px solid #bfdbfe;border-color:#0040dd;background:#eaf2ff}
+.staff-draggable{cursor:grab}
+.staff-draggable:active{cursor:grabbing}
 .staff-entry-hidden,.staff-registry-hidden{display:none!important}
 #roomWorkspace{display:block}
 #roomWorkspace.manager-hidden{display:none}
@@ -202,6 +206,9 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div class="staff-search-row" id="staffSearchView">
         <input type="search" id="staffSearchInput" placeholder="Search staff name..." autocomplete="off">
         <span class="staff-search-result" id="staffSearchResult">0 records</span>
+      </div>
+      <div id="staffDropZone" class="staff-drop-zone" role="status" aria-live="polite">
+        Drag a staff row here to open the full profile, or use View 360.
       </div>
       <div id="staffEntryView" class="staff-entry-hidden">
       <input type="hidden" id="staffRecordId">
@@ -506,11 +513,13 @@ async function loadStaffRegistry(){
     const d=await rtdbReq(`staff_hr/${encodeURIComponent(branchKey)}`);
     if(!isAdminViewActive()||session?.branchKey!==branchKey)return;
     staffRegistryCache=d&&typeof d==='object'?d:{};
+    if(!$('staffProfileBox')?.classList.contains('show')&&$('staffDropZone'))$('staffDropZone').textContent=`${session.branchName}: drag a staff row here to open the full profile, or use View 360.`;
     renderStaffRegistry();
   }catch(_){
     if(!isAdminViewActive()||session?.branchKey!==branchKey)return;
     staffRegistryCache={};
     renderStaffRegistry();
+    if($('staffDropZone'))$('staffDropZone').textContent=`Could not load staff records for ${session.branchName}.`;
     if($('staffRegistryMsg'))$('staffRegistryMsg').textContent='Staff details could not be loaded.';
   }finally{
     if(staffRegistryLoadingKey===branchKey)staffRegistryLoadingKey='';
@@ -597,7 +606,11 @@ function renderStaffRegistry(){
   if($('staffSearchResult'))$('staffSearchResult').textContent=`${records.length} of ${allRecords.length} records`;
   if(!records.length){tb.innerHTML=`<tr><td colspan="6">${query?'No staff matched your search.':'No staff details.'}</td></tr>`;return}
   records.forEach(x=>{
-    const tr=mk('tr');
+    const tr=mk('tr',{draggable:true,className:'staff-draggable'});
+    tr.addEventListener('dragstart',event=>{
+      event.dataTransfer?.setData('text/plain',x.id);
+      if(event.dataTransfer)event.dataTransfer.effectAllowed='copy';
+    });
     const passportPhoto=x.passportDriveLink
       ? `<a href="${escHtml(x.passportDriveLink)}" target="_blank" rel="noopener noreferrer">${x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'Open Passport'}</a>`
       : (x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'-');
@@ -620,6 +633,7 @@ function renderStaffRegistry(){
 function closeStaffProfile(){
   $('staffProfileBox')?.classList.remove('show');
   $('staffProfileContent').innerHTML='';
+  if($('staffDropZone'))$('staffDropZone').textContent='Drag a staff row here to open the full profile, or use View 360.';
 }
 
 async function persistStaffProfileRecord(id,previousJson=''){
@@ -707,6 +721,7 @@ function branchOptions(selected){
 
 function showStaffProfile(x,loadFresh=true){
   const box=$('staffProfileBox'),content=$('staffProfileContent');if(!box||!content)return;
+  if($('staffDropZone'))$('staffDropZone').textContent=`Selected: ${x.name||'Staff'} · Full profile shown below. Drag another staff row here to switch.`;
   $('staffProfileTitle').textContent=`360 Profile — ${x.name||'Staff'}`;
   const employment=Object.entries(toObjectMap(x.employmentHistory)).map(([id,v])=>({id,...v})).sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||''));
   const salary=Object.entries(toObjectMap(x.salaryHistory)).map(([id,v])=>({id,...v})).sort((a,b)=>(b.paidDate||b.month||'').localeCompare(a.paidDate||a.month||''));
@@ -1116,6 +1131,12 @@ function setManagerView(view){
   if(logView)loadAuditLog();
   if(staffView)setStaffManagerTab('search');
 }
+function selectStaffProfile(id){
+  if(!isAdminViewActive()||!id)return;
+  const record=staffRegistryCache[id];
+  if(!record)return;
+  showStaffProfile({...record,id});
+}
 function applyAdminViewUI(){
   const adminActive=isAdminViewActive();
   renderAdminBranchSwitcher();
@@ -1142,6 +1163,23 @@ function applyAdminViewUI(){
     searchInput.dataset.bound='true';
     searchInput.addEventListener('input',()=>renderStaffRegistry());
   }
+  const dropZone=$('staffDropZone');
+  if(dropZone&&!dropZone.dataset.bound){
+    dropZone.dataset.bound='true';
+    dropZone.addEventListener('dragover',event=>{
+      event.preventDefault();
+      if(event.dataTransfer)event.dataTransfer.dropEffect='copy';
+      dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave',event=>{
+      if(!dropZone.contains(event.relatedTarget))dropZone.classList.remove('drag-over');
+    });
+    dropZone.addEventListener('drop',event=>{
+      event.preventDefault();
+      dropZone.classList.remove('drag-over');
+      selectStaffProfile(event.dataTransfer?.getData('text/plain'));
+    });
+  }
   loadStaffRegistry();
 }
 async function switchAdminBranch(branchKey){
@@ -1152,6 +1190,8 @@ async function switchAdminBranch(branchKey){
   try{localStorage.setItem(SESSION_K,JSON.stringify(session))}catch(_){}
   if($('branchBadge'))$('branchBadge').textContent=`Manager: ${meta.name}`;
   if($('syncStatus'))$('syncStatus').textContent='Loading branch...';
+  closeStaffProfile();
+  if($('staffDropZone'))$('staffDropZone').textContent=`Loading staff records for ${meta.name}…`;
   lastUpdatedAt='';presenceMap={};renderPresence();
   let row=null;
   try{row=await rtdbReq(`branch_rooms/${encodeURIComponent(meta.key)}`);}catch(_){if($('syncStatus'))$('syncStatus').textContent='Read failed (Check Rules)'}
