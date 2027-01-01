@@ -99,7 +99,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .mini-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
 .mini-table th,.mini-table td{border:1px solid #ddd;padding:6px;text-align:left}
 .mini-table th{background:#0040dd;color:#fff}
-.chart-photo{max-width:180px;max-height:180px;border-radius:8px;border:1px solid #ddd;object-fit:contain}
 @media(max-width:640px){.profile-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.staff-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-form-grid .wide-mobile{grid-column:1/-1}}
 </style>
@@ -165,9 +164,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <div class="field"><label for="staffDetailNationality">Nationality</label><input id="staffDetailNationality" placeholder="Nationality"></div>
         <div class="field wide-mobile"><label for="staffDetailNotes">Remarks</label><input id="staffDetailNotes" placeholder="Remarks"></div>
         <div class="field"><label for="staffJoinDate">Employment Start Date</label><input id="staffJoinDate" type="date"></div>
-        <div class="field"><label for="staffDateOfBirth">Date of Birth</label><input id="staffDateOfBirth" type="date"></div>
-        <div class="field"><label for="staffBirthTime">Birth Time</label><input id="staffBirthTime" type="time"></div>
-        <div class="field"><label for="staffBirthPlace">Birth Place</label><input id="staffBirthPlace" placeholder="Birth place"></div>
       </div>
       <div class="photo-row" style="margin-top:8px">
         <div class="photo-box">
@@ -185,14 +181,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
             <input id="staffPassportPhoto" type="file" accept="image/*" capture="environment" onchange="previewStaffPhoto('staffPassportPhoto','staffPassportPhotoPreview','staffPassportPhotoData')">
           </div>
           <input type="hidden" id="staffPassportPhotoData">
-        </div>
-        <div class="photo-box">
-          <label for="staffBirthChartPhoto">Birth Chart / Janmakundali</label>
-          <div class="row" style="margin:0">
-            <img id="staffBirthChartPreview" class="photo-preview" alt="Birth chart preview">
-            <input id="staffBirthChartPhoto" type="file" accept="image/*" capture="environment" onchange="previewStaffPhoto('staffBirthChartPhoto','staffBirthChartPreview','staffBirthChartPhotoData')">
-          </div>
-          <input type="hidden" id="staffBirthChartPhotoData">
         </div>
       </div>
       <div class="row" style="margin-top:8px;margin-bottom:0">
@@ -414,9 +402,9 @@ function loadLocalSnapshot(bk){if(!bk)return null;try{return JSON.parse(localSto
 function clearBranchLocalCache(bk){if(!bk)return;try{localStorage.removeItem(localSnapKey(bk))}catch(_){}}
 
 function resetStaffForm(){
-  ['staffRecordId','staffDetailName','staffDetailPosition','staffDetailPhone','staffDetailIdNo','staffDetailIdExpiry','staffDetailPassportNo','staffDetailPassportExpiry','staffDetailVisaExpiry','staffDetailNationality','staffDetailNotes','staffJoinDate','staffDateOfBirth','staffBirthTime','staffBirthPlace','staffIdPhotoData','staffPassportPhotoData','staffBirthChartPhotoData'].forEach(id=>{if($(id))$(id).value=''});
-  ['staffIdPhoto','staffPassportPhoto','staffBirthChartPhoto'].forEach(id=>{if($(id))$(id).value=''});
-  ['staffIdPhotoPreview','staffPassportPhotoPreview','staffBirthChartPreview'].forEach(id=>{if($(id)){ $(id).src='';$(id).style.display='none' }});
+  ['staffRecordId','staffDetailName','staffDetailPosition','staffDetailPhone','staffDetailIdNo','staffDetailIdExpiry','staffDetailPassportNo','staffDetailPassportExpiry','staffDetailVisaExpiry','staffDetailNationality','staffDetailNotes','staffJoinDate','staffIdPhotoData','staffPassportPhotoData'].forEach(id=>{if($(id))$(id).value=''});
+  ['staffIdPhoto','staffPassportPhoto'].forEach(id=>{if($(id))$(id).value=''});
+  ['staffIdPhotoPreview','staffPassportPhotoPreview'].forEach(id=>{if($(id)){ $(id).src='';$(id).style.display='none' }});
   if($('staffRegistryMsg'))$('staffRegistryMsg').textContent='';
 }
 
@@ -438,18 +426,8 @@ async function loadStaffRegistry(){
   if(staffRegistryLoading)return;
   staffRegistryLoading=true;
   try{
-    const directory=await rtdbReq('hotel_staff_directory');
-    staffRegistryCache=directory&&typeof directory==='object'?{...directory}:{};
-    const legacyByBranch=await Promise.all(BRANCH_LIST.map(b=>rtdbReq(`hotel_staff_registry/${encodeURIComponent(b.key)}`).catch(()=>null)));
-    legacyByBranch.forEach((legacy,bIndex)=>{
-      if(!legacy||typeof legacy!=='object')return;
-      Object.entries(legacy).forEach(([id,x])=>{
-        const existing=staffRegistryCache[id];
-        staffRegistryCache[id]={...x,...(existing||{})};
-        const employment={...toObjectMap(x.employmentHistory)};
-        if(!existing?.employmentHistory)staffRegistryCache[id].employmentHistory={...employment};
-      })
-    });
+    const d=await rtdbReq(`staff_hr/${encodeURIComponent(session.branchKey)}`);
+    staffRegistryCache=d&&typeof d==='object'?d:{};
     renderStaffRegistry();
   }catch(_){
     staffRegistryCache={};
@@ -562,8 +540,7 @@ async function persistStaffProfileRecord(id){
   record.updatedAt=new Date().toISOString();record.updatedBy=session?.email||'manager';
   try{
     const branchKey=session?.branchKey;
-    await rtdbReq(`hotel_staff_directory/${encodeURIComponent(id)}`,'PUT',record);
-    if(branchKey)await rtdbReq(`hotel_staff_registry/${encodeURIComponent(branchKey)}/${encodeURIComponent(id)}`,'PUT',record);
+    if(branchKey)await rtdbReq(`staff_hr/${encodeURIComponent(branchKey)}/${encodeURIComponent(id)}`,'PUT',record);
     renderStaffRegistry();
     showStaffProfile(record);
     $('staffRegistryMsg').textContent='Staff profile record saved.';
@@ -627,10 +604,6 @@ function showStaffProfile(x){
       <div class="field"><b>Phone:</b><br>${escHtml(x.phone||'-')}</div>
       <div class="field"><b>Joining Date:</b><br>${escHtml(x.joinDate||'-')}</div>
       <div class="field"><b>Nationality:</b><br>${escHtml(x.nationality||'-')}</div>
-      <div class="field"><b>Date of Birth:</b><br>${escHtml(x.dateOfBirth||'-')}</div>
-      <div class="field"><b>Birth Time:</b><br>${escHtml(x.birthTime||'-')}</div>
-      <div class="field"><b>Birth Place:</b><br>${escHtml(x.birthPlace||'-')}</div>
-      <div class="field wide"><b>Janmakundali:</b><br>${x.birthChartPhoto?`<img class="chart-photo" src="${escHtml(x.birthChartPhoto)}" alt="Janmakundali">`:'Not uploaded'}</div>
     </div>
     <div class="sub" style="margin-top:12px">Branch Employment History</div>
     <div class="profile-grid">
@@ -661,12 +634,10 @@ function editStaffDetail(x){
   $('staffDetailName').value=x.name||'';$('staffDetailPosition').value=x.position||'';$('staffDetailPhone').value=x.phone||'';
   $('staffDetailIdNo').value=x.idNumber||'';$('staffDetailIdExpiry').value=x.idExpiry||'';$('staffDetailPassportNo').value=x.passportNumber||'';
   $('staffDetailPassportExpiry').value=x.passportExpiry||'';$('staffDetailVisaExpiry').value=x.visaExpiry||'';$('staffDetailNationality').value=x.nationality||'';$('staffDetailNotes').value=x.notes||'';
-  $('staffJoinDate').value=x.joinDate||'';$('staffDateOfBirth').value=x.dateOfBirth||'';$('staffBirthTime').value=x.birthTime||'';$('staffBirthPlace').value=x.birthPlace||'';
+  $('staffJoinDate').value=x.joinDate||'';
   $('staffIdPhotoData').value=x.idPhoto||'';$('staffPassportPhotoData').value=x.passportPhoto||'';
-  $('staffBirthChartPhotoData').value=x.birthChartPhoto||'';
   if(x.idPhoto){$('staffIdPhotoPreview').src=x.idPhoto;$('staffIdPhotoPreview').style.display='block'}else{$('staffIdPhotoPreview').style.display='none'}
   if(x.passportPhoto){$('staffPassportPhotoPreview').src=x.passportPhoto;$('staffPassportPhotoPreview').style.display='block'}else{$('staffPassportPhotoPreview').style.display='none'}
-  if(x.birthChartPhoto){$('staffBirthChartPreview').src=x.birthChartPhoto;$('staffBirthChartPreview').style.display='block'}else{$('staffBirthChartPreview').style.display='none'}
   $('staffDetailsCard').scrollIntoView({behavior:'smooth',block:'start'});
   $('staffRegistryMsg').textContent='Editing: '+(x.name||'Staff');
 }
@@ -682,14 +653,12 @@ async function saveStaffDetail(){
     passportNumber:$('staffDetailPassportNo').value.trim(),passportExpiry:$('staffDetailPassportExpiry').value,
     visaExpiry:$('staffDetailVisaExpiry').value,nationality:$('staffDetailNationality').value.trim(),
     notes:$('staffDetailNotes').value.trim(),idPhoto:$('staffIdPhotoData').value||'',passportPhoto:$('staffPassportPhotoData').value||'',
-    joinDate:$('staffJoinDate').value,dateOfBirth:$('staffDateOfBirth').value,birthTime:$('staffBirthTime').value,birthPlace:$('staffBirthPlace').value.trim(),birthChartPhoto:$('staffBirthChartPhotoData').value||'',
     employmentHistory:staffRegistryCache[id]?.employmentHistory||{},salaryHistory:staffRegistryCache[id]?.salaryHistory||{},
     updatedAt:new Date().toISOString(),updatedBy:session.email||'manager'
   };
   $('staffRegistryMsg').textContent='Saving...';
   try{
-    await rtdbReq(`hotel_staff_registry/${encodeURIComponent(session.branchKey)}/${encodeURIComponent(id)}`,'PUT',record);
-    await rtdbReq(`hotel_staff_directory/${encodeURIComponent(id)}`,'PUT',record);
+    await rtdbReq(`staff_hr/${encodeURIComponent(session.branchKey)}/${encodeURIComponent(id)}`,'PUT',record);
     staffRegistryCache[id]=record;renderStaffRegistry();resetStaffForm();$('staffRegistryMsg').textContent='Staff details saved.';
   }catch(_){$('staffRegistryMsg').textContent='Save failed. Check Firebase permissions.'}
 }
@@ -698,8 +667,7 @@ async function deleteStaffDetail(id){
   if(!isAdminViewActive()||!id)return;
   if(!confirm('यो staff को सबै saved details delete गर्ने हो?'))return;
   try{
-    await rtdbReq(`hotel_staff_registry/${encodeURIComponent(session.branchKey)}/${encodeURIComponent(id)}`,'DELETE');
-    await rtdbReq(`hotel_staff_directory/${encodeURIComponent(id)}`,'DELETE');
+    await rtdbReq(`staff_hr/${encodeURIComponent(session.branchKey)}/${encodeURIComponent(id)}`,'DELETE');
     delete staffRegistryCache[id];renderStaffRegistry();resetStaffForm();$('staffRegistryMsg').textContent='Staff details deleted.';
   }catch(_){$('staffRegistryMsg').textContent='Delete failed.'}
 }
