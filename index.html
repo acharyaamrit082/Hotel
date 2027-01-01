@@ -99,6 +99,9 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .mini-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
 .mini-table th,.mini-table td{border:1px solid #ddd;padding:6px;text-align:left}
 .mini-table th{background:#0040dd;color:#fff}
+.drive-link-row{display:flex;gap:6px;margin-top:7px;align-items:center}
+.drive-link-row input{min-width:0;font-size:12px}
+.drive-open-btn{background:#4285f4;padding:7px 8px;font-size:11px;white-space:nowrap}
 @media(max-width:640px){.profile-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.staff-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-form-grid .wide-mobile{grid-column:1/-1}}
 </style>
@@ -172,6 +175,10 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
             <img id="staffIdPhotoPreview" class="photo-preview" alt="ID preview">
             <input id="staffIdPhoto" type="file" accept="image/*" capture="environment" onchange="previewStaffPhoto('staffIdPhoto','staffIdPhotoPreview','staffIdPhotoData')">
           </div>
+          <div class="drive-link-row">
+            <input id="staffIdDriveLink" type="url" placeholder="Google Drive ID photo link">
+            <button type="button" class="drive-open-btn" onclick="openDrivePhoto('staffIdDriveLink')">Open</button>
+          </div>
           <input type="hidden" id="staffIdPhotoData">
         </div>
         <div class="photo-box">
@@ -179,6 +186,10 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
           <div class="row" style="margin:0">
             <img id="staffPassportPhotoPreview" class="photo-preview" alt="Passport preview">
             <input id="staffPassportPhoto" type="file" accept="image/*" capture="environment" onchange="previewStaffPhoto('staffPassportPhoto','staffPassportPhotoPreview','staffPassportPhotoData')">
+          </div>
+          <div class="drive-link-row">
+            <input id="staffPassportDriveLink" type="url" placeholder="Google Drive passport link">
+            <button type="button" class="drive-open-btn" onclick="openDrivePhoto('staffPassportDriveLink')">Open</button>
           </div>
           <input type="hidden" id="staffPassportPhotoData">
         </div>
@@ -403,11 +414,26 @@ function loadLocalSnapshot(bk){if(!bk)return null;try{return JSON.parse(localSto
 function clearBranchLocalCache(bk){if(!bk)return;try{localStorage.removeItem(localSnapKey(bk))}catch(_){}}
 
 function resetStaffForm(){
-  ['staffRecordId','staffDetailName','staffDetailPosition','staffDetailPhone','staffDetailIdNo','staffDetailIdExpiry','staffDetailPassportNo','staffDetailPassportExpiry','staffDetailVisaExpiry','staffDetailNationality','staffDetailNotes','staffJoinDate','staffIdPhotoData','staffPassportPhotoData'].forEach(id=>{if($(id))$(id).value=''});
+  ['staffRecordId','staffDetailName','staffDetailPosition','staffDetailPhone','staffDetailIdNo','staffDetailIdExpiry','staffDetailPassportNo','staffDetailPassportExpiry','staffDetailVisaExpiry','staffDetailNationality','staffDetailNotes','staffJoinDate','staffIdPhotoData','staffPassportPhotoData','staffIdDriveLink','staffPassportDriveLink'].forEach(id=>{if($(id))$(id).value=''});
   ['staffIdPhoto','staffPassportPhoto'].forEach(id=>{if($(id))$(id).value=''});
   ['staffIdPhotoPreview','staffPassportPhotoPreview'].forEach(id=>{if($(id)){ $(id).src='';$(id).style.display='none' }});
   pendingStaffPhotos={};
   if($('staffRegistryMsg'))$('staffRegistryMsg').textContent='';
+}
+
+function normalizeDriveUrl(rawUrl){
+  const raw=String(rawUrl||'').trim();
+  if(!raw)return '';
+  if(!/^https?:\/\//i.test(raw))return '';
+  const match=raw.match(/(?:\/d\/|[?&]id=)([A-Za-z0-9_-]+)/);
+  if(match?.[1])return `https://drive.google.com/file/d/${match[1]}/view`;
+  return raw;
+}
+
+function openDrivePhoto(inputId){
+  const url=normalizeDriveUrl($(inputId)?.value);
+  if(!url){$('staffRegistryMsg').textContent='Valid Google Drive link is required.';return}
+  window.open(url,'_blank','noopener,noreferrer');
 }
 
 async function previewStaffPhoto(inputId,previewId,dataId){
@@ -517,8 +543,12 @@ function renderStaffRegistry(){
   if(!records.length){tb.innerHTML='<tr><td colspan="8">No staff details.</td></tr>';return}
   records.forEach(x=>{
     const tr=mk('tr');
-    const idPhoto=x.idPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.idPhoto)}" alt="ID">`:'-';
-    const passportPhoto=x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'-';
+    const idPhoto=x.idDriveLink
+      ? `<a href="${escHtml(x.idDriveLink)}" target="_blank" rel="noopener noreferrer">${x.idPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.idPhoto)}" alt="ID">`:'Open ID'}</a>`
+      : (x.idPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.idPhoto)}" alt="ID">`:'-');
+    const passportPhoto=x.passportDriveLink
+      ? `<a href="${escHtml(x.passportDriveLink)}" target="_blank" rel="noopener noreferrer">${x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'Open Passport'}</a>`
+      : (x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'-');
     tr.append(
       mk('td',{innerHTML:`<b>${escHtml(x.name||'-')}</b><br><small>${escHtml(x.phone||'')}${x.nationality?' · '+escHtml(x.nationality):''}</small>`}),
       mk('td',{innerHTML:escHtml(x.position||'-')}),
@@ -611,6 +641,8 @@ function showStaffProfile(x){
       <div class="field"><b>Phone:</b><br>${escHtml(x.phone||'-')}</div>
       <div class="field"><b>Joining Date:</b><br>${escHtml(x.joinDate||'-')}</div>
       <div class="field"><b>Nationality:</b><br>${escHtml(x.nationality||'-')}</div>
+      <div class="field"><b>ID Photo:</b><br>${x.idDriveLink?`<a href="${escHtml(x.idDriveLink)}" target="_blank" rel="noopener noreferrer">Open in Google Drive</a>`:'-'}</div>
+      <div class="field"><b>Passport Photo:</b><br>${x.passportDriveLink?`<a href="${escHtml(x.passportDriveLink)}" target="_blank" rel="noopener noreferrer">Open in Google Drive</a>`:'-'}</div>
     </div>
     <div class="sub" style="margin-top:12px">Branch Employment History</div>
     <div class="profile-grid">
@@ -644,6 +676,7 @@ function editStaffDetail(x){
   $('staffDetailPassportExpiry').value=x.passportExpiry||'';$('staffDetailVisaExpiry').value=x.visaExpiry||'';$('staffDetailNationality').value=x.nationality||'';$('staffDetailNotes').value=x.notes||'';
   $('staffJoinDate').value=x.joinDate||'';
   $('staffIdPhotoData').value=x.idPhoto||'';$('staffPassportPhotoData').value=x.passportPhoto||'';
+  $('staffIdDriveLink').value=x.idDriveLink||'';$('staffPassportDriveLink').value=x.passportDriveLink||'';
   if(x.idPhoto){$('staffIdPhotoPreview').src=x.idPhoto;$('staffIdPhotoPreview').style.display='block'}else{$('staffIdPhotoPreview').style.display='none'}
   if(x.passportPhoto){$('staffPassportPhotoPreview').src=x.passportPhoto;$('staffPassportPhotoPreview').style.display='block'}else{$('staffPassportPhotoPreview').style.display='none'}
   $('staffDetailsCard').scrollIntoView({behavior:'smooth',block:'start'});
@@ -680,6 +713,8 @@ async function saveStaffDetail(){
     passportNumber:$('staffDetailPassportNo').value.trim(),passportExpiry:$('staffDetailPassportExpiry').value,
     visaExpiry:$('staffDetailVisaExpiry').value,nationality:$('staffDetailNationality').value.trim(),
     notes:$('staffDetailNotes').value.trim(),idPhoto,passportPhoto,idPhotoPath,passportPhotoPath,
+    idDriveLink:normalizeDriveUrl($('staffIdDriveLink')?.value),
+    passportDriveLink:normalizeDriveUrl($('staffPassportDriveLink')?.value),
     employmentHistory:staffRegistryCache[id]?.employmentHistory||{},salaryHistory:staffRegistryCache[id]?.salaryHistory||{},
     updatedAt:new Date().toISOString(),updatedBy:session.email||'manager'
   };
