@@ -1508,118 +1508,66 @@ function applyNewEcoDistributionRules(fl,st,tE){
   if(!uE||!st.length||tE<=0)return;
   const off=dateOffset($('dt')?.value);
   const elig=st.filter(s=>!s.noS);
-  const quotaList=elig.length?fairTargets(tE,elig.length,off):[];
+  const manualEcoMap=new Map();
+  let manualEcoTotal=0;
+
+  elig.forEach(s=>{
+    if(s.maE===undefined)return;
+    const target=Math.max(0,Math.min(tE,Number(s.maE)||0,s.cap-(s.cO+(uS?s.cS:0))));
+    manualEcoMap.set(s.sid,target);
+    manualEcoTotal+=target;
+  });
+
+  if(manualEcoTotal>tE){
+    let excess=manualEcoTotal-tE;
+    [...manualEcoMap.entries()].sort((a,b)=>b[1]-a[1]).forEach(([sid,target])=>{
+      if(excess<=0)return;
+      const reduce=Math.min(excess,target);
+      manualEcoMap.set(sid,target-reduce);
+      excess-=reduce;
+    });
+    manualEcoTotal=tE;
+  }
+
+  const remainingEco=Math.max(0,tE-manualEcoTotal);
+  const automaticElig=elig.filter(s=>!manualEcoMap.has(s.sid));
+  const quotaList=automaticElig.length?fairTargets(remainingEco,automaticElig.length,off):[];
   const quotaMap=new Map();
-  elig.forEach((s,i)=>{quotaMap.set(s.sid,quotaList[i]??0)});
+  manualEcoMap.forEach((target,sid)=>quotaMap.set(sid,target));
+  automaticElig.forEach((s,i)=>quotaMap.set(s.sid,quotaList[i]??0));
   st.forEach(s=>{
     s.ecoQuota=quotaMap.get(s.sid)||0;
-    s.ecoMaxAllowed=s.ecoQuota+3;
+    s.ecoMaxAllowed=s.ecoQuota;
     s.ecoAssigned=0;
     s.extraEco=0;
     s.stayDed=0;
   });
 
-  // Reset any prior Eco before applying floor-priority rules
+  // Reset prior Eco assignments before rebuilding the equal Eco distribution.
   st.forEach(s=>{
     s.cE=0;s.tE=0;
     s.map.forEach(m=>{m.e=0});
   });
 
-  const canAddEco=(s,fi,amt)=>{
-    if(s.noS||amt<=0)return false;
-    const curTotal=s.cO+(uS?s.cS:0)+s.cE;
-    if(curTotal+amt>s.cap)return false;
-    if(s.ecoAssigned+amt>s.ecoMaxAllowed)return false;
-    return true;
-  };
-  const assignEco=(s,fi,amt)=>{
-    const f=fl[fi];if(!f)return 0;
-    const tk=Math.min(amt,f.e,s.cap-(s.cO+(uS?s.cS:0)+s.cE),s.ecoMaxAllowed-s.ecoAssigned);
-    if(tk<=0)return 0;
-    f.e-=tk;s.map[fi].e+=tk;s.cE+=tk;s.ecoAssigned+=tk;
-    return tk;
-  };
-
-  // 1. Floor Priority: own floor up to own quota
-  st.forEach(s=>{
-    if(s.noS||s.fi<0||!fl[s.fi])return;
-    const want=Math.max(0,s.ecoQuota-s.ecoAssigned);
-    if(want>0)assignEco(s,s.fi,want);
+  st.filter(s=>!s.noS).forEach(s=>{
+    let remaining=Math.max(0,s.ecoQuota);
+    const floorOrder=[s.fi,...fl.map((_,fi)=>fi)].filter((fi,i,arr)=>fi>=0&&arr.indexOf(fi)===i);
+    for(const fi of floorOrder){
+      if(remaining<=0)break;
+      const f=fl[fi];
+      if(!f||f.e<=0)continue;
+      const roomLimit=Math.max(0,s.cap-(s.cO+(uS?s.cS:0)+s.cE));
+      const tk=Math.min(remaining,f.e,roomLimit);
+      if(tk>0){
+        f.e-=tk;
+        s.map[fi].e+=tk;
+        s.cE+=tk;
+        s.ecoAssigned+=tk;
+        remaining-=tk;
+      }
+    }
   });
 
-  // 2. Cross-Floor Eco Rule: only send to another floor if floor has >= 2 Eco available
-  for(let fi=0;fi<fl.length;fi++){
-    const f=fl[fi];
-    if(!f||f.e<2)continue;
-    let guard=200;
-    while(f.e>=2&&guard-- >0){
-      const cands=st.filter(s=>!s.noS&&s.fi!==fi&&canAddEco(s,fi,2));
-      if(!cands.length)break;
-      cands.sort((a,b)=>(a.ecoAssigned-b.ecoAssigned)||((a.cO+(uS?a.cS:0)+a.cE)-(b.cO+(uS?b.cS:0)+b.cE))||(Math.abs(a.fi-fi)-Math.abs(b.fi-fi)));
-      const pick=cands[0];
-      const maxForPick=Math.min(f.e,pick.ecoMaxAllowed-pick.ecoAssigned,pick.cap-(pick.cO+(uS?pick.cS:0)+pick.cE));
-      if(maxForPick<2)break;
-      const tk=assignEco(pick,fi,maxForPick);
-      if(tk<=0)break;
-    }
-  }
-
-  // 3. Own-floor / remaining Eco up to quota + 3 extra Eco limit (safety: never exceed available Eco)
-  let remGuard=500;
-  while(fl.some(f=>f.e>0)&&remGuard-- >0){
-    let moved=false;
-    for(let fi=0;fi<fl.length;fi++){
-      const f=fl[fi];if(!f||f.e<=0)continue;
-      const cands=st.filter(s=>!s.noS&&canAddEco(s,fi,1));
-      if(!cands.length)continue;
-      cands.sort((a,b)=>((a.fi===fi?0:1)-(b.fi===fi?0:1))||(a.ecoAssigned-b.ecoAssigned)||((a.cO+(uS?a.cS:0)+a.cE)-(b.cO+(uS?b.cS:0)+b.cE)));
-      if(assignEco(cands[0],fi,1)>0)moved=true;
-    }
-    if(!moved)break;
-  }
-
-  // 4. Extra Eco Stay Adjustment (0 for 1 extra, -1 for 2 or 3 extra)
-  let totalStayDeducted=0;
-  if(uS){
-    st.forEach(s=>{
-      const extra=Math.max(0,s.cE-s.ecoQuota);
-      s.extraEco=extra;
-      const ded=(extra>=2)?1:0;
-      const actualDed=Math.min(s.cS,ded);
-      if(actualDed>0){
-        // Remove stay from floor map starting from non-own floors or highest stay floor
-        let remDed=actualDed;
-        for(let fi=fl.length-1;fi>=0&&remDed>0;fi--){
-          if(fi===s.fi)continue;
-          const tk=Math.min(remDed,s.map[fi].s);
-          if(tk>0){s.map[fi].s-=tk;fl[fi].s+=tk;s.cS-=tk;remDed-=tk}
-        }
-        for(let fi=fl.length-1;fi>=0&&remDed>0;fi--){
-          const tk=Math.min(remDed,s.map[fi].s);
-          if(tk>0){s.map[fi].s-=tk;fl[fi].s+=tk;s.cS-=tk;remDed-=tk}
-        }
-        s.stayDed=actualDed;
-        totalStayDeducted+=actualDed;
-      }
-    });
-
-    // 5. Stay Redistribution: prioritize lowest Total Load, never negative Stay
-    let redGuard=200;
-    while(totalStayDeducted>0&&redGuard-- >0){
-      const receivers=st.filter(s=>!s.noS&&(s.cO+s.cS+s.cE)<s.cap).sort((a,b)=>((a.cO+a.cS+a.cE)-(b.cO+b.cS+b.cE))||((a.fi>=0?0:1)-(b.fi>=0?0:1)));
-      let placed=false;
-      for(const r of receivers){
-        const preferredFloors=[r.fi,...fl.map((_,idx)=>idx)].filter((v,i,arr)=>v>=0&&arr.indexOf(v)===i);
-        for(const fi of preferredFloors){
-          if(fl[fi]&&fl[fi].s>0){
-            fl[fi].s-=1;r.map[fi].s+=1;r.cS+=1;totalStayDeducted--;placed=true;break;
-          }
-        }
-        if(placed)break;
-      }
-      if(!placed)break;
-    }
-  }
   st.forEach(s=>{s.tE=s.cE;s.tS=s.cS});
 }
 
