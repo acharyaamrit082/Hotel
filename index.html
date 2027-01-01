@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
-<title>Room Distribution (Smooth Pro v4.3 Manager Auth PWA)</title>
+<title>Hotel Staff & Room Distribution (Manager PWA)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -77,6 +77,20 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .log-item:last-child{border-bottom:0}
 .log-meta{color:#666;font-size:11px;white-space:nowrap}
 .hdr-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.staff-manager-card{border-left:4px solid #5856d6}
+.staff-manager-card input,.staff-manager-card select{min-height:38px}
+.staff-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.staff-form-grid .field{display:flex;flex-direction:column;gap:4px}
+.staff-form-grid label{font-size:11px;font-weight:700;color:#555}
+.photo-row{display:flex;gap:10px;flex-wrap:wrap}
+.photo-box{border:1px dashed #cbd5e1;border-radius:8px;padding:8px;min-width:150px;flex:1}
+.photo-box label{display:block;font-size:11px;font-weight:700;color:#555;margin-bottom:5px}
+.photo-preview{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid #ddd;background:#f8fafc;display:none}
+.staff-table-wrap{overflow:auto;margin-top:8px}
+.staff-table-wrap table{min-width:760px}
+.staff-photo-thumb{width:44px;height:44px;object-fit:cover;border-radius:5px;border:1px solid #ddd}
+.expiry-ok{color:#166534;font-weight:700}.expiry-soon{color:#b45309;font-weight:700}.expiry-expired{color:#b91c1c;font-weight:700}
+@media(max-width:640px){.staff-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-form-grid .wide-mobile{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -116,6 +130,55 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="toggleAuditLog()">Logs</button>
         <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="pullCloud(true)">Sync</button>
         <button type="button" class="r" style="padding:6px 10px;font-size:12px" onclick="logoutBranch()">Logout</button>
+      </div>
+    </div>
+
+    <div class="c staff-manager-card" id="staffDetailsCard" style="display:none">
+      <div class="top">
+        <div class="sub" style="border:0;margin:0;padding:0">Staff Details (Manager Only)</div>
+        <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="resetStaffForm()">Clear Form</button>
+      </div>
+      <input type="hidden" id="staffRecordId">
+      <div class="staff-form-grid">
+        <div class="field"><label for="staffDetailName">Full Name *</label><input id="staffDetailName" placeholder="Full name"></div>
+        <div class="field"><label for="staffDetailPosition">Position</label><input id="staffDetailPosition" placeholder="Position"></div>
+        <div class="field"><label for="staffDetailPhone">Phone</label><input id="staffDetailPhone" type="tel" placeholder="Phone"></div>
+        <div class="field"><label for="staffDetailIdNo">ID / Employee ID</label><input id="staffDetailIdNo" placeholder="ID number"></div>
+        <div class="field"><label for="staffDetailIdExpiry">ID Expiry</label><input id="staffDetailIdExpiry" type="date"></div>
+        <div class="field"><label for="staffDetailPassportNo">Passport Number</label><input id="staffDetailPassportNo" placeholder="Passport number"></div>
+        <div class="field"><label for="staffDetailPassportExpiry">Passport Expiry</label><input id="staffDetailPassportExpiry" type="date"></div>
+        <div class="field"><label for="staffDetailVisaExpiry">Visa / Work Permit Expiry</label><input id="staffDetailVisaExpiry" type="date"></div>
+        <div class="field"><label for="staffDetailNationality">Nationality</label><input id="staffDetailNationality" placeholder="Nationality"></div>
+        <div class="field wide-mobile"><label for="staffDetailNotes">Remarks</label><input id="staffDetailNotes" placeholder="Remarks"></div>
+      </div>
+      <div class="photo-row" style="margin-top:8px">
+        <div class="photo-box">
+          <label for="staffIdPhoto">ID Photo</label>
+          <div class="row" style="margin:0">
+            <img id="staffIdPhotoPreview" class="photo-preview" alt="ID preview">
+            <input id="staffIdPhoto" type="file" accept="image/*" capture="environment" onchange="previewStaffPhoto('staffIdPhoto','staffIdPhotoPreview','staffIdPhotoData')">
+          </div>
+          <input type="hidden" id="staffIdPhotoData">
+        </div>
+        <div class="photo-box">
+          <label for="staffPassportPhoto">Passport Photo</label>
+          <div class="row" style="margin:0">
+            <img id="staffPassportPhotoPreview" class="photo-preview" alt="Passport preview">
+            <input id="staffPassportPhoto" type="file" accept="image/*" capture="environment" onchange="previewStaffPhoto('staffPassportPhoto','staffPassportPhotoPreview','staffPassportPhotoData')">
+          </div>
+          <input type="hidden" id="staffPassportPhotoData">
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;margin-bottom:0">
+        <button type="button" class="g" style="flex:1" onclick="saveStaffDetail()">Save Staff Details</button>
+        <button type="button" class="gy" style="flex:1" onclick="resetStaffForm()">Cancel</button>
+      </div>
+      <div id="staffRegistryMsg" class="st-msg"></div>
+      <div class="staff-table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Position</th><th>ID Photo</th><th>ID Expiry</th><th>Passport Photo</th><th>Passport Expiry</th><th>Visa Expiry</th><th>Actions</th></tr></thead>
+          <tbody id="staffRegistryTable"><tr><td colspan="8">No staff details.</td></tr></tbody>
+        </table>
       </div>
     </div>
 
@@ -271,6 +334,7 @@ let tx='',rO=0,rS=0,rE=0,uE=1,uL=1,uS=1,actKey='',hasCalc=false,namesLocked=true
 let manualAdj={},staffNotes={},staffCache=[],floorCache=[],historyCache=[],auditCache=[],session=null,hbTimer=null,countTimer=null;
 let presenceMap={},lastUpdatedAt='',lastLocalPatchAt=0,isApplyingRemote=false,hasPendingRemote=false,lastResultBackup=null,isSharing=false,shareGraceUntil=0;
 let knownFloorIds=new Set(),knownStaffIds=new Set(),lastEnteredKey='';
+let staffRegistryCache={},staffRegistryLoading=false;
 window.__remoteLastResetDate='';
 const subPatchTimers=new Map(),subPatchBuf=new Map(),dirtyFloors=new Set(),dirtyHelps=new Set();
 const clientId=(()=>{try{let id=localStorage.getItem(CID_K);if(!id){id='c_'+Math.random().toString(36).slice(2,9);localStorage.setItem(CID_K,id)}return id}catch(_){return 'c_'+Math.random().toString(36).slice(2,9)}})();
@@ -316,6 +380,124 @@ function saveStaffName(bk,name){if(!bk||!name)return;try{localStorage.setItem(st
 function saveLocalSnapshot(stateObj){if(!session?.branchKey||isAdminViewActive())return;try{localStorage.setItem(localSnapKey(session.branchKey),JSON.stringify({state:stateObj,at:Date.now()}))}catch(_){}}
 function loadLocalSnapshot(bk){if(!bk)return null;try{return JSON.parse(localStorage.getItem(localSnapKey(bk))||'null')}catch(_){return null}}
 function clearBranchLocalCache(bk){if(!bk)return;try{localStorage.removeItem(localSnapKey(bk))}catch(_){}}
+
+function resetStaffForm(){
+  ['staffRecordId','staffDetailName','staffDetailPosition','staffDetailPhone','staffDetailIdNo','staffDetailIdExpiry','staffDetailPassportNo','staffDetailPassportExpiry','staffDetailVisaExpiry','staffDetailNationality','staffDetailNotes','staffIdPhotoData','staffPassportPhotoData'].forEach(id=>{if($(id))$(id).value=''});
+  ['staffIdPhoto','staffPassportPhoto'].forEach(id=>{if($(id))$(id).value=''});
+  ['staffIdPhotoPreview','staffPassportPhotoPreview'].forEach(id=>{if($(id)){ $(id).src='';$(id).style.display='none' }});
+  if($('staffRegistryMsg'))$('staffRegistryMsg').textContent='';
+}
+
+async function previewStaffPhoto(inputId,previewId,dataId){
+  const input=$(inputId),file=input?.files?.[0];if(!file)return;
+  try{
+    const bitmap=await createImageBitmap(file);
+    const maxSide=900,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const data=canvas.toDataURL('image/jpeg',0.72);
+    $(dataId).value=data;$(previewId).src=data;$(previewId).style.display='block';
+  }catch(_){$('staffRegistryMsg').textContent='Photo could not be processed.'}
+}
+
+async function loadStaffRegistry(){
+  if(!isAdminViewActive()||!session?.branchKey)return;
+  if(staffRegistryLoading)return;
+  staffRegistryLoading=true;
+  try{
+    const d=await rtdbReq(`hotel_staff_registry/${encodeURIComponent(session.branchKey)}`);
+    staffRegistryCache=d&&typeof d==='object'?d:{};
+    renderStaffRegistry();
+  }catch(_){
+    staffRegistryCache={};
+    renderStaffRegistry();
+    if($('staffRegistryMsg'))$('staffRegistryMsg').textContent='Staff details could not be loaded.';
+  }finally{staffRegistryLoading=false}
+}
+
+function expiryClass(dateStr){
+  if(!dateStr)return 'expiry-ok';
+  const end=new Date(dateStr+'T23:59:59');
+  if(Number.isNaN(end.getTime()))return 'expiry-ok';
+  const days=(end.getTime()-Date.now())/86400000;
+  if(days<0)return 'expiry-expired';
+  if(days<=60)return 'expiry-soon';
+  return 'expiry-ok';
+}
+
+function expiryText(dateStr){
+  if(!dateStr)return '-';
+  const cls=expiryClass(dateStr);
+  return `<span class="${cls}">${escHtml(dateStr)}</span>`;
+}
+
+function renderStaffRegistry(){
+  const tb=$('staffRegistryTable');if(!tb)return;
+  const records=Object.entries(staffRegistryCache||{}).map(([id,x])=>({id,...x})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  tb.innerHTML='';
+  if(!records.length){tb.innerHTML='<tr><td colspan="8">No staff details.</td></tr>';return}
+  records.forEach(x=>{
+    const tr=mk('tr');
+    const idPhoto=x.idPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.idPhoto)}" alt="ID">`:'-';
+    const passportPhoto=x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'-';
+    tr.append(
+      mk('td',{innerHTML:`<b>${escHtml(x.name||'-')}</b><br><small>${escHtml(x.phone||'')}${x.nationality?' · '+escHtml(x.nationality):''}</small>`}),
+      mk('td',{innerHTML:escHtml(x.position||'-')}),
+      mk('td',{innerHTML:idPhoto}),
+      mk('td',{innerHTML:expiryText(x.idExpiry)}),
+      mk('td',{innerHTML:passportPhoto}),
+      mk('td',{innerHTML:expiryText(x.passportExpiry)}),
+      mk('td',{innerHTML:expiryText(x.visaExpiry)}),
+      mk('td',{innerHTML:''})
+    );
+    const actions=tr.lastElementChild;
+    const edit=bt('p','Edit',()=>editStaffDetail(x));edit.style.marginRight='4px';edit.style.padding='6px 8px';edit.style.fontSize='11px';
+    const del=bt('r','Delete',()=>deleteStaffDetail(x.id));del.style.padding='6px 8px';del.style.fontSize='11px';
+    actions.append(edit,del);tb.append(tr);
+  })
+}
+
+function editStaffDetail(x){
+  $('staffRecordId').value=x.id||'';
+  $('staffDetailName').value=x.name||'';$('staffDetailPosition').value=x.position||'';$('staffDetailPhone').value=x.phone||'';
+  $('staffDetailIdNo').value=x.idNumber||'';$('staffDetailIdExpiry').value=x.idExpiry||'';$('staffDetailPassportNo').value=x.passportNumber||'';
+  $('staffDetailPassportExpiry').value=x.passportExpiry||'';$('staffDetailVisaExpiry').value=x.visaExpiry||'';$('staffDetailNationality').value=x.nationality||'';$('staffDetailNotes').value=x.notes||'';
+  $('staffIdPhotoData').value=x.idPhoto||'';$('staffPassportPhotoData').value=x.passportPhoto||'';
+  if(x.idPhoto){$('staffIdPhotoPreview').src=x.idPhoto;$('staffIdPhotoPreview').style.display='block'}else{$('staffIdPhotoPreview').style.display='none'}
+  if(x.passportPhoto){$('staffPassportPhotoPreview').src=x.passportPhoto;$('staffPassportPhotoPreview').style.display='block'}else{$('staffPassportPhotoPreview').style.display='none'}
+  $('staffDetailsCard').scrollIntoView({behavior:'smooth',block:'start'});
+  $('staffRegistryMsg').textContent='Editing: '+(x.name||'Staff');
+}
+
+async function saveStaffDetail(){
+  if(!isAdminViewActive()||!session?.branchKey)return;
+  const name=$('staffDetailName').value.trim();
+  if(!name){$('staffRegistryMsg').textContent='Full name is required.';$('staffDetailName').focus();return}
+  const id=$('staffRecordId').value||uid('staff');
+  const record={
+    name,position:$('staffDetailPosition').value.trim(),phone:$('staffDetailPhone').value.trim(),
+    idNumber:$('staffDetailIdNo').value.trim(),idExpiry:$('staffDetailIdExpiry').value,
+    passportNumber:$('staffDetailPassportNo').value.trim(),passportExpiry:$('staffDetailPassportExpiry').value,
+    visaExpiry:$('staffDetailVisaExpiry').value,nationality:$('staffDetailNationality').value.trim(),
+    notes:$('staffDetailNotes').value.trim(),idPhoto:$('staffIdPhotoData').value||'',passportPhoto:$('staffPassportPhotoData').value||'',
+    updatedAt:new Date().toISOString(),updatedBy:session.email||'manager'
+  };
+  $('staffRegistryMsg').textContent='Saving...';
+  try{
+    await rtdbReq(`hotel_staff_registry/${encodeURIComponent(session.branchKey)}/${encodeURIComponent(id)}`,'PUT',record);
+    staffRegistryCache[id]=record;renderStaffRegistry();resetStaffForm();$('staffRegistryMsg').textContent='Staff details saved.';
+  }catch(_){$('staffRegistryMsg').textContent='Save failed. Check Firebase permissions.'}
+}
+
+async function deleteStaffDetail(id){
+  if(!isAdminViewActive()||!id)return;
+  if(!confirm('यो staff को सबै saved details delete गर्ने हो?'))return;
+  try{
+    await rtdbReq(`hotel_staff_registry/${encodeURIComponent(session.branchKey)}/${encodeURIComponent(id)}`,'DELETE');
+    delete staffRegistryCache[id];renderStaffRegistry();resetStaffForm();$('staffRegistryMsg').textContent='Staff details deleted.';
+  }catch(_){$('staffRegistryMsg').textContent='Delete failed.'}
+}
 
 let backGuardArmed=false;
 function armBackGuard(){if(backGuardArmed)return;backGuardArmed=true;try{history.pushState({rmApp:1},'',location.href)}catch(_){}window.addEventListener('popstate',()=>{if(!session)return;try{history.pushState({rmApp:1},'',location.href)}catch(_){}ensureResultBoxVisible();if($('syncStatus'))$('syncStatus').textContent='Back blocked (Safe)'})}
@@ -471,10 +653,13 @@ function renderAdminBranchSwitcher(){
 function applyAdminViewUI(){
   const adminActive=isAdminViewActive();
   renderAdminBranchSwitcher();
-  if(!adminActive){setAdminControlsDisabled(false);applyNamesLockUI();renderUpdatedFloors();return}
+  const staffCard=$('staffDetailsCard');
+  if(staffCard)staffCard.style.display=adminActive?'block':'none';
+  if(!adminActive){resetStaffForm();setAdminControlsDisabled(false);applyNamesLockUI();renderUpdatedFloors();return}
   if(session?.branchName&&$('branchBadge'))$('branchBadge').textContent=`Manager: ${session.branchName}`;
   setAdminControlsDisabled(true);
   if($('syncStatus'))$('syncStatus').textContent='Manager View (Read-Only)';
+  loadStaffRegistry();
 }
 async function switchAdminBranch(branchKey){
   if(!session||!isAdminViewActive()||!branchKey)return;
