@@ -1685,52 +1685,75 @@ function applyCrossCategoryAverageRules(fl,st,totalOut,totalStay,totalEco){
     s.cE=uE&&!s.noEco?(desired.e[i]||0):0;
   });
 
-  // Apply the final pairwise Out/Stay guard and the above-average protection.
-  // Staff marked No Stay stay at zero Stay. Staff with a Max limit keep their
-  // assigned fixed/capped value and are excluded from these fairness passes.
-  function distributeFairCategory(prop,total,protectedFlags){
-    const eligible=st.map((s,i)=>({s,i})).filter(({s,i})=>{
+  // Fair category quotas: one room spread at most, and staff who were above
+  // average in the latest previous shift rotate back to the new average.
+  // Staff marked No Stay, Eco, or Max remain ineligible for this pass.
+  const currentDate=$('dt')?.value||getTodayStr();
+  const priorShift=getDeduplicatedHistory()
+    .filter(h=>h.date&&h.date<currentDate)
+    .sort((a,b)=>b.date.localeCompare(a.date))[0];
+
+  function getPreviousAboveStaff(prop){
+    if(!priorShift)return new Set();
+    const rows=Array.isArray(priorShift.staffRows)&&priorShift.staffRows.length
+      ? priorShift.staffRows
+      : parseStaffFromTx(priorShift.tx||'','__ALL__');
+    if(!rows.length)return new Set();
+    const values=prop==='s'
+      ? rows.map(r=>Number(r.s)||0).filter(value=>value>0)
+      : rows.map(r=>Number(r.o)||0);
+    const average=values.length?values.reduce((sum,value)=>sum+value,0)/values.length:0;
+    return new Set(rows
+      .filter(r=>(Number(prop==='o'?r.o:r.s)||0)>average)
+      .map(r=>r.name.trim().toLowerCase())
+      .filter(Boolean));
+  }
+
+  function distributeFairCategory(prop,total){
+    const eligible=st.map((s,i)=>({s,i})).filter(({s})=>{
       if(s.hC)return false;
       if(prop==='s')return uS&&!s.noS;
-      return i>=0;
+      return true;
     });
     if(!eligible.length)return;
 
     const getValue=s=>prop==='o'?(s.cO||0):(s.cS||0);
     const setValue=(s,value)=>{if(prop==='o')s.cO=value;else s.cS=value};
-    const fixedTotal=st.reduce((sum,s)=>{
-      if(s.hC||(prop==='s'&&(s.noS||!uS)))return sum+getValue(s);
-      if(!eligible.some(({s:eligibleStaff})=>eligibleStaff===s))return sum+getValue(s);
-      return sum;
-    },0);
-    let remaining=Math.max(0,total-fixedTotal);
-    eligible.forEach(({s})=>setValue(s,0));
+    const eligibleSet=new Set(eligible.map(({s})=>s));
+    const fixedTotal=st.reduce((sum,s)=>eligibleSet.has(s)?sum:sum+getValue(s),0);
+    const remaining=Math.max(0,total-fixedTotal);
+    const targets=fairTargets(remaining,eligible.length,dateOffset(currentDate));
+    eligible.forEach(({s},i)=>setValue(s,targets[i]||0));
 
-    const averageLimit=prop==='o'?Math.floor(outAverage):Math.floor(stayAverage);
-    let guard=10000;
-    while(remaining>0&&guard--){
-      const candidates=eligible.filter(({i})=>{
-        if(!protectedFlags[i])return true;
-        return getValue(st[i])<averageLimit;
-      }).filter(({i})=>getValue(st[i])<9999);
-      if(!candidates.length)break;
-      candidates.sort((a,b)=>{
-        const av=getValue(a.s),bv=getValue(b.s);
-        return av-bv||(offGuard%2?b.i-a.i:a.i-b.i);
+    const previousAbove=getPreviousAboveStaff(prop);
+    if(previousAbove.size){
+      const average=Math.floor(remaining/eligible.length);
+      let guard=10000;
+      eligible.forEach(({s})=>{
+        if(previousAbove.has((s.name||'').trim().toLowerCase())&&getValue(s)>average){
+          setValue(s,average);
+        }
       });
-      setValue(candidates[0].s,getValue(candidates[0].s)+1);
-      remaining--;
+      let delta=remaining-eligible.reduce((sum,{s})=>sum+getValue(s),0);
+      while(delta>0&&guard--){
+        const candidates=eligible.filter(({s})=>!previousAbove.has((s.name||'').trim().toLowerCase()));
+        if(!candidates.length)break;
+        candidates.sort((a,b)=>getValue(a.s)-getValue(b.s)||a.i-b.i);
+        setValue(candidates[0].s,getValue(candidates[0].s)+1);
+        delta--;
+      }
+      while(delta<0&&guard--){
+        const candidates=eligible.filter(({s})=>getValue(s)>0&&!previousAbove.has((s.name||'').trim().toLowerCase()));
+        if(!candidates.length)break;
+        candidates.sort((a,b)=>getValue(b.s)-getValue(a.s)||a.i-b.i);
+        setValue(candidates[0].s,getValue(candidates[0].s)-1);
+        delta++;
+      }
     }
   }
 
-  const offGuard=dateOffset($('dt')?.value);
-  for(let pass=0;pass<4;pass++){
-    const protectedOut=st.map(s=>uS&&!s.noS&&s.hC===false&&(s.cS||0)>Math.floor(stayAverage));
-    distributeFairCategory('o',totalOut,protectedOut);
-
-    const protectedStay=st.map(s=>s.hC===false&&(s.cO||0)>Math.floor(outAverage));
-    if(uS)distributeFairCategory('s',totalStay,protectedStay);
-  }
+  distributeFairCategory('o',totalOut);
+  if(uS)distributeFairCategory('s',totalStay);
 
   st.forEach(s=>{
     const need={o:s.cO,s:uS?s.cS:0,e:uE?s.cE:0};
