@@ -115,7 +115,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .profile-identity small{display:block;color:#64748b;margin-top:3px}
 .profile-status{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .profile-status span{padding:5px 8px;border-radius:999px;font-size:11px;font-weight:700}
-.profile-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.profile-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
 .profile-kpi{padding:10px;border-radius:8px;border:1px solid #e2e8f0;background:#fff}
 .profile-kpi small{display:block;color:#64748b;font-weight:700;margin-bottom:4px}
 .profile-kpi strong{display:block;font-size:18px;color:#1e293b}
@@ -200,7 +200,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <button type="button" id="staffTabEntry" role="tab" aria-selected="false" onclick="setStaffManagerTab('entry')">Add / Edit Staff</button>
       </div>
       <div class="staff-search-row" id="staffSearchView">
-        <input type="search" id="staffSearchInput" placeholder="Search name, position, phone, ID, passport, bank, nationality..." autocomplete="off">
+        <input type="search" id="staffSearchInput" placeholder="Search staff name..." autocomplete="off">
         <span class="staff-search-result" id="staffSearchResult">0 records</span>
       </div>
       <div id="staffEntryView" class="staff-entry-hidden">
@@ -209,8 +209,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <div class="field"><label for="staffDetailName">Full Name *</label><input id="staffDetailName" placeholder="Full name"></div>
         <div class="field"><label for="staffDetailPosition">Position</label><input id="staffDetailPosition" placeholder="Position"></div>
         <div class="field"><label for="staffDetailPhone">Phone</label><input id="staffDetailPhone" type="tel" placeholder="Phone"></div>
-        <div class="field"><label for="staffDetailIdNo">ID / Employee ID</label><input id="staffDetailIdNo" placeholder="ID number"></div>
-        <div class="field"><label for="staffDetailIdExpiry">ID Expiry</label><input id="staffDetailIdExpiry" type="date"></div>
         <div class="field"><label for="staffDetailPassportNo">Passport Number</label><input id="staffDetailPassportNo" placeholder="Passport number"></div>
         <div class="field"><label for="staffDetailPassportExpiry">Passport Expiry</label><input id="staffDetailPassportExpiry" type="date"></div>
         <div class="field"><label for="staffDetailVisaExpiry">Visa / Work Permit Expiry</label><input id="staffDetailVisaExpiry" type="date"></div>
@@ -223,18 +221,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <div class="field"><label for="staffBankAccountNo">Bank Account Number</label><input id="staffBankAccountNo" inputmode="numeric" autocomplete="off" placeholder="Account number"></div>
       </div>
       <div class="photo-row" style="margin-top:8px">
-        <div class="photo-box">
-          <label for="staffIdPhoto">ID Photo</label>
-          <div class="row" style="margin:0">
-            <img id="staffIdPhotoPreview" class="photo-preview" alt="ID preview">
-            <input id="staffIdPhoto" type="file" accept="image/*" capture="environment" onchange="previewStaffPhoto('staffIdPhoto','staffIdPhotoPreview','staffIdPhotoData')">
-          </div>
-          <div class="drive-link-row">
-            <input id="staffIdDriveLink" type="url" placeholder="Google Drive ID photo link">
-            <button type="button" class="drive-open-btn" onclick="openDrivePhoto('staffIdDriveLink')">Open</button>
-          </div>
-          <input type="hidden" id="staffIdPhotoData">
-        </div>
         <div class="photo-box">
           <label for="staffPassportPhoto">Passport Photo</label>
           <div class="row" style="margin:0">
@@ -256,8 +242,8 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       </div>
       <div class="staff-table-wrap" id="staffRegistryView">
         <table>
-          <thead><tr><th>Name</th><th>Position</th><th>ID Photo</th><th>ID Expiry</th><th>Passport Photo</th><th>Passport Expiry</th><th>Visa Expiry</th><th>Actions</th></tr></thead>
-          <tbody id="staffRegistryTable"><tr><td colspan="8">No staff details.</td></tr></tbody>
+          <thead><tr><th>Name</th><th>Position</th><th>Passport Photo</th><th>Passport Expiry</th><th>Visa Expiry</th><th>Actions</th></tr></thead>
+          <tbody id="staffRegistryTable"><tr><td colspan="6">No staff details.</td></tr></tbody>
         </table>
       </div>
       <div class="profile-box" id="staffProfileBox">
@@ -472,9 +458,9 @@ function loadLocalSnapshot(bk){if(!bk)return null;try{return JSON.parse(localSto
 function clearBranchLocalCache(bk){if(!bk)return;try{localStorage.removeItem(localSnapKey(bk))}catch(_){}}
 
 function resetStaffForm(){
-  ['staffRecordId','staffDetailName','staffDetailPosition','staffDetailPhone','staffDetailIdNo','staffDetailIdExpiry','staffDetailPassportNo','staffDetailPassportExpiry','staffDetailVisaExpiry','staffDetailNationality','staffDetailNotes','staffJoinDate','staffBankName','staffBankBranch','staffBankAccountName','staffBankAccountNo','staffIdPhotoData','staffPassportPhotoData','staffIdDriveLink','staffPassportDriveLink'].forEach(id=>{if($(id))$(id).value=''});
-  ['staffIdPhoto','staffPassportPhoto'].forEach(id=>{if($(id))$(id).value=''});
-  ['staffIdPhotoPreview','staffPassportPhotoPreview'].forEach(id=>{if($(id)){ $(id).src='';$(id).style.display='none' }});
+  ['staffRecordId','staffDetailName','staffDetailPosition','staffDetailPhone','staffDetailPassportNo','staffDetailPassportExpiry','staffDetailVisaExpiry','staffDetailNationality','staffDetailNotes','staffJoinDate','staffBankName','staffBankBranch','staffBankAccountName','staffBankAccountNo','staffPassportPhotoData','staffPassportDriveLink'].forEach(id=>{if($(id))$(id).value=''});
+  if($('staffPassportPhoto'))$('staffPassportPhoto').value='';
+  if($('staffPassportPhotoPreview')){$('staffPassportPhotoPreview').src='';$('staffPassportPhotoPreview').style.display='none'}
   pendingStaffPhotos={};
   if($('staffRegistryMsg'))$('staffRegistryMsg').textContent='';
 }
@@ -505,8 +491,7 @@ async function previewStaffPhoto(inputId,previewId,dataId){
     const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.72));
     if(!blob)throw new Error('Photo compression failed');
-    const key=dataId==='staffIdPhotoData'?'id':'passport';
-    pendingStaffPhotos[key]={blob,name:file.name};
+    pendingStaffPhotos.passport={blob,name:file.name};
     const url=URL.createObjectURL(blob);
     $(previewId).src=url;$(previewId).style.display='block';
   }catch(_){$('staffRegistryMsg').textContent='Photo could not be processed.'}
@@ -569,7 +554,7 @@ function getExpiryStatus(dateStr){
 function getExpiryAlertItems(){
   return Object.entries(staffRegistryCache||{}).flatMap(([id,staff])=>{
     const items=[];
-    [['ID',staff.idExpiry],['Passport',staff.passportExpiry],['Visa / Work Permit',staff.visaExpiry]].forEach(([label,dateStr])=>{
+    [['Passport',staff.passportExpiry],['Visa / Work Permit',staff.visaExpiry]].forEach(([label,dateStr])=>{
       const status=getExpiryStatus(dateStr);
       if(status.state==='expired'||status.state==='soon')items.push({id,name:staff.name||'Staff',label,date:dateStr||'-',...status});
     });
@@ -588,7 +573,7 @@ function updateExpiryAlertButton(){
 function showExpiryAlert(){
   const items=getExpiryAlertItems();
   if(!items.length){
-    alert('No expired or soon-expiring ID, passport, or visa/work permit found.');
+    alert('No expired or soon-expiring passport or visa/work permit found.');
     return;
   }
   const lines=items.map(x=>{
@@ -604,26 +589,21 @@ function renderStaffRegistry(){
   const query=( $('staffSearchInput')?.value||'').trim().toLowerCase();
   const records=allRecords.filter(x=>{
     if(!query)return true;
-    return [x.name,x.position,x.phone,x.idNumber,x.passportNumber,x.nationality,x.notes,x.joinDate,x.bankName,x.bankBranch,x.bankAccountName,x.bankAccountNo]
+    return [x.name]
       .some(value=>String(value||'').toLowerCase().includes(query));
   }).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
   updateExpiryAlertButton();
   tb.innerHTML='';
   if($('staffSearchResult'))$('staffSearchResult').textContent=`${records.length} of ${allRecords.length} records`;
-  if(!records.length){tb.innerHTML=`<tr><td colspan="8">${query?'No staff matched your search.':'No staff details.'}</td></tr>`;return}
+  if(!records.length){tb.innerHTML=`<tr><td colspan="6">${query?'No staff matched your search.':'No staff details.'}</td></tr>`;return}
   records.forEach(x=>{
     const tr=mk('tr');
-    const idPhoto=x.idDriveLink
-      ? `<a href="${escHtml(x.idDriveLink)}" target="_blank" rel="noopener noreferrer">${x.idPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.idPhoto)}" alt="ID">`:'Open ID'}</a>`
-      : (x.idPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.idPhoto)}" alt="ID">`:'-');
     const passportPhoto=x.passportDriveLink
       ? `<a href="${escHtml(x.passportDriveLink)}" target="_blank" rel="noopener noreferrer">${x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'Open Passport'}</a>`
       : (x.passportPhoto?`<img class="staff-photo-thumb" src="${escHtml(x.passportPhoto)}" alt="Passport">`:'-');
     tr.append(
       mk('td',{innerHTML:`<b>${escHtml(x.name||'-')}</b><br><small>${escHtml(x.phone||'')}${x.nationality?' · '+escHtml(x.nationality):''}</small>`}),
       mk('td',{innerHTML:escHtml(x.position||'-')}),
-      mk('td',{innerHTML:idPhoto}),
-      mk('td',{innerHTML:expiryText(x.idExpiry)}),
       mk('td',{innerHTML:passportPhoto}),
       mk('td',{innerHTML:expiryText(x.passportExpiry)}),
       mk('td',{innerHTML:expiryText(x.visaExpiry)}),
@@ -679,14 +659,39 @@ async function addEmploymentRecord(id){
 async function addSalaryRecord(id){
   if(!isAdminViewActive()||!id||!staffRegistryCache[id])return;
   const month=$('profileSalaryMonth')?.value||'';
-  const amount=Number($('profileSalaryAmount')?.value);
-  if(!month||!Number.isFinite(amount)||amount<0){$('staffRegistryMsg').textContent='Salary month and valid amount are required.';return}
+  const amountValue=$('profileSalaryAmount')?.value||'';
+  const amount=Number(amountValue);
+  if(!month||!amountValue||!Number.isFinite(amount)||amount<0){$('staffRegistryMsg').textContent='Salary month and valid amount are required.';return}
   const branchKey=$('profileSalaryBranch')?.value||session?.branchKey;
   const record=staffRegistryCache[id];
   const previousJson=JSON.stringify(record);
   record.salaryHistory=toObjectMap(record.salaryHistory);
   const key=uid('pay');
   record.salaryHistory[key]={branchKey,branchName:BRANCH_LIST.find(b=>b.key===branchKey)?.name||branchKey,month,amount,currency:$('profileSalaryCurrency')?.value||'JPY',paidDate:$('profileSalaryPaid')?.value||'',note:$('profileSalaryNote')?.value.trim()||'',addedAt:new Date().toISOString()};
+  await persistStaffProfileRecord(id,previousJson);
+}
+
+async function addTransportRecord(id){
+  if(!isAdminViewActive()||!id||!staffRegistryCache[id])return;
+  const month=$('profileTransportMonth')?.value||'';
+  const amountValue=$('profileTransportAmount')?.value||'';
+  const amount=Number(amountValue);
+  if(!month||!amountValue||!Number.isFinite(amount)||amount<0){$('staffRegistryMsg').textContent='Transportation month and valid amount are required.';return}
+  const branchKey=$('profileTransportBranch')?.value||session?.branchKey;
+  const record=staffRegistryCache[id];
+  const previousJson=JSON.stringify(record);
+  record.transportHistory=toObjectMap(record.transportHistory);
+  const key=uid('transport');
+  record.transportHistory[key]={
+    branchKey,
+    branchName:BRANCH_LIST.find(b=>b.key===branchKey)?.name||branchKey,
+    month,
+    amount,
+    currency:$('profileTransportCurrency')?.value||'JPY',
+    paidDate:$('profileTransportPaid')?.value||'',
+    note:$('profileTransportNote')?.value.trim()||'',
+    addedAt:new Date().toISOString()
+  };
   await persistStaffProfileRecord(id,previousJson);
 }
 
@@ -705,6 +710,7 @@ function showStaffProfile(x,loadFresh=true){
   $('staffProfileTitle').textContent=`360 Profile — ${x.name||'Staff'}`;
   const employment=Object.entries(toObjectMap(x.employmentHistory)).map(([id,v])=>({id,...v})).sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||''));
   const salary=Object.entries(toObjectMap(x.salaryHistory)).map(([id,v])=>({id,...v})).sort((a,b)=>(b.paidDate||b.month||'').localeCompare(a.paidDate||a.month||''));
+  const transport=Object.entries(toObjectMap(x.transportHistory)).map(([id,v])=>({id,...v})).sort((a,b)=>(b.paidDate||b.month||'').localeCompare(a.paidDate||a.month||''));
   const empRows=employment.length?employment.map(v=>{
     const branch=BRANCH_LIST.find(b=>b.key===v.branchKey)?.name||v.branchName||v.branchKey||'-';
     return `<tr><td>${escHtml(branch)}</td><td>${escHtml(v.position||'-')}</td><td>${escHtml(v.startDate||'-')}</td><td>${escHtml(v.endDate||'Current')}</td></tr>`;
@@ -713,6 +719,10 @@ function showStaffProfile(x,loadFresh=true){
     const branch=BRANCH_LIST.find(b=>b.key===v.branchKey)?.name||v.branchName||v.branchKey||'-';
     return `<tr><td>${escHtml(v.month||'-')}</td><td>${escHtml(branch)}</td><td>${escHtml(formatMoney(v.amount,v.currency))}</td><td>${escHtml(v.paidDate||'-')}</td><td>${escHtml(v.note||'-')}</td></tr>`;
   }).join(''):'<tr><td colspan="5">No salary records.</td></tr>';
+  const transportRows=transport.length?transport.map(v=>{
+    const branch=BRANCH_LIST.find(b=>b.key===v.branchKey)?.name||v.branchName||v.branchKey||'-';
+    return `<tr><td>${escHtml(v.month||'-')}</td><td>${escHtml(branch)}</td><td>${escHtml(formatMoney(v.amount,v.currency))}</td><td>${escHtml(v.paidDate||'-')}</td><td>${escHtml(v.note||'-')}</td></tr>`;
+  }).join(''):'<tr><td colspan="5">No transportation records.</td></tr>';
   let workDays=0,workOut=0,workStay=0,workEco=0,workTotal=0;
   getDeduplicatedHistory().forEach(h=>{
     const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');
@@ -726,7 +736,12 @@ function showStaffProfile(x,loadFresh=true){
     salaryTotals.set(currency,(salaryTotals.get(currency)||0)+(Number(v.amount)||0));
   });
   const salarySummary=[...salaryTotals.entries()].map(([currency,total])=>formatMoney(total,currency)).join(' · ')||'No payments';
-  const idStatus=getExpiryStatus(x.idExpiry);
+  const transportTotals=new Map();
+  transport.forEach(v=>{
+    const currency=v.currency||'JPY';
+    transportTotals.set(currency,(transportTotals.get(currency)||0)+(Number(v.amount)||0));
+  });
+  const transportSummary=[...transportTotals.entries()].map(([currency,total])=>formatMoney(total,currency)).join(' · ')||'No payments';
   const passportStatus=getExpiryStatus(x.passportExpiry);
   const visaStatus=getExpiryStatus(x.visaExpiry);
   const statusBadge=status=>{
@@ -735,22 +750,21 @@ function showStaffProfile(x,loadFresh=true){
     if(status.state==='valid')return `<span class="expiry-ok">Valid</span>`;
     return '<span class="expiry-ok">Not set</span>';
   };
-  const photoLink=(url,label)=>{
-    return url?`<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">${escHtml(label)}: Open</a>`:'-';
-  };
+  const photoLink=(url,label)=>url?`<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">${escHtml(label)}: Open</a>`:'-';
   content.innerHTML=`
     <div class="profile-hero">
       <div class="profile-identity">
         <b>${escHtml(x.name||'Staff')}</b>
         <small>${escHtml(x.position||'Position not set')} · ${escHtml(x.nationality||'Nationality not set')}</small>
       </div>
-      <div class="profile-status">${statusBadge(idStatus)}${statusBadge(passportStatus)}${statusBadge(visaStatus)}</div>
+      <div class="profile-status">${statusBadge(passportStatus)}${statusBadge(visaStatus)}</div>
     </div>
     <div class="profile-kpis">
       <div class="profile-kpi"><small>Work Days</small><strong>${workDays}</strong></div>
       <div class="profile-kpi"><small>Total Rooms</small><strong>${workTotal}</strong></div>
       <div class="profile-kpi"><small>Out / Stay / Eco</small><strong>${workOut} / ${workStay} / ${workEco}</strong></div>
       <div class="profile-kpi"><small>Salary Paid</small><strong style="font-size:14px">${escHtml(salarySummary)}</strong></div>
+      <div class="profile-kpi"><small>Transport Paid</small><strong style="font-size:14px">${escHtml(transportSummary)}</strong></div>
     </div>
     <div class="profile-section">
       <div class="sub">Personal & Identity Details</div>
@@ -758,9 +772,6 @@ function showStaffProfile(x,loadFresh=true){
         <div class="profile-detail"><small>Phone</small><b>${escHtml(x.phone||'-')}</b></div>
         <div class="profile-detail"><small>Nationality</small><b>${escHtml(x.nationality||'-')}</b></div>
         <div class="profile-detail"><small>Joining Date</small><b>${escHtml(x.joinDate||'-')}</b></div>
-        <div class="profile-detail"><small>Employee / ID Number</small><b>${escHtml(x.idNumber||'-')}</b></div>
-        <div class="profile-detail"><small>ID Expiry</small><b>${escHtml(x.idExpiry||'-')}</b></div>
-        <div class="profile-detail"><small>ID Card Photo</small><b>${photoLink(x.idDriveLink,'ID card')}${x.idPhoto?` · <a href="${escHtml(x.idPhoto)}" target="_blank" rel="noopener noreferrer">Stored photo</a>`:''}</b></div>
         <div class="profile-detail"><small>Passport Number</small><b>${escHtml(x.passportNumber||'-')}</b></div>
         <div class="profile-detail"><small>Passport Expiry</small><b>${escHtml(x.passportExpiry||'-')}</b></div>
         <div class="profile-detail"><small>Passport Photo</small><b>${photoLink(x.passportDriveLink,'Passport')}${x.passportPhoto?` · <a href="${escHtml(x.passportPhoto)}" target="_blank" rel="noopener noreferrer">Stored photo</a>`:''}</b></div>
@@ -803,6 +814,19 @@ function showStaffProfile(x,loadFresh=true){
       </div>
       <div class="profile-table-wrap"><table class="mini-table"><thead><tr><th>Month</th><th>Branch</th><th>Salary</th><th>Paid Date</th><th>Note</th></tr></thead><tbody>${salaryRows}</tbody></table></div>
     </div>
+    <div class="profile-section">
+      <div class="sub">Transportation Allowance History</div>
+      <div class="profile-grid">
+        <div class="field"><label for="profileTransportMonth">Month</label><input id="profileTransportMonth" type="month"></div>
+        <div class="field"><label for="profileTransportBranch">Branch</label><select id="profileTransportBranch">${branchOptions(session.branchKey)}</select></div>
+        <div class="field"><label for="profileTransportAmount">Amount</label><input id="profileTransportAmount" type="number" min="0" step="0.01"></div>
+        <div class="field"><label for="profileTransportCurrency">Currency</label><select id="profileTransportCurrency"><option value="JPY">JPY</option><option value="NPR">NPR</option><option value="USD">USD</option></select></div>
+        <div class="field"><label for="profileTransportPaid">Paid Date</label><input id="profileTransportPaid" type="date"></div>
+        <div class="field"><label for="profileTransportNote">Note</label><input id="profileTransportNote" placeholder="Transport / commute / note"></div>
+        <div class="field wide"><button type="button" class="g" onclick="addTransportRecord('${escHtml(x.id)}')">Add Transportation Record</button></div>
+      </div>
+      <div class="profile-table-wrap"><table class="mini-table"><thead><tr><th>Month</th><th>Branch</th><th>Allowance</th><th>Paid Date</th><th>Note</th></tr></thead><tbody>${transportRows}</tbody></table></div>
+    </div>
   `;
   box.classList.add('show');
   box.scrollIntoView({behavior:'smooth',block:'start'});
@@ -819,13 +843,12 @@ function editStaffDetail(x){
   setStaffManagerTab('entry');
   $('staffRecordId').value=x.id||'';
   $('staffDetailName').value=x.name||'';$('staffDetailPosition').value=x.position||'';$('staffDetailPhone').value=x.phone||'';
-  $('staffDetailIdNo').value=x.idNumber||'';$('staffDetailIdExpiry').value=x.idExpiry||'';$('staffDetailPassportNo').value=x.passportNumber||'';
+  $('staffDetailPassportNo').value=x.passportNumber||'';
   $('staffDetailPassportExpiry').value=x.passportExpiry||'';$('staffDetailVisaExpiry').value=x.visaExpiry||'';$('staffDetailNationality').value=x.nationality||'';$('staffDetailNotes').value=x.notes||'';
   $('staffJoinDate').value=x.joinDate||'';
   $('staffBankName').value=x.bankName||'';$('staffBankBranch').value=x.bankBranch||'';$('staffBankAccountName').value=x.bankAccountName||'';$('staffBankAccountNo').value=x.bankAccountNo||'';
-  $('staffIdPhotoData').value=x.idPhoto||'';$('staffPassportPhotoData').value=x.passportPhoto||'';
-  $('staffIdDriveLink').value=x.idDriveLink||'';$('staffPassportDriveLink').value=x.passportDriveLink||'';
-  if(x.idPhoto){$('staffIdPhotoPreview').src=x.idPhoto;$('staffIdPhotoPreview').style.display='block'}else{$('staffIdPhotoPreview').style.display='none'}
+  $('staffPassportPhotoData').value=x.passportPhoto||'';
+  $('staffPassportDriveLink').value=x.passportDriveLink||'';
   if(x.passportPhoto){$('staffPassportPhotoPreview').src=x.passportPhoto;$('staffPassportPhotoPreview').style.display='block'}else{$('staffPassportPhotoPreview').style.display='none'}
   $('staffDetailsCard').scrollIntoView({behavior:'smooth',block:'start'});
   $('staffRegistryMsg').textContent='Editing: '+(x.name||'Staff');
@@ -840,8 +863,6 @@ async function saveStaffDetail(){
     position:$('staffDetailPosition').value.trim(),
     phone:$('staffDetailPhone').value.trim(),
     joinDate:$('staffJoinDate').value,
-    idNumber:$('staffDetailIdNo').value.trim(),
-    idExpiry:$('staffDetailIdExpiry').value,
     passportNumber:$('staffDetailPassportNo').value.trim(),
     passportExpiry:$('staffDetailPassportExpiry').value,
     visaExpiry:$('staffDetailVisaExpiry').value,
@@ -851,21 +872,13 @@ async function saveStaffDetail(){
     bankBranch:$('staffBankBranch').value.trim(),
     bankAccountName:$('staffBankAccountName').value.trim(),
     bankAccountNo:$('staffBankAccountNo').value.trim(),
-    idDriveLink:normalizeDriveUrl($('staffIdDriveLink')?.value),
     passportDriveLink:normalizeDriveUrl($('staffPassportDriveLink')?.value)
   };
   if(!formSnapshot.name){$('staffRegistryMsg').textContent='Full name is required.';$('staffDetailName').focus();return}
   const cachedRecord=staffRegistryCache[id]||{};
-  let idPhoto=$('staffIdPhotoData').value||cachedRecord.idPhoto||'';
   let passportPhoto=$('staffPassportPhotoData').value||cachedRecord.passportPhoto||'';
-  let idPhotoPath=cachedRecord.idPhotoPath||'';
   let passportPhotoPath=cachedRecord.passportPhotoPath||'';
   try{
-    if(pendingStaffPhotos.id){
-      const path=`staff_photos/${encodeURIComponent(branchKey)}/${encodeURIComponent(id)}/id.jpg`;
-      idPhoto=await window.firebaseStorageApi.upload(path,pendingStaffPhotos.id.blob,'image/jpeg');
-      idPhotoPath=path;
-    }
     if(pendingStaffPhotos.passport){
       const path=`staff_photos/${encodeURIComponent(branchKey)}/${encodeURIComponent(id)}/passport.jpg`;
       passportPhoto=await window.firebaseStorageApi.upload(path,pendingStaffPhotos.passport.blob,'image/jpeg');
@@ -882,13 +895,11 @@ async function saveStaffDetail(){
     bankBranch:formSnapshot.bankBranch,
     bankAccountName:formSnapshot.bankAccountName,
     bankAccountNo:formSnapshot.bankAccountNo,
-    idNumber:formSnapshot.idNumber,idExpiry:formSnapshot.idExpiry,
     passportNumber:formSnapshot.passportNumber,passportExpiry:formSnapshot.passportExpiry,
     visaExpiry:formSnapshot.visaExpiry,nationality:formSnapshot.nationality,
-    notes:formSnapshot.notes,idPhoto,passportPhoto,idPhotoPath,passportPhotoPath,
-    idDriveLink:formSnapshot.idDriveLink,
+    notes:formSnapshot.notes,passportPhoto,passportPhotoPath,
     passportDriveLink:formSnapshot.passportDriveLink,
-    employmentHistory:cachedRecord.employmentHistory||{},salaryHistory:cachedRecord.salaryHistory||{},
+    employmentHistory:cachedRecord.employmentHistory||{},salaryHistory:cachedRecord.salaryHistory||{},transportHistory:cachedRecord.transportHistory||{},
     updatedAt:new Date().toISOString(),updatedBy:session.email||'manager'
   };
   $('staffRegistryMsg').textContent='Saving...';
@@ -906,7 +917,6 @@ async function deleteStaffDetail(id){
   if(!branchKey)return;
   try{
     const record=staffRegistryCache[id]||{};
-    await window.firebaseStorageApi.delete(record.idPhotoPath);
     await window.firebaseStorageApi.delete(record.passportPhotoPath);
     await rtdbReq(`staff_hr/${encodeURIComponent(branchKey)}/${encodeURIComponent(id)}`,'DELETE');
     if(session?.branchKey!==branchKey)return;
