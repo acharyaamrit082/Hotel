@@ -95,8 +95,9 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .alert-expired{background:#7f1d1d;color:#fff;font-weight:700}
 .alert-red{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;font-weight:600}
 .alert-yellow{background:#fef9c3;color:#854d0e;border:1px solid #fde047;font-weight:600}
-.cmp-warn{background:#fef2f2!important;color:#991b1b!important;font-weight:700}
-.cmp-ok{background:#f0fdf4!important;color:#166534!important;font-weight:700}
+.mistake-row{background:#fef2f2!important;border-left:4px solid #ff3b30}
+.mistake-tag{display:inline-block;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;margin-top:2px}
+.mark-btn{padding:4px 8px;font-size:11px;min-height:28px;border-radius:5px}
 .prof-photo{width:110px;height:78px;border-radius:8px;object-fit:cover;border:1px solid #cbd5e1;background:#e5e5ea}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
 .link-btn{background:none;border:0;color:#0040dd;font-weight:700;padding:0;min-height:auto;cursor:pointer;text-decoration:underline}
@@ -146,7 +147,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       </div>
     </div>
 
-    <!-- Manager Dashboard Navigation (Data Verification removed; merged into Performance Record) -->
+    <!-- Manager Dashboard Navigation -->
     <div class="c mgr-only" id="mgrDashBox" style="border-left:4px solid #0040dd">
       <div class="top" style="margin-bottom:6px">
         <div class="sub" style="border:0;margin:0;padding:0">Manager Dashboard</div>
@@ -255,7 +256,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div id="ocBody"></div>
     </div>
 
-    <!-- Staff Folder / Performance Record (All Staff + D/T/Tr/EB/DD/H + Manager Real Data Compare) -->
+    <!-- Staff Folder / Performance Record (All Staff + D/T/Tr/EB/DD/H + Mistake Marks) -->
     <div class="c" id="staffFolderBox" style="border-left:4px solid #16a34a">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0">Staff Folder — Monthly Performance (1st–Last Day)</div>
@@ -266,22 +267,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         </div>
       </div>
       <div class="sf-list" id="sfChipList"></div>
-
-      <!-- Manager Real Data Entry inside Performance Record -->
-      <div class="mgr-only" id="sfRealEntryBar" style="width:100%;background:#eef2ff;padding:8px;border-radius:6px;margin-bottom:8px">
-        <div style="font-size:11px;font-weight:700;color:#1e3a8a;margin-bottom:5px">Manager Real Data Entry (Compare with All Staff)</div>
-        <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:0">
-          <input type="date" id="verDate" onchange="loadRealDataForDate()" style="flex:1 1 135px;min-width:130px;font-size:12px">
-          <input type="number" id="verDbl" placeholder="Dbl" title="Real Double" min="0" inputmode="numeric" style="flex:1 1 64px;min-width:60px;font-size:12px">
-          <input type="number" id="verTwn" placeholder="Twn" title="Real Tween" min="0" inputmode="numeric" style="flex:1 1 64px;min-width:60px;font-size:12px">
-          <input type="number" id="verTrp" placeholder="Trp" title="Real Triple" min="0" inputmode="numeric" style="flex:1 1 64px;min-width:60px;font-size:12px">
-          <input type="number" id="verEb" placeholder="EB" title="Real Extra Bed" min="0" inputmode="numeric" style="flex:1 1 64px;min-width:60px;font-size:12px">
-          <input type="number" id="verDD" placeholder="DD" title="Real DD" min="0" inputmode="numeric" style="flex:1 1 64px;min-width:60px;font-size:12px">
-          <input type="number" id="verHai" placeholder="Hai" title="Real Haisuko" min="0" inputmode="numeric" style="flex:1 1 64px;min-width:60px;font-size:12px">
-          <button type="button" class="p" style="flex:1 1 115px;padding:7px 12px;font-size:12px" onclick="saveBranchRealData()">Save Real Data</button>
-        </div>
-      </div>
-
       <div id="sfAccessNote" class="draft-tip"></div>
       <div id="sfWarnBanner" class="warn-box"></div>
       <div id="sfStatus" class="ok"></div>
@@ -289,7 +274,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <table>
           <thead>
             <tr>
-              <th>Date</th><th>Double</th><th>Tween</th><th>Triple</th><th>Extra Bed</th><th>DD</th><th>Haisuko</th><th>Coverage / Diff</th><th>Remark / Staff</th><th>Total</th>
+              <th>Date</th><th>Double</th><th>Tween</th><th>Triple</th><th>Extra Bed</th><th>DD</th><th>Haisuko</th><th>Coverage</th><th>Remark / Staff</th><th>Total</th><th>Mark</th>
             </tr>
           </thead>
           <tbody id="sfMonthlyTb"></tbody>
@@ -419,7 +404,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 </div>
 
 <script>
-const BUILD_STAMP = '2027-01-02T21:15:00+09:00';
+const BUILD_STAMP = '2027-01-02T21:30:00+09:00';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
   authDomain: "hotel-room-fb040.firebaseapp.com",
@@ -462,11 +447,10 @@ let tx='',rO=0,rS=0,rE=0,uE=1,uL=1,uS=1,actKey='',hasCalc=false,namesLocked=true
 let manualAdj={},staffNotes={},staffCache=[],floorCache=[],historyCache=[],auditCache=[],session=null,hbTimer=null,countTimer=null;
 let presenceMap={},lastUpdatedAt='',isApplyingRemote=false,hasPendingRemote=false,lastResultBackup=null,isSharing=false,shareGraceUntil=0;
 let knownFloorIds=new Set(),knownStaffIds=new Set();
-let sfOrder=[],sfSelectedId=SF_ALL_ID,sfRecords={},realRecords={},profilesCache=[],allVisaAlerts=[],activeMgrSec='home';
+let sfOrder=[],sfSelectedId=SF_ALL_ID,sfRecords={},mistakeMarks={},profilesCache=[],allVisaAlerts=[],activeMgrSec='home';
 window.__remoteLastResetDate='';
 const subPatchTimers=new Map(),subPatchBuf=new Map(),dirtyFloors=new Set(),dirtyHelps=new Set(),SF_SAVE_TIMERS=new Map();
 const SF_FIELDS=['dbl','twn','trp','eb','dd','hai'];
-const VERIFY_LABELS={dbl:'Double',twn:'Tween',trp:'Triple',eb:'Extra Bed',dd:'DD',hai:'Haisuko'};
 const clientId=(()=>{try{let id=localStorage.getItem(CID_K);if(!id){id='c_'+Math.random().toString(36).slice(2,9);localStorage.setItem(CID_K,id)}return id}catch(_){return 'c_'+Math.random().toString(36).slice(2,9)}})();
 const uid=(p='id')=>p+'_'+Math.random().toString(36).slice(2,8);
 const actorKey=()=>window.firebaseAuthApi?.getUid?.()||clientId;
@@ -565,7 +549,7 @@ function openMgrSection(sec){
   if($('visaAlertPanel'))$('visaAlertPanel').style.display=(sec==='home')?'block':'none';
   if(sec==='rooms'){$('coreRoomsWrap').style.display='block';$('logBox').classList.add('show');loadAuditLog()}
   else if(sec==='monthly'){$('histBox').classList.add('show');$('mgrMonthlySection').style.display='block';if(!$('repFrom')?.value)setQuickRange(30);loadHistory()}
-  else if(sec==='performance'){$('staffFolderBox').classList.add('show');if(!$('sfMonth').value)$('sfMonth').value=getTodayStr().slice(0,7);if(!$('verDate').value)$('verDate').value=getTodayStr();loadStaffFolderData()}
+  else if(sec==='performance'){$('staffFolderBox').classList.add('show');if(!$('sfMonth').value)$('sfMonth').value=getTodayStr().slice(0,7);loadStaffFolderData()}
   else if(sec==='profiles'){$('profileBox').classList.add('show');$('profBoxTitle').textContent='Employee Private Profiles (14 Fields)';loadEmployeeProfiles()}
   else if(sec==='complaints'){$('mgrComplaintBox').classList.add('show');loadMgrComplaints()}
   window.scrollTo({top:0,behavior:'smooth'});
@@ -738,7 +722,7 @@ async function openOneClickProfile(id){
   $('oneClickModal').classList.add('show');
 }
 
-// === Staff Folder / Performance Record (Unified All Staff + Real Data Compare) ===
+// === Staff Folder / Performance Record (All Staff + Mistake Mark) ===
 function getMonthBounds(ym){const [y,m]=String(ym||'').split('-').map(Number);if(!y||!m)return null;const days=new Date(y,m,0).getDate(),mm=String(m).padStart(2,'0');return{ym:`${y}-${mm}`,days}}
 function getAllowedMonths(){const now=new Date(),n=isAdminViewActive()?3:1,out=[];for(let i=0;i<n;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);out.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}return out}
 function toggleStaffFolder(){
@@ -750,8 +734,7 @@ async function loadStaffFolderData(){
   if(!session)return;
   try{const ord=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/staff_order`);sfOrder=Array.isArray(ord)?ord:[]}catch(_){sfOrder=[]}
   try{sfRecords=(await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/staff_records`))||{}}catch(_){sfRecords={}}
-  if(isAdminViewActive()){try{realRecords=(await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/real_records`))||{}}catch(_){realRecords={}}}
-  else realRecords={};
+  try{mistakeMarks=(await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/mistake_marks`))||{}}catch(_){mistakeMarks={}}
   renderStaffFolderView();
 }
 function getOrderedStaffForFolder(){
@@ -773,18 +756,25 @@ function getDayStaffCoverage(dt){
   });
   return{workedCount,totalCount,allDone:targets.length>0&&workedCount>=totalCount,workedNames};
 }
-function loadRealDataForDate(){
-  const dt=$('verDate')?.value||getTodayStr(),r=(realRecords['__BRANCH__']&&realRecords['__BRANCH__'][dt])||{};
-  $('verDbl').value=r.dbl??'';$('verTwn').value=r.twn??'';$('verTrp').value=r.trp??'';$('verEb').value=r.eb??'';$('verDD').value=r.dd??'';$('verHai').value=r.hai??'';
-}
-async function saveBranchRealData(){
-  if(!session||!isAdminViewActive())return;
-  const dt=$('verDate')?.value||getTodayStr();
-  const rec={dbl:clampNonNeg($('verDbl').value),twn:clampNonNeg($('verTwn').value),trp:clampNonNeg($('verTrp').value),eb:clampNonNeg($('verEb').value),dd:clampNonNeg($('verDD').value),hai:clampNonNeg($('verHai').value),at:new Date().toISOString()};
-  rec.total=SF_FIELDS.reduce((a,k)=>a+rec[k],0);
-  realRecords['__BRANCH__']=realRecords['__BRANCH__']||{};realRecords['__BRANCH__'][dt]=rec;
-  await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/real_records/__BRANCH__/${dt}`,'PUT',rec);
-  if($('sfStatus')){$('sfStatus').className='ok';$('sfStatus').textContent=`Real Data saved for ${dt} (Total: ${rec.total}).`}
+async function toggleMistakeMark(ym,rowKey,dt,staffLabel){
+  if(!session||!isAdminViewActive()||!ym||!rowKey)return;
+  const cur=mistakeMarks?.[ym]?.[rowKey]||null;
+  const basePath=`branch_rooms/${encodeURIComponent(session.branchKey)}/mistake_marks/${encodeURIComponent(ym)}/${encodeURIComponent(rowKey)}`;
+  if(cur){
+    if(!confirm(`${dt} (${staffLabel}) को mistake mark हटाउने हो?`))return;
+    await rtdbReq(basePath,'DELETE');
+    if(mistakeMarks[ym])delete mistakeMarks[ym][rowKey];
+    if($('sfStatus')){$('sfStatus').className='ok';$('sfStatus').textContent=`Mistake mark removed for ${dt}.`}
+    renderStaffFolderView();
+    return;
+  }
+  const reason=(prompt(`${dt} (${staffLabel}) मा mistake mark को कारण लेख्नुहोस्:`,'Count mismatch')||'').trim();
+  if(!reason)return;
+  const payload={reason,by:session.staffName||'Manager',at:new Date().toISOString()};
+  await rtdbReq(basePath,'PUT',payload);
+  mistakeMarks[ym]=mistakeMarks[ym]||{};
+  mistakeMarks[ym][rowKey]=payload;
+  if($('sfStatus')){$('sfStatus').className='err';$('sfStatus').textContent=`Marked mistake on ${dt}: ${reason}`}
   renderStaffFolderView();
 }
 function renderStaffFolderView(){
@@ -809,25 +799,34 @@ function renderStaffFolderView(){
   if(isAdminViewActive()&&!allowed.includes(ym)){ym=allowed[0];if(mInp)mInp.value=ym}
 
   const isAllMode=sfSelectedId===SF_ALL_ID;
+  const activeStaffObj=!isAllMode?ordered.find(x=>x.id===sfSelectedId):null;
+  const staffLabel=isAllMode?'All Staff':(activeStaffObj?.n||sfSelectedId);
   const canEdit=!isAdminViewActive()&&!isAllMode&&ym===curYM;
   if($('sfAccessNote')){
     $('sfAccessNote').textContent=isAllMode
-      ?(isAdminViewActive()?'All Staff View: Combined D/T/Tr/EB/DD/H + Real Data diff check.':'All Staff View: Combined totals & daily coverage (Read-Only).')
-      :(isAdminViewActive()?'Manager Read-Only (Last 3 months; Edit/Delete blocked).':`Staff Current Month (${ym}): Auto-saves on typing.`);
+      ?(isAdminViewActive()?'All Staff View: Combined totals + Mistake Mark (Manager).':'All Staff View: Combined totals & daily coverage (Read-Only).')
+      :(isAdminViewActive()?'Manager Read-Only (Mistake Mark enabled; Edit/Delete blocked).':`Staff Current Month (${ym}): Auto-saves on typing.`);
   }
   const bounds=getMonthBounds(ym)||{ym,days:30},sRecs=sfRecords[sfSelectedId]||{};
   const tb=$('sfMonthlyTb'),tf=$('sfMonthlyTf'),wb=$('sfWarnBanner');
   tb.innerHTML='';tf.innerHTML='';if(wb){wb.style.display='none';wb.textContent=''}
   const sums={dbl:0,twn:0,trp:0,eb:0,dd:0,hai:0,total:0};
-  let allStaffDays=0;
+  let allStaffDays=0,markedCount=0;
   const warns=[];
 
   for(let d=1;d<=bounds.days;d++){
     const dt=`${bounds.ym}-${String(d).padStart(2,'0')}`,cov=getDayStaffCoverage(dt);
     if(cov.allDone)allStaffDays+=1;
+    const rowKey=`${sfSelectedId}__${dt}`;
+    const markObj=mistakeMarks?.[ym]?.[rowKey]||null;
     const tr=mk('tr');
-    if(dt===getTodayStr())tr.style.background='#f0fdf4';
-    tr.append(mk('td',{textContent:dt}));
+    if(markObj)tr.classList.add('mistake-row');
+    else if(dt===getTodayStr())tr.style.background='#f0fdf4';
+
+    const tdDate=mk('td');
+    tdDate.append(mk('div',{textContent:dt}));
+    if(markObj)tdDate.append(mk('span',{className:'mistake-tag',textContent:`MISTAKE: ${markObj.reason||'Flagged'}`}));
+    tr.append(tdDate);
 
     const rowData={dbl:0,twn:0,trp:0,eb:0,dd:0,hai:0,rem:''},staffParts=[];
     if(isAllMode){
@@ -853,18 +852,11 @@ function renderStaffFolderView(){
     });
 
     const tdCov=mk('td');
-    const realObj=(isAdminViewActive()&&isAllMode&&realRecords['__BRANCH__']&&realRecords['__BRANCH__'][dt])||null;
-    if(realObj){
-      const diffs=[];SF_FIELDS.forEach(k=>{const diff=rowData[k]-clampNonNeg(realObj[k]);if(diff!==0)diffs.push(`${VERIFY_LABELS[k]} ${diff>0?'+':''}${diff}`)});
-      if(diffs.length){tdCov.innerHTML=`<span class="cmp-warn">⚠️ ${diffs.join(', ')}</span>`;warns.push(`${dt} (${diffs.join(', ')})`)}
-      else tdCov.innerHTML='<span class="cmp-ok">✓ OK</span>';
-    }else{
-      tdCov.append(mk('span',{
-        className:cov.allDone?'badge badge-green':(cov.workedCount>0?'badge badge-yellow':'badge'),
-        title:cov.workedNames.join(', ')||'No entry',
-        textContent:cov.allDone?`✓ All (${cov.workedCount}/${cov.totalCount})`:`${cov.workedCount}/${cov.totalCount}`
-      }));
-    }
+    tdCov.append(mk('span',{
+      className:cov.allDone?'badge badge-green':(cov.workedCount>0?'badge badge-yellow':'badge'),
+      title:cov.workedNames.join(', ')||'No entry',
+      textContent:cov.allDone?`✓ All (${cov.workedCount}/${cov.totalCount})`:`${cov.workedCount}/${cov.totalCount}`
+    }));
     tr.append(tdCov);
 
     const tdRem=mk('td');
@@ -876,11 +868,22 @@ function renderStaffFolderView(){
 
     const tot=SF_FIELDS.reduce((a,k)=>a+rowData[k],0);
     tr.append(mk('td',{className:'sf-day-tot',innerHTML:`<b>${tot}</b>`}));
+
+    const tdMark=mk('td');
+    if(isAdminViewActive()){
+      const btn=bt(markObj?'gy mark-btn':'r mark-btn',markObj?'Unmark':'Mark',()=>toggleMistakeMark(ym,rowKey,dt,staffLabel));
+      tdMark.append(btn);
+    }else{
+      tdMark.textContent=markObj?'Marked':'-';
+    }
+    tr.append(tdMark);
+
+    if(markObj){markedCount+=1;warns.push(`${dt} (${staffLabel}: ${markObj.reason||'Flagged'})`)}
     SF_FIELDS.forEach(k=>{sums[k]+=rowData[k]});sums.total+=tot;
     tb.append(tr);
   }
-  tf.innerHTML=`<tr style="background:#f1f5f9;font-weight:700"><td>Total</td><td>${sums.dbl}</td><td>${sums.twn}</td><td>${sums.trp}</td><td>${sums.eb}</td><td>${sums.dd}</td><td>${sums.hai}</td><td>All: ${allStaffDays}d</td><td>-</td><td>${sums.total}</td></tr>`;
-  if(wb&&warns.length){wb.style.display='block';wb.textContent='⚠️ Real Data Diffs: '+warns.join(' | ')}
+  tf.innerHTML=`<tr style="background:#f1f5f9;font-weight:700"><td>Total</td><td>${sums.dbl}</td><td>${sums.twn}</td><td>${sums.trp}</td><td>${sums.eb}</td><td>${sums.dd}</td><td>${sums.hai}</td><td>All: ${allStaffDays}d</td><td>-</td><td>${sums.total}</td><td>${markedCount}</td></tr>`;
+  if(wb&&warns.length){wb.style.display='block';wb.textContent='⚠️ Marked Mistakes: '+warns.join(' | ')}
 }
 function queueAutoSaveStaffDay(sid,dt,tr,inps){
   if(!session||isAdminViewActive()||!sid||sid===SF_ALL_ID)return;
