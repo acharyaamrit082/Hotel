@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
-<title>Room Distribution (Smooth Pro v4.6 Manager Auth PWA)</title>
+<title>Room Distribution (Smooth Pro v4.7 Manager Auth PWA)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -61,8 +61,8 @@ th{background:#0040dd;color:#fff}
 .fr.draft-f,.hr.draft-f{background:#fff8e6;border-radius:6px;padding:3px;border:1px dashed #ff9500}
 .fr.warn-f{background:#fef2f2;border-radius:6px;padding:3px;border:1px solid #ff3b30}
 .upd-bar{font-size:11px;color:#1e8e3e;font-weight:600}
-#resBox,#appBox,#histBox,#logBox,#staffFolderBox,#mgrDashBox,#profileBox,#complaintBox,#mgrComplaintBox,#oneClickModal,#verifyBox,#branchMgmtBox{display:none}
-#resBox.show,#appBox.show,#histBox.show,#logBox.show,#staffFolderBox.show,#mgrDashBox.show,#profileBox.show,#complaintBox.show,#mgrComplaintBox.show,#oneClickModal.show,#verifyBox.show,#branchMgmtBox.show{display:block}
+#resBox,#appBox,#histBox,#logBox,#staffFolderBox,#mgrDashBox,#profileBox,#complaintBox,#mgrComplaintBox,#oneClickModal,#verifyBox{display:none}
+#resBox.show,#appBox.show,#histBox.show,#logBox.show,#staffFolderBox.show,#mgrDashBox.show,#profileBox.show,#complaintBox.show,#mgrComplaintBox.show,#oneClickModal.show,#verifyBox.show{display:block}
 .st-msg{font-size:12px;font-weight:600;color:#1e8e3e;margin:4px 0}
 .badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#e5f1ff;color:#0040dd;font-size:11px;font-weight:700}
 .badge-green{background:#dcfce7;color:#166534}
@@ -108,7 +108,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
   <div class="c" id="loginBox" style="border-left:4px solid #0040dd">
     <div class="top" style="margin-bottom:6px">
       <div class="sub" style="border:0;margin:0;padding:0">Branch Login (Firebase Auth)</div>
-      <span class="badge">Secured v4.6</span>
+      <span class="badge">Secured v4.7</span>
     </div>
     <div class="row" style="flex-wrap:wrap">
       <input id="emailInp" type="email" value="annex@gmail.com" placeholder="Branch / Manager Email" style="flex:1.4;min-width:170px">
@@ -146,7 +146,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       </div>
     </div>
 
-    <!-- Rule 7: Manager Dashboard Navigation (Single Section Open = Others Hidden) -->
+    <!-- Rule 7: Manager Dashboard Navigation (Staff History, Salary History, Visa Information, Branch Management removed) -->
     <div class="c mgr-only" id="mgrDashBox" style="border-left:4px solid #0040dd">
       <div class="top" style="margin-bottom:6px">
         <div class="sub" style="border:0;margin:0;padding:0">Manager Dashboard</div>
@@ -158,13 +158,9 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div class="mgr-tabs" id="mgrTabs">
         <button type="button" data-sec="home" onclick="openMgrSection('home')">Home</button>
         <button type="button" data-sec="profiles" onclick="openMgrSection('profiles')">Staff Details</button>
-        <button type="button" data-sec="history" onclick="openMgrSection('history')">Staff History</button>
         <button type="button" data-sec="monthly" onclick="openMgrSection('monthly')">Monthly Data</button>
-        <button type="button" data-sec="salary" onclick="openMgrSection('salary')">Salary History</button>
         <button type="button" data-sec="performance" onclick="openMgrSection('performance')">Performance Record</button>
-        <button type="button" data-sec="visa" onclick="openMgrSection('visa')">Visa Information</button>
         <button type="button" data-sec="complaints" onclick="openMgrSection('complaints')">Staff Complaint</button>
-        <button type="button" data-sec="branches" onclick="openMgrSection('branches')">Branch Management</button>
         <button type="button" data-sec="verify" onclick="openMgrSection('verify')">Data Verification</button>
         <button type="button" data-sec="rooms" onclick="openMgrSection('rooms')">Rooms & Logs</button>
       </div>
@@ -320,15 +316,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       </div>
     </div>
 
-    <!-- Branch Management Section -->
-    <div class="c mgr-only" id="branchMgmtBox" style="border-left:4px solid #0284c7">
-      <div class="top">
-        <div class="sub" style="border:0;margin:0;padding:0">Branch Management</div>
-        <button type="button" class="dk" style="padding:5px 10px;font-size:12px" onclick="openMgrSection('home')">Home</button>
-      </div>
-      <div id="branchMgmtList" class="grid-2"></div>
-    </div>
-
     <!-- History & Monthly Report -->
     <div class="c" id="histBox">
       <div class="top">
@@ -450,7 +437,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 </div>
 
 <script>
-const BUILD_STAMP = '2027-01-02T20:30:00+09:00';
+const BUILD_STAMP = '2027-01-02T20:55:00+09:00';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
   authDomain: "hotel-room-fb040.firebaseapp.com",
@@ -480,6 +467,7 @@ const BRANCH_LIST = [
   { key: 'moxyumeda',    name: 'Moxy Umeda' },
   { key: 'annex',        name: 'Annex' }
 ];
+const HIDDEN_MGR_SECTIONS = new Set(['history', 'salary', 'visa', 'branches']);
 const SESSION_K='rm_rtdb_auth_session_v1',CID_K='rm_rtdb_cid_v1',QUEUE_K='rm_rtdb_offline_queue_v1',SCHEMA_VERSION=8;
 const SF_ALL_ID='__ALL__';
 const staffNameKey=bk=>`rm_staff_name_${encodeURIComponent(bk||'default')}`;
@@ -561,7 +549,7 @@ function showCalc(){if(isAdminViewActive())return;hasCalc=true;calc(null,null,tr
 // === AES-GCM Encryption (Rule 6) ===
 async function deriveAesKey(pass,salt){
   const enc=new TextEncoder();
-  const base=await crypto.subtle.importKey('raw',enc.encode(pass||'rm_default_key_v46'),'PBKDF2',false,['deriveKey']);
+  const base=await crypto.subtle.importKey('raw',enc.encode(pass||'rm_default_key_v47'),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 async function encSecret(plain,pass){
@@ -583,36 +571,25 @@ async function decSecret(cipher,pass){
 }
 
 // === Rule 7: Single Section Display System ===
-const ALL_SECTIONS=['coreRoomsWrap','histBox','staffFolderBox','profileBox','verifyBox','branchMgmtBox','complaintBox','mgrComplaintBox','logBox','oneClickModal'];
+const ALL_SECTIONS=['coreRoomsWrap','histBox','staffFolderBox','profileBox','verifyBox','complaintBox','mgrComplaintBox','logBox','oneClickModal'];
 function hideAllSections(){ALL_SECTIONS.forEach(id=>{const el=$(id);if(!el)return;el.classList.remove('show');if(id==='coreRoomsWrap')el.style.display='none'})}
 function closeAllSections(){hideAllSections();if(!isAdminViewActive())$('coreRoomsWrap').style.display='block'}
 function openMgrSection(sec){
   if(!isAdminViewActive())return;
+  if(HIDDEN_MGR_SECTIONS.has(sec))sec='home';
   activeMgrSec=sec;
   qa('#mgrTabs button').forEach(b=>b.classList.toggle('active',b.dataset.sec===sec));
   hideAllSections();
-  if($('visaAlertPanel'))$('visaAlertPanel').style.display=(sec==='home'||sec==='visa')?'block':'none';
+  if($('visaAlertPanel'))$('visaAlertPanel').style.display=(sec==='home')?'block':'none';
   if(sec==='rooms'){$('coreRoomsWrap').style.display='block';$('logBox').classList.add('show');loadAuditLog()}
-  else if(sec==='history'){$('histBox').classList.add('show');$('mgrMonthlySection').style.display='none';loadHistory()}
   else if(sec==='monthly'){$('histBox').classList.add('show');$('mgrMonthlySection').style.display='block';if(!$('repFrom')?.value)setQuickRange(30);loadHistory()}
   else if(sec==='performance'){$('staffFolderBox').classList.add('show');if(!$('sfMonth').value)$('sfMonth').value=getTodayStr().slice(0,7);loadStaffFolderData()}
-  else if(sec==='profiles'||sec==='salary'||sec==='visa'){$('profileBox').classList.add('show');$('profBoxTitle').textContent=sec==='salary'?'Salary History Management':sec==='visa'?'Visa Information & Alerts':'Employee Private Profiles (14 Fields)';loadEmployeeProfiles();if(sec==='visa')loadAllVisaAlerts()}
+  else if(sec==='profiles'){$('profileBox').classList.add('show');$('profBoxTitle').textContent='Employee Private Profiles (14 Fields)';loadEmployeeProfiles()}
   else if(sec==='complaints'){$('mgrComplaintBox').classList.add('show');loadMgrComplaints()}
-  else if(sec==='branches'){$('branchMgmtBox').classList.add('show');renderBranchManagement()}
   else if(sec==='verify'){$('verifyBox').classList.add('show');if(!$('verMonth').value)$('verMonth').value=getTodayStr().slice(0,7);if(!$('verDate').value)$('verDate').value=getTodayStr();loadStaffFolderData().then(renderBranchVerification)}
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function renderBranchManagement(){
-  const wrap=$('branchMgmtList');if(!wrap)return;wrap.innerHTML='';
-  BRANCH_LIST.forEach(b=>{
-    const active=session?.branchKey===b.key;
-    const card=mk('div',{className:'c',style:'margin:0;border-left:3px solid '+(active?'#16a34a':'#0040dd')});
-    card.append(mk('div',{style:'font-weight:700;margin-bottom:4px',textContent:b.name+(active?' (Active)':'')}));
-    card.append(bt(active?'g':'b','Open Branch',async()=>{await switchAdminBranch(b.key);openMgrSection('home')}));
-    wrap.append(card);
-  });
-}
-function onMgrSearch(){if(activeMgrSec==='profiles'||activeMgrSec==='salary'||activeMgrSec==='visa')renderProfileTable()}
+function onMgrSearch(){if(activeMgrSec==='profiles')renderProfileTable()}
 
 // === Complaints ===
 function populateComplaintTargets(){const sel=$('compTarget');if(!sel)return;sel.innerHTML='<option value="">-- Select Staff --</option>';sortStaffList(staffCache).forEach(s=>{if(s?.n)sel.add(new Option(s.n,s.n))})}
@@ -1013,7 +990,7 @@ function applyAdminViewUI(){
   const adminActive=isAdminViewActive();
   $('box').classList.toggle('is-mgr',adminActive);$('box').classList.toggle('is-staff',!adminActive);
   if($('mgrDashBox'))$('mgrDashBox').style.display=adminActive?'block':'none';
-  if($('btnHist'))$('btnHist').textContent=adminActive?'History & PDF':'History';
+  if($('btnHist'))$('btnHist').textContent=adminActive?'Monthly & PDF':'History';
   renderAdminBranchSwitcher();
   if(!adminActive){$('coreRoomsWrap').style.display='block';setAdminControlsDisabled(false);applyNamesLockUI();renderUpdatedFloors();return}
   if(session?.branchName&&$('branchBadge'))$('branchBadge').textContent=`Manager: ${session.branchName}`;
@@ -1032,7 +1009,7 @@ async function switchAdminBranch(branchKey){
 }
 
 function setQuickRange(days){if(!isAdminViewActive())return;const to=getTodayStr(),d=new Date();d.setDate(d.getDate()-(days-1));$('repFrom').value=d.toLocaleDateString('en-CA');$('repTo').value=to;renderMonthlyReport()}
-function toggleHistory(){if(isAdminViewActive()){openMgrSection('history');return}const show=!$('histBox').classList.contains('show');closeAllSections();if(show){$('histBox').classList.add('show');loadHistory()}}
+function toggleHistory(){if(isAdminViewActive()){openMgrSection('monthly');return}const show=!$('histBox').classList.contains('show');closeAllSections();if(show){$('histBox').classList.add('show');loadHistory()}}
 function parseStaffFromTx(txText,targetStaff='__ALL__'){if(!txText)return[];const blocks=txText.split(/\n(?=👤 \*)/),rows=[];for(const blk of blocks){const m=blk.match(/👤 \*(.+?)\* \((.+?)\).*?— \*(\d+)\*[\s\S]*?(O:\s*\d+(?:\s*\|\s*S:\s*\d+)?(?:\s*\|\s*E:\s*\d+)?)/);if(!m)continue;const name=m[1].trim();if(targetStaff!=='__ALL__'&&name.toLowerCase()!==targetStaff.toLowerCase())continue;rows.push({name,floor:m[2].trim(),o:Number((m[4].match(/O:\s*(\d+)/)||[])[1]||0),s:Number((m[4].match(/S:\s*(\d+)/)||[])[1]||0),e:Number((m[4].match(/E:\s*(\d+)/)||[])[1]||0),total:Number(m[3])||0})}return rows}
 function getDeduplicatedHistory(){const byDate=new Map();for(const h of historyCache){const d=(h.date||'').slice(0,10);if(!d)continue;const prev=byDate.get(d);if(!prev||(h.at||'')>(prev.at||''))byDate.set(d,{...h,date:d})}return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date))}
 function populateReportStaffOptions(){if(!isAdminViewActive())return;const sel=$('repStaff');if(!sel)return;const cur=sel.value||'__ALL__',names=new Set();qa('.sn').forEach(i=>{if(i.value.trim())names.add(i.value.trim())});getDeduplicatedHistory().forEach(h=>{if(Array.isArray(h.staffRows))h.staffRows.forEach(r=>{if(r?.name)names.add(r.name)});else parseStaffFromTx(h.tx||'','__ALL__').forEach(r=>names.add(r.name))});sel.innerHTML='<option value="__ALL__">All Staff</option>';[...names].sort().forEach(n=>sel.add(new Option(n,n)));if([...sel.options].some(o=>o.value===cur))sel.value=cur}
