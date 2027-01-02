@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
-<title>Room Distribution (Smooth Pro v4.9 Manager Auth PWA)</title>
+<title>Room Distribution (Smooth Pro v5.0 Manager Suite PWA)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
-.box{max-width:820px;margin:auto;background:#fff;padding:12px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05);contain:layout style}
+.box{max-width:860px;margin:auto;background:#fff;padding:12px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05);contain:layout style}
 .row,.top,.ar{display:flex;gap:8px;margin-bottom:8px;align-items:center}
 .top,.ar{justify-content:space-between;flex-wrap:wrap}
 h2{color:#0040dd;margin:0;font-size:17px}
@@ -51,6 +51,8 @@ th{background:#0040dd;color:#fff}
 .st{background:#e8f8ed;color:#1e8e3e}
 .eo{background:#f5e6ff;color:#8944ab}
 .warn-box{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:8px;border-radius:6px;font-size:12px;font-weight:600;margin-top:6px;display:none}
+.notice-banner{background:#eff6ff;border:1.5px solid #2563eb;color:#1e3a8a;padding:9px 10px;border-radius:8px;font-size:12px;font-weight:600;margin-bottom:10px;display:none;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.notice-banner.show{display:flex}
 .sub{font-size:13px;font-weight:700;color:#333;margin-bottom:6px;border-bottom:1px solid #e5e5ea;padding-bottom:4px}
 .val-tap{cursor:pointer;padding:5px 8px;border-radius:6px;border:1px dashed transparent;display:inline-block;min-height:34px;line-height:24px}
 .val-tap:hover,.ar.open .val-tap{background:#eef4ff;border-color:#0040dd}
@@ -76,8 +78,8 @@ th{background:#0040dd;color:#fff}
 .show-del .del-btn{display:inline-block}
 pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px;font-size:12px;max-height:240px;overflow:auto;margin:6px 0 0}
 .rep-meta{font-size:12px;font-weight:600;color:#1c1c1e;margin:6px 0}
-.log-list{max-height:280px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px;font-size:12px}
-.log-item{padding:6px 4px;border-bottom:1px solid #f0f0f4;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.log-list{max-height:360px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px;font-size:12px}
+.log-item{padding:7px 6px;border-bottom:1px solid #e5e5ea;display:flex;flex-direction:column;gap:5px}
 .hdr-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .mgr-only,.staff-only{display:none}
 .is-mgr .mgr-only{display:inline-block}
@@ -96,11 +98,16 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .alert-red{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;font-weight:600}
 .alert-yellow{background:#fef9c3;color:#854d0e;border:1px solid #fde047;font-weight:600}
 .mistake-row{background:#fef2f2!important;border-left:4px solid #ff3b30}
+.fixed-row{background:#fefce8!important;border-left:4px solid #eab308}
+.resolved-row{background:#f0fdf4!important;border-left:4px solid #16a34a}
 .mistake-tag{display:inline-block;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;margin-top:2px}
-.mark-btn{padding:4px 8px;font-size:11px;min-height:28px;border-radius:5px}
+.fixed-tag{display:inline-block;background:#fef9c3;color:#854d0e;border:1px solid #fde047;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;margin-top:2px}
+.resolved-tag{display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:700;margin-top:2px}
+.mark-btn{padding:4px 7px;font-size:11px;min-height:26px;border-radius:5px;margin:1px}
 .prof-photo{width:110px;height:78px;border-radius:8px;object-fit:cover;border:1px solid #cbd5e1;background:#e5e5ea}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
 .link-btn{background:none;border:0;color:#0040dd;font-weight:700;padding:0;min-height:auto;cursor:pointer;text-decoration:underline}
+.home-panel{background:#fff;border:1px solid #e5e5ea;border-radius:8px;padding:8px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -109,7 +116,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
   <div class="c" id="loginBox" style="border-left:4px solid #0040dd">
     <div class="top" style="margin-bottom:6px">
       <div class="sub" style="border:0;margin:0;padding:0">Branch Login (Firebase Auth)</div>
-      <span class="badge">Secured v4.9</span>
+      <span class="badge">Secured v5.0</span>
     </div>
     <div class="row" style="flex-wrap:wrap">
       <input id="emailInp" type="email" value="annex@gmail.com" placeholder="Branch / Manager Email" style="flex:1.4;min-width:170px">
@@ -147,7 +154,16 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       </div>
     </div>
 
-    <!-- Manager Dashboard Navigation -->
+    <!-- Pinned Broadcast Notice Banner (Visible to Staff & Manager) -->
+    <div class="notice-banner" id="noticeBanner">
+      <div id="noticeBannerText"></div>
+      <div class="row" style="margin:0">
+        <span id="noticeBannerMeta" style="font-size:11px;font-weight:500;color:#475569"></span>
+        <button type="button" class="r mgr-only mark-btn" onclick="clearBranchNotice()">Clear Notice</button>
+      </div>
+    </div>
+
+    <!-- Manager Dashboard Navigation + Home Suite -->
     <div class="c mgr-only" id="mgrDashBox" style="border-left:4px solid #0040dd">
       <div class="top" style="margin-bottom:6px">
         <div class="sub" style="border:0;margin:0;padding:0">Manager Dashboard</div>
@@ -164,7 +180,46 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <button type="button" data-sec="complaints" onclick="openMgrSection('complaints')">Staff Complaint</button>
         <button type="button" data-sec="rooms" onclick="openMgrSection('rooms')">Rooms & Logs</button>
       </div>
-      <div id="visaAlertPanel"></div>
+
+      <!-- Home-Only Panels -->
+      <div id="mgrHomePanels">
+        <!-- Quick Broadcast Notice -->
+        <div class="home-panel">
+          <div class="sub" style="margin-bottom:6px">Quick Broadcast / Notice Banner</div>
+          <div class="row" style="flex-wrap:wrap;margin-bottom:4px">
+            <select id="noticeScope" style="max-width:165px;font-size:12px">
+              <option value="__CURRENT__">Current Branch</option>
+              <option value="__ALL__">All Branches (7)</option>
+            </select>
+            <input id="noticeInp" placeholder="Write urgent notice for staff (e.g. Tomorrow start 9:30 AM)..." style="flex:2;min-width:200px;font-size:12px">
+            <button type="button" class="b" style="flex:0 0 auto;padding:7px 12px;font-size:12px" onclick="sendBroadcastNotice()">Send Notice</button>
+            <button type="button" class="gy" style="flex:0 0 auto;padding:7px 10px;font-size:12px" onclick="clearBroadcastNotice()">Clear</button>
+          </div>
+          <div id="noticeStatus" class="ok"></div>
+        </div>
+
+        <!-- All-Branch Overview -->
+        <div class="home-panel">
+          <div class="top" style="margin-bottom:4px">
+            <div class="sub" style="border:0;margin:0;padding:0">All-Branch Live Overview</div>
+            <button type="button" class="gy mark-btn" onclick="loadAllBranchOverview()">Refresh</button>
+          </div>
+          <div style="overflow:auto">
+            <table>
+              <thead>
+                <tr><th>Branch</th><th>Today Calc</th><th>Online Staff</th><th>Open Mistakes</th><th>New Complaints</th><th>Action</th></tr>
+              </thead>
+              <tbody id="allBranchOverviewTb"><tr><td colspan="6">Loading overview...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Visa Alerts -->
+        <div class="home-panel">
+          <div class="sub" style="margin-bottom:4px">Visa Expiry Alerts (All Branches)</div>
+          <div id="visaAlertPanel"></div>
+        </div>
+      </div>
     </div>
 
     <!-- Staff Complaint Form -->
@@ -190,10 +245,10 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       </div>
     </div>
 
-    <!-- Manager Complaints Viewer -->
+    <!-- Manager Complaints Viewer (With Status + Internal Action Note) -->
     <div class="c" id="mgrComplaintBox" style="border-left:4px solid #ff3b30">
       <div class="top">
-        <div class="sub" style="border:0;margin:0;padding:0">Staff Complaints (Confidential — Manager Only)</div>
+        <div class="sub" style="border:0;margin:0;padding:0">Staff Complaints (Status & Internal Action Notes)</div>
         <div class="row" style="margin:0">
           <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="loadMgrComplaints()">Refresh</button>
           <button type="button" class="dk" style="padding:5px 10px;font-size:12px" onclick="openMgrSection('home')">Home</button>
@@ -256,12 +311,14 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div id="ocBody"></div>
     </div>
 
-    <!-- Staff Folder / Performance Record (All Staff + D/T/Tr/EB/DD/H + Mistake Marks) -->
+    <!-- Staff Folder / Performance Record (All Staff + Mistake Mark Resolve + PDF/CSV Export) -->
     <div class="c" id="staffFolderBox" style="border-left:4px solid #16a34a">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0">Staff Folder — Monthly Performance (1st–Last Day)</div>
-        <div class="row" style="margin:0">
-          <input type="month" id="sfMonth" onchange="renderStaffFolderView()" style="max-width:145px;font-size:12px;padding:5px">
+        <div class="row" style="margin:0;flex-wrap:wrap">
+          <input type="month" id="sfMonth" onchange="renderStaffFolderView()" style="max-width:140px;font-size:12px;padding:5px">
+          <button type="button" class="b mgr-only" style="flex:0 0 auto;padding:5px 10px;font-size:12px" onclick="exportPerfPdf()">Export PDF</button>
+          <button type="button" class="p mgr-only" style="flex:0 0 auto;padding:5px 10px;font-size:12px" onclick="exportPerfCsv()">Export CSV</button>
           <button type="button" class="dk mgr-only" style="padding:5px 10px;font-size:12px" onclick="openMgrSection('home')">Home</button>
           <button type="button" class="gy staff-only" style="padding:5px 10px;font-size:12px" onclick="closeAllSections()">Close</button>
         </div>
@@ -274,7 +331,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <table>
           <thead>
             <tr>
-              <th>Date</th><th>Double</th><th>Tween</th><th>Triple</th><th>Extra Bed</th><th>DD</th><th>Haisuko</th><th>Coverage</th><th>Remark / Staff</th><th>Total</th><th>Mark</th>
+              <th>Date</th><th>Double</th><th>Tween</th><th>Triple</th><th>Extra Bed</th><th>DD</th><th>Haisuko</th><th>Coverage</th><th>Remark / Staff</th><th>Total</th><th>Mark / Status</th>
             </tr>
           </thead>
           <tbody id="sfMonthlyTb"></tbody>
@@ -404,7 +461,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 </div>
 
 <script>
-const BUILD_STAMP = '2027-01-02T21:30:00+09:00';
+const BUILD_STAMP = '2027-01-02T21:40:00+09:00';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
   authDomain: "hotel-room-fb040.firebaseapp.com",
@@ -447,7 +504,7 @@ let tx='',rO=0,rS=0,rE=0,uE=1,uL=1,uS=1,actKey='',hasCalc=false,namesLocked=true
 let manualAdj={},staffNotes={},staffCache=[],floorCache=[],historyCache=[],auditCache=[],session=null,hbTimer=null,countTimer=null;
 let presenceMap={},lastUpdatedAt='',isApplyingRemote=false,hasPendingRemote=false,lastResultBackup=null,isSharing=false,shareGraceUntil=0;
 let knownFloorIds=new Set(),knownStaffIds=new Set();
-let sfOrder=[],sfSelectedId=SF_ALL_ID,sfRecords={},mistakeMarks={},profilesCache=[],allVisaAlerts=[],activeMgrSec='home';
+let sfOrder=[],sfSelectedId=SF_ALL_ID,sfRecords={},mistakeMarks={},profilesCache=[],allVisaAlerts=[],activeMgrSec='home',currentNotice=null;
 window.__remoteLastResetDate='';
 const subPatchTimers=new Map(),subPatchBuf=new Map(),dirtyFloors=new Set(),dirtyHelps=new Set(),SF_SAVE_TIMERS=new Map();
 const SF_FIELDS=['dbl','twn','trp','eb','dd','hai'];
@@ -515,7 +572,7 @@ function showCalc(){if(isAdminViewActive())return;hasCalc=true;calc(null,null,tr
 // === AES-GCM Encryption ===
 async function deriveAesKey(pass,salt){
   const enc=new TextEncoder();
-  const base=await crypto.subtle.importKey('raw',enc.encode(pass||'rm_default_key_v49'),'PBKDF2',false,['deriveKey']);
+  const base=await crypto.subtle.importKey('raw',enc.encode(pass||'rm_default_key_v50'),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 async function encSecret(plain,pass){
@@ -536,6 +593,81 @@ async function decSecret(cipher,pass){
   }catch(_){return '[Locked — Check Passphrase]'}
 }
 
+// === Feature 4: Quick Broadcast Notice ===
+function renderNoticeBanner(noticeObj){
+  currentNotice=noticeObj&&noticeObj.text?noticeObj:null;
+  const el=$('noticeBanner');if(!el)return;
+  if(!currentNotice){el.classList.remove('show');return}
+  $('noticeBannerText').textContent=`📢 Notice: ${currentNotice.text}`;
+  $('noticeBannerMeta').textContent=currentNotice.at?`(${new Date(currentNotice.at).toLocaleString()})`:'';
+  el.classList.add('show');
+}
+async function loadBranchNotice(){
+  if(!session)return;
+  try{const n=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/notice`);renderNoticeBanner(n)}catch(_){}
+}
+async function sendBroadcastNotice(){
+  if(!session||!isAdminViewActive())return;
+  const text=($('noticeInp')?.value||'').trim();
+  if(!text){$('noticeStatus').className='err';$('noticeStatus').textContent='Please write a notice message.';return}
+  const scope=$('noticeScope')?.value||'__CURRENT__';
+  const payload={text,by:session.staffName||'Manager',at:new Date().toISOString()};
+  const targets=scope==='__ALL__'?BRANCH_LIST.map(b=>b.key):[session.branchKey];
+  await Promise.all(targets.map(bk=>rtdbReq(`branch_rooms/${encodeURIComponent(bk)}/notice`,'PUT',payload).catch(()=>{})));
+  $('noticeInp').value='';$('noticeStatus').className='ok';
+  $('noticeStatus').textContent=scope==='__ALL__'?'Notice sent to all 7 branches.':`Notice sent to ${session.branchName}.`;
+  renderNoticeBanner(payload);
+}
+async function clearBroadcastNotice(){
+  if(!session||!isAdminViewActive())return;
+  const scope=$('noticeScope')?.value||'__CURRENT__';
+  const targets=scope==='__ALL__'?BRANCH_LIST.map(b=>b.key):[session.branchKey];
+  await Promise.all(targets.map(bk=>rtdbReq(`branch_rooms/${encodeURIComponent(bk)}/notice`,'DELETE').catch(()=>{})));
+  $('noticeStatus').className='ok';$('noticeStatus').textContent='Notice cleared.';
+  renderNoticeBanner(null);
+}
+async function clearBranchNotice(){
+  if(!session||!isAdminViewActive())return;
+  await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/notice`,'DELETE').catch(()=>{});
+  renderNoticeBanner(null);
+}
+
+// === Feature 1: All-Branch Overview (Home) ===
+async function loadAllBranchOverview(){
+  if(!isAdminViewActive())return;
+  const tb=$('allBranchOverviewTb');if(!tb)return;
+  tb.innerHTML='<tr><td colspan="6">Loading...</td></tr>';
+  const today=getTodayStr(),now=Date.now();
+  const rows=await Promise.all(BRANCH_LIST.map(async b=>{
+    let brData=null,comps=null;
+    try{brData=await rtdbReq(`branch_rooms/${encodeURIComponent(b.key)}`)}catch(_){}
+    try{comps=await rtdbReq(`branch_private/${encodeURIComponent(b.key)}/complaints`)}catch(_){}
+    const st=brData?.state||{};
+    const calcDone=Boolean(st.hasCalc&&st.date===today);
+    const onlineCount=Object.values(brData?.presence||{}).filter(p=>p&&(now-(Number(p.at)||0))<60000).length;
+    let openMistakes=0;
+    Object.values(brData?.mistake_marks||{}).forEach(monthObj=>{
+      if(!monthObj||typeof monthObj!=='object')return;
+      Object.values(monthObj).forEach(m=>{if(m&&(m.status||'open')!=='resolved')openMistakes++});
+    });
+    const newComps=comps?Object.values(comps).filter(c=>c&&(c.status||'new')==='new').length:0;
+    return{...b,calcDone,onlineCount,openMistakes,newComps};
+  }));
+  tb.innerHTML='';
+  rows.forEach(r=>{
+    const tr=mk('tr');
+    tr.append(
+      mk('td',{innerHTML:`<b>${escHtml(r.name)}</b>`}),
+      mk('td',{innerHTML:r.calcDone?'<span class="badge badge-green">Done</span>':'<span class="badge badge-yellow">Pending</span>'}),
+      mk('td',{textContent:String(r.onlineCount)}),
+      mk('td',{innerHTML:r.openMistakes?`<span class="badge badge-red">${r.openMistakes}</span>`:'0'}),
+      mk('td',{innerHTML:r.newComps?`<span class="badge badge-red">${r.newComps}</span>`:'0'})
+    );
+    const tdAct=mk('td');tdAct.append(bt('p mark-btn','Open',()=>switchAdminBranch(r.key)));
+    tr.append(tdAct);tb.append(tr);
+  });
+}
+
 // === Single Section Display System ===
 const ALL_SECTIONS=['coreRoomsWrap','histBox','staffFolderBox','profileBox','complaintBox','mgrComplaintBox','logBox','oneClickModal'];
 function hideAllSections(){ALL_SECTIONS.forEach(id=>{const el=$(id);if(!el)return;el.classList.remove('show');if(id==='coreRoomsWrap')el.style.display='none'})}
@@ -546,8 +678,9 @@ function openMgrSection(sec){
   activeMgrSec=sec;
   qa('#mgrTabs button').forEach(b=>b.classList.toggle('active',b.dataset.sec===sec));
   hideAllSections();
-  if($('visaAlertPanel'))$('visaAlertPanel').style.display=(sec==='home')?'block':'none';
-  if(sec==='rooms'){$('coreRoomsWrap').style.display='block';$('logBox').classList.add('show');loadAuditLog()}
+  if($('mgrHomePanels'))$('mgrHomePanels').style.display=(sec==='home')?'block':'none';
+  if(sec==='home'){loadAllBranchOverview();loadAllVisaAlerts()}
+  else if(sec==='rooms'){$('coreRoomsWrap').style.display='block';$('logBox').classList.add('show');loadAuditLog()}
   else if(sec==='monthly'){$('histBox').classList.add('show');$('mgrMonthlySection').style.display='block';if(!$('repFrom')?.value)setQuickRange(30);loadHistory()}
   else if(sec==='performance'){$('staffFolderBox').classList.add('show');if(!$('sfMonth').value)$('sfMonth').value=getTodayStr().slice(0,7);loadStaffFolderData()}
   else if(sec==='profiles'){$('profileBox').classList.add('show');$('profBoxTitle').textContent='Employee Private Profiles (14 Fields)';loadEmployeeProfiles()}
@@ -556,7 +689,7 @@ function openMgrSection(sec){
 }
 function onMgrSearch(){if(activeMgrSec==='profiles')renderProfileTable()}
 
-// === Complaints ===
+// === Feature 3: Complaints (Status + Internal Action Note) ===
 function populateComplaintTargets(){const sel=$('compTarget');if(!sel)return;sel.innerHTML='<option value="">-- Select Staff --</option>';sortStaffList(staffCache).forEach(s=>{if(s?.n)sel.add(new Option(s.n,s.n))})}
 function toggleComplaintForm(){if(isAdminViewActive())return;const show=!$('complaintBox').classList.contains('show');closeAllSections();if(show){$('complaintBox').classList.add('show');populateComplaintTargets();if(!$('compIncidentDate').value)$('compIncidentDate').value=getTodayStr();$('compStatus').textContent=''}}
 async function submitComplaint(){
@@ -564,8 +697,13 @@ async function submitComplaint(){
   const text=($('compText')?.value||'').trim();
   if(!text){$('compStatus').className='err';$('compStatus').textContent='Please write complaint details.';return}
   const id='cmp_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
-  await rtdbReq(`branch_private/${encodeURIComponent(session.branchKey)}/complaints/${id}`,'PUT',{targetStaff:$('compTarget')?.value||'Unspecified',incidentDate:$('compIncidentDate')?.value||getTodayStr(),category:$('compCategory')?.value||'Other',text,submitted_by:'Anonymous',at:new Date().toISOString()});
+  await rtdbReq(`branch_private/${encodeURIComponent(session.branchKey)}/complaints/${id}`,'PUT',{targetStaff:$('compTarget')?.value||'Unspecified',incidentDate:$('compIncidentDate')?.value||getTodayStr(),category:$('compCategory')?.value||'Other',text,status:'new',managerNote:'',submitted_by:'Anonymous',at:new Date().toISOString()});
   $('compText').value='';$('compStatus').className='ok';$('compStatus').textContent='Submitted confidentially.';
+}
+async function updateComplaintMeta(id,status,managerNote){
+  if(!session||!isAdminViewActive()||!id)return;
+  await rtdbReq(`branch_private/${encodeURIComponent(session.branchKey)}/complaints/${encodeURIComponent(id)}`,'PATCH',{status,managerNote,updated_at:new Date().toISOString()});
+  loadAllBranchOverview();
 }
 async function loadMgrComplaints(){
   if(!session||!isAdminViewActive())return;
@@ -575,7 +713,21 @@ async function loadMgrComplaints(){
     const items=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];
     if(!items.length){el.textContent='No complaints for this branch.';return}
     el.innerHTML='';
-    items.forEach(x=>{const r=mk('div',{className:'log-item'}),l=mk('div');l.append(mk('b',{textContent:`[${x.targetStaff}] [${x.category}] `}),mk('div',{textContent:x.text||''}));r.append(l,mk('div',{className:'log-meta',textContent:`Incident: ${x.incidentDate||'-'}`}));el.append(r)});
+    items.forEach(x=>{
+      const curSt=x.status||'new';
+      const stCls=curSt==='resolved'?'badge badge-green':(curSt==='in_progress'?'badge badge-yellow':'badge badge-red');
+      const r=mk('div',{className:'log-item'});
+      const top=mk('div',{className:'top',style:'margin-bottom:2px'});
+      top.append(mk('div',{innerHTML:`<b>[${escHtml(x.targetStaff||'-')}] [${escHtml(x.category||'Other')}]</b> <span style="color:#64748b;font-size:11px">Incident: ${escHtml(x.incidentDate||'-')}</span>`}),mk('span',{className:stCls,textContent:curSt.replace('_',' ').toUpperCase()}));
+      const body=mk('div',{textContent:x.text||'',style:'padding:3px 0'});
+      const ctrl=mk('div',{className:'row',style:'margin-bottom:0;flex-wrap:wrap'});
+      const stSel=mk('select',{style:'max-width:130px;font-size:11px;padding:4px'});
+      [['new','New'],['in_progress','In Progress'],['resolved','Resolved']].forEach(([v,lbl])=>stSel.add(new Option(lbl,v,v===curSt,v===curSt)));
+      const noteInp=mk('input',{value:x.managerNote||'',placeholder:'Internal action note (Manager only)...',style:'flex:1;min-width:160px;font-size:11px;padding:5px'});
+      const saveBtn=bt('p mark-btn','Save',async()=>{await updateComplaintMeta(x.id,stSel.value,noteInp.value.trim());loadMgrComplaints()});
+      ctrl.append(stSel,noteInp,saveBtn);
+      r.append(top,body,ctrl);el.append(r);
+    });
   }catch(_){el.textContent='Failed to load complaints.'}
 }
 
@@ -722,7 +874,7 @@ async function openOneClickProfile(id){
   $('oneClickModal').classList.add('show');
 }
 
-// === Staff Folder / Performance Record (All Staff + Mistake Mark) ===
+// === Features 2 & 5: Performance Record (Mistake Mark + Staff Fixed + Manager Resolve + PDF/CSV Export) ===
 function getMonthBounds(ym){const [y,m]=String(ym||'').split('-').map(Number);if(!y||!m)return null;const days=new Date(y,m,0).getDate(),mm=String(m).padStart(2,'0');return{ym:`${y}-${mm}`,days}}
 function getAllowedMonths(){const now=new Date(),n=isAdminViewActive()?3:1,out=[];for(let i=0;i<n;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);out.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}return out}
 function toggleStaffFolder(){
@@ -743,147 +895,145 @@ function getOrderedStaffForFolder(){
   return [...list].sort((a,b)=>(sfOrder.indexOf(a.id)<0?999:sfOrder.indexOf(a.id))-(sfOrder.indexOf(b.id)<0?999:sfOrder.indexOf(b.id)));
 }
 function getDayStaffCoverage(dt){
-  const ordered=getOrderedStaffForFolder();
-  const active=ordered.filter(s=>!s.off);
-  const targets=active.length?active:ordered;
-  const totalCount=targets.length||1;
-  let workedCount=0;
-  const workedNames=[];
-  targets.forEach(s=>{
-    const r=(sfRecords[s.id]&&sfRecords[s.id][dt])||{};
-    const tot=SF_FIELDS.reduce((a,k)=>a+clampNonNeg(r[k]),0);
-    if(tot>0||(r.rem||'').trim()){workedCount+=1;workedNames.push(s.n||s.id)}
-  });
+  const ordered=getOrderedStaffForFolder(),active=ordered.filter(s=>!s.off),targets=active.length?active:ordered,totalCount=targets.length||1;
+  let workedCount=0;const workedNames=[];
+  targets.forEach(s=>{const r=(sfRecords[s.id]&&sfRecords[s.id][dt])||{},tot=SF_FIELDS.reduce((a,k)=>a+clampNonNeg(r[k]),0);if(tot>0||(r.rem||'').trim()){workedCount+=1;workedNames.push(s.n||s.id)}});
   return{workedCount,totalCount,allDone:targets.length>0&&workedCount>=totalCount,workedNames};
 }
-async function toggleMistakeMark(ym,rowKey,dt,staffLabel){
-  if(!session||!isAdminViewActive()||!ym||!rowKey)return;
-  const cur=mistakeMarks?.[ym]?.[rowKey]||null;
+async function setMistakeStatus(ym,rowKey,dt,staffLabel,action){
+  if(!session||!ym||!rowKey)return;
   const basePath=`branch_rooms/${encodeURIComponent(session.branchKey)}/mistake_marks/${encodeURIComponent(ym)}/${encodeURIComponent(rowKey)}`;
-  if(cur){
-    if(!confirm(`${dt} (${staffLabel}) को mistake mark हटाउने हो?`))return;
+  if(action==='mark'&&isAdminViewActive()){
+    const reason=(prompt(`${dt} (${staffLabel}) मा mistake mark को कारण लेख्नुहोस्:`,'Count mismatch')||'').trim();
+    if(!reason)return;
+    const payload={reason,status:'open',by:session.staffName||'Manager',at:new Date().toISOString()};
+    await rtdbReq(basePath,'PUT',payload);
+    mistakeMarks[ym]=mistakeMarks[ym]||{};mistakeMarks[ym][rowKey]=payload;
+    $('sfStatus').className='err';$('sfStatus').textContent=`Marked mistake on ${dt}: ${reason}`;
+  }else if(action==='staff_fixed'&&!isAdminViewActive()){
+    const patch={status:'fixed',fixedBy:session.staffName||'Staff',fixedAt:new Date().toISOString()};
+    await rtdbReq(basePath,'PATCH',patch);
+    if(mistakeMarks[ym]?.[rowKey])Object.assign(mistakeMarks[ym][rowKey],patch);
+    $('sfStatus').className='ok';$('sfStatus').textContent=`Marked as Fixed for ${dt}.`;
+  }else if(action==='resolve'&&isAdminViewActive()){
+    const patch={status:'resolved',resolvedBy:session.staffName||'Manager',resolvedAt:new Date().toISOString()};
+    await rtdbReq(basePath,'PATCH',patch);
+    if(mistakeMarks[ym]?.[rowKey])Object.assign(mistakeMarks[ym][rowKey],patch);
+    $('sfStatus').className='ok';$('sfStatus').textContent=`Resolved mistake on ${dt}.`;
+  }else if(action==='unmark'&&isAdminViewActive()){
+    if(!confirm(`${dt} (${staffLabel}) को mistake mark पूरै हटाउने हो?`))return;
     await rtdbReq(basePath,'DELETE');
     if(mistakeMarks[ym])delete mistakeMarks[ym][rowKey];
-    if($('sfStatus')){$('sfStatus').className='ok';$('sfStatus').textContent=`Mistake mark removed for ${dt}.`}
-    renderStaffFolderView();
-    return;
+    $('sfStatus').className='ok';$('sfStatus').textContent=`Removed mistake mark on ${dt}.`;
   }
-  const reason=(prompt(`${dt} (${staffLabel}) मा mistake mark को कारण लेख्नुहोस्:`,'Count mismatch')||'').trim();
-  if(!reason)return;
-  const payload={reason,by:session.staffName||'Manager',at:new Date().toISOString()};
-  await rtdbReq(basePath,'PUT',payload);
-  mistakeMarks[ym]=mistakeMarks[ym]||{};
-  mistakeMarks[ym][rowKey]=payload;
-  if($('sfStatus')){$('sfStatus').className='err';$('sfStatus').textContent=`Marked mistake on ${dt}: ${reason}`}
   renderStaffFolderView();
+}
+function collectPerfRowsForExport(){
+  const ym=$('sfMonth')?.value||getTodayStr().slice(0,7),bounds=getMonthBounds(ym)||{ym,days:30},ordered=getOrderedStaffForFolder();
+  const isAllMode=sfSelectedId===SF_ALL_ID,sRecs=sfRecords[sfSelectedId]||{},activeStaffObj=!isAllMode?ordered.find(x=>x.id===sfSelectedId):null;
+  const label=isAllMode?'All Staff':(activeStaffObj?.n||sfSelectedId),rows=[],sums={dbl:0,twn:0,trp:0,eb:0,dd:0,hai:0,total:0};
+  for(let d=1;d<=bounds.days;d++){
+    const dt=`${bounds.ym}-${String(d).padStart(2,'0')}`,rowKey=`${sfSelectedId}__${dt}`,m=mistakeMarks?.[ym]?.[rowKey]||null;
+    const rd={dbl:0,twn:0,trp:0,eb:0,dd:0,hai:0,rem:''},staffParts=[];
+    if(isAllMode){ordered.forEach(s=>{const r=(sfRecords[s.id]&&sfRecords[s.id][dt])||{},stTot=SF_FIELDS.reduce((a,k)=>a+clampNonNeg(r[k]),0);if(stTot>0)staffParts.push(`${s.n}:${stTot}`);SF_FIELDS.forEach(k=>{rd[k]+=clampNonNeg(r[k])})})}
+    else{const r=sRecs[dt]||{};SF_FIELDS.forEach(k=>{rd[k]=clampNonNeg(r[k])});rd.rem=r.rem||''}
+    const tot=SF_FIELDS.reduce((a,k)=>a+rd[k],0);
+    SF_FIELDS.forEach(k=>{sums[k]+=rd[k]});sums.total+=tot;
+    rows.push({dt,...rd,remark:isAllMode?staffParts.join(', '):rd.rem,total:tot,mark:m?`${(m.status||'open').toUpperCase()}: ${m.reason||''}`:''});
+  }
+  return{ym,label,rows,sums};
+}
+function exportPerfCsv(){
+  if(!session||!isAdminViewActive())return;
+  const {ym,label,rows,sums}=collectPerfRowsForExport();
+  const qCsv=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const lines=[['Date','Double','Tween','Triple','Extra Bed','DD','Haisuko','Total','Remark / Staff','Mistake Mark'].map(qCsv).join(',')];
+  rows.forEach(r=>lines.push([r.dt,r.dbl,r.twn,r.trp,r.eb,r.dd,r.hai,r.total,r.remark,r.mark].map(qCsv).join(',')));
+  lines.push(['TOTAL',sums.dbl,sums.twn,sums.trp,sums.eb,sums.dd,sums.hai,sums.total,'',''].map(qCsv).join(','));
+  const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob);
+  const a=mk('a',{href:url,download:`${session.branchKey}_${label.replace(/\s+/g,'_')}_${ym}.csv`});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function exportPerfPdf(){
+  if(!session||!isAdminViewActive())return;
+  const {ym,label,rows,sums}=collectPerfRowsForExport();
+  const bodyHtml=rows.map(r=>`<tr${r.mark?' style="background:#fef2f2"':''}><td>${escHtml(r.dt)}</td><td>${r.dbl}</td><td>${r.twn}</td><td>${r.trp}</td><td>${r.eb}</td><td>${r.dd}</td><td>${r.hai}</td><td><b>${r.total}</b></td><td>${escHtml(r.remark||'-')}</td><td>${escHtml(r.mark||'-')}</td></tr>`).join('');
+  const html=`<!doctype html><html><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:8mm}body{font-family:system-ui,sans-serif;font-size:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:3px 4px}th{background:#0040dd;color:#fff}</style></head><body><h2>${escHtml(session.branchName)} — Performance (${escHtml(label)} / ${escHtml(ym)})</h2><table><thead><tr><th>Date</th><th>Dbl</th><th>Twn</th><th>Trp</th><th>EB</th><th>DD</th><th>Hai</th><th>Total</th><th>Remark / Staff</th><th>Mark</th></tr></thead><tbody>${bodyHtml}</tbody><tfoot><tr style="font-weight:700;background:#f1f5f9"><td>Total</td><td>${sums.dbl}</td><td>${sums.twn}</td><td>${sums.trp}</td><td>${sums.eb}</td><td>${sums.dd}</td><td>${sums.hai}</td><td>${sums.total}</td><td>-</td><td>-</td></tr></tfoot></table></body></html>`;
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html'})),win=window.open(url,'_blank');
+  if(!win){alert('Allow popup to print PDF.');URL.revokeObjectURL(url);return}
+  win.onload=()=>{win.focus();win.print();setTimeout(()=>URL.revokeObjectURL(url),4000)};
 }
 function renderStaffFolderView(){
   const chips=$('sfChipList');if(!chips)return;chips.innerHTML='';
   const ordered=getOrderedStaffForFolder();
   if(!sfSelectedId)sfSelectedId=SF_ALL_ID;
-
-  chips.append(mk('span',{
-    className:'sf-chip all-chip'+(sfSelectedId===SF_ALL_ID?' active':''),
-    textContent:'All Staff',
-    onclick:()=>{sfSelectedId=SF_ALL_ID;renderStaffFolderView()}
-  }));
-  ordered.forEach(s=>chips.append(mk('span',{
-    className:'sf-chip'+(s.id===sfSelectedId?' active':''),
-    textContent:s.n||s.id,
-    onclick:()=>{sfSelectedId=s.id;renderStaffFolderView()}
-  })));
+  chips.append(mk('span',{className:'sf-chip all-chip'+(sfSelectedId===SF_ALL_ID?' active':''),textContent:'All Staff',onclick:()=>{sfSelectedId=SF_ALL_ID;renderStaffFolderView()}}));
+  ordered.forEach(s=>chips.append(mk('span',{className:'sf-chip'+(s.id===sfSelectedId?' active':''),textContent:s.n||s.id,onclick:()=>{sfSelectedId=s.id;renderStaffFolderView()}})));
 
   const curYM=getTodayStr().slice(0,7),allowed=getAllowedMonths(),mInp=$('sfMonth');
   let ym=mInp?.value||curYM;
   if(!isAdminViewActive()&&ym!==curYM){ym=curYM;if(mInp)mInp.value=curYM}
   if(isAdminViewActive()&&!allowed.includes(ym)){ym=allowed[0];if(mInp)mInp.value=ym}
 
-  const isAllMode=sfSelectedId===SF_ALL_ID;
-  const activeStaffObj=!isAllMode?ordered.find(x=>x.id===sfSelectedId):null;
-  const staffLabel=isAllMode?'All Staff':(activeStaffObj?.n||sfSelectedId);
+  const isAllMode=sfSelectedId===SF_ALL_ID,activeStaffObj=!isAllMode?ordered.find(x=>x.id===sfSelectedId):null,staffLabel=isAllMode?'All Staff':(activeStaffObj?.n||sfSelectedId);
   const canEdit=!isAdminViewActive()&&!isAllMode&&ym===curYM;
-  if($('sfAccessNote')){
-    $('sfAccessNote').textContent=isAllMode
-      ?(isAdminViewActive()?'All Staff View: Combined totals + Mistake Mark (Manager).':'All Staff View: Combined totals & daily coverage (Read-Only).')
-      :(isAdminViewActive()?'Manager Read-Only (Mistake Mark enabled; Edit/Delete blocked).':`Staff Current Month (${ym}): Auto-saves on typing.`);
-  }
-  const bounds=getMonthBounds(ym)||{ym,days:30},sRecs=sfRecords[sfSelectedId]||{};
-  const tb=$('sfMonthlyTb'),tf=$('sfMonthlyTf'),wb=$('sfWarnBanner');
+  if($('sfAccessNote'))$('sfAccessNote').textContent=isAllMode?(isAdminViewActive()?'All Staff View: Combined totals + Mistake Mark + PDF/CSV Export.':'All Staff View: Combined totals & daily coverage (Read-Only).'):(isAdminViewActive()?'Manager Read-Only (Mark / Resolve mistakes; Edit/Delete blocked).':`Staff Current Month (${ym}): Auto-saves on typing.`);
+
+  const bounds=getMonthBounds(ym)||{ym,days:30},sRecs=sfRecords[sfSelectedId]||{},tb=$('sfMonthlyTb'),tf=$('sfMonthlyTf'),wb=$('sfWarnBanner');
   tb.innerHTML='';tf.innerHTML='';if(wb){wb.style.display='none';wb.textContent=''}
-  const sums={dbl:0,twn:0,trp:0,eb:0,dd:0,hai:0,total:0};
-  let allStaffDays=0,markedCount=0;
-  const warns=[];
+  const sums={dbl:0,twn:0,trp:0,eb:0,dd:0,hai:0,total:0};let allStaffDays=0,openCount=0;const warns=[];
 
   for(let d=1;d<=bounds.days;d++){
-    const dt=`${bounds.ym}-${String(d).padStart(2,'0')}`,cov=getDayStaffCoverage(dt);
-    if(cov.allDone)allStaffDays+=1;
-    const rowKey=`${sfSelectedId}__${dt}`;
-    const markObj=mistakeMarks?.[ym]?.[rowKey]||null;
+    const dt=`${bounds.ym}-${String(d).padStart(2,'0')}`,cov=getDayStaffCoverage(dt);if(cov.allDone)allStaffDays+=1;
+    const rowKey=`${sfSelectedId}__${dt}`,m=mistakeMarks?.[ym]?.[rowKey]||null,mSt=m?(m.status||'open'):'';
     const tr=mk('tr');
-    if(markObj)tr.classList.add('mistake-row');
+    if(mSt==='open')tr.classList.add('mistake-row');
+    else if(mSt==='fixed')tr.classList.add('fixed-row');
+    else if(mSt==='resolved')tr.classList.add('resolved-row');
     else if(dt===getTodayStr())tr.style.background='#f0fdf4';
 
-    const tdDate=mk('td');
-    tdDate.append(mk('div',{textContent:dt}));
-    if(markObj)tdDate.append(mk('span',{className:'mistake-tag',textContent:`MISTAKE: ${markObj.reason||'Flagged'}`}));
+    const tdDate=mk('td');tdDate.append(mk('div',{textContent:dt}));
+    if(m){const cls=mSt==='resolved'?'resolved-tag':(mSt==='fixed'?'fixed-tag':'mistake-tag');tdDate.append(mk('span',{className:cls,textContent:`${mSt.toUpperCase()}: ${m.reason||'Flagged'}`}))}
     tr.append(tdDate);
 
     const rowData={dbl:0,twn:0,trp:0,eb:0,dd:0,hai:0,rem:''},staffParts=[];
-    if(isAllMode){
-      ordered.forEach(s=>{
-        const r=(sfRecords[s.id]&&sfRecords[s.id][dt])||{};
-        const stTot=SF_FIELDS.reduce((a,k)=>a+clampNonNeg(r[k]),0);
-        if(stTot>0)staffParts.push(`${s.n}:${stTot}`);
-        SF_FIELDS.forEach(k=>{rowData[k]+=clampNonNeg(r[k])});
-      });
-    }else{
-      const r=sRecs[dt]||{};SF_FIELDS.forEach(k=>{rowData[k]=clampNonNeg(r[k])});rowData.rem=r.rem||'';
-    }
+    if(isAllMode){ordered.forEach(s=>{const r=(sfRecords[s.id]&&sfRecords[s.id][dt])||{},stTot=SF_FIELDS.reduce((a,k)=>a+clampNonNeg(r[k]),0);if(stTot>0)staffParts.push(`${s.n}:${stTot}`);SF_FIELDS.forEach(k=>{rowData[k]+=clampNonNeg(r[k])})})}
+    else{const r=sRecs[dt]||{};SF_FIELDS.forEach(k=>{rowData[k]=clampNonNeg(r[k])});rowData.rem=r.rem||''}
 
     const inps={};
     SF_FIELDS.forEach(k=>{
       const td=mk('td');
-      if(canEdit){
-        const rawVal=(sRecs[dt]?.[k])??'';
-        const inp=mk('input',{type:'number',min:'0',value:rawVal,style:'width:56px;padding:4px;font-size:12px'});
-        inps[k]=inp;inp.oninput=()=>queueAutoSaveStaffDay(sfSelectedId,dt,tr,inps);td.append(inp);
-      }else td.textContent=String(rowData[k]);
+      if(canEdit){const inp=mk('input',{type:'number',min:'0',value:(sRecs[dt]?.[k])??'',style:'width:54px;padding:4px;font-size:12px'});inps[k]=inp;inp.oninput=()=>queueAutoSaveStaffDay(sfSelectedId,dt,tr,inps);td.append(inp)}
+      else td.textContent=String(rowData[k]);
       tr.append(td);
     });
 
-    const tdCov=mk('td');
-    tdCov.append(mk('span',{
-      className:cov.allDone?'badge badge-green':(cov.workedCount>0?'badge badge-yellow':'badge'),
-      title:cov.workedNames.join(', ')||'No entry',
-      textContent:cov.allDone?`✓ All (${cov.workedCount}/${cov.totalCount})`:`${cov.workedCount}/${cov.totalCount}`
-    }));
-    tr.append(tdCov);
+    const tdCov=mk('td');tdCov.append(mk('span',{className:cov.allDone?'badge badge-green':(cov.workedCount>0?'badge badge-yellow':'badge'),title:cov.workedNames.join(', ')||'No entry',textContent:cov.allDone?`✓ All (${cov.workedCount}/${cov.totalCount})`:`${cov.workedCount}/${cov.totalCount}`}));tr.append(tdCov);
 
     const tdRem=mk('td');
-    if(canEdit){
-      const rem=mk('input',{type:'text',value:rowData.rem,placeholder:'Remark',style:'width:92px;padding:4px;font-size:12px'});
-      inps.rem=rem;rem.oninput=()=>queueAutoSaveStaffDay(sfSelectedId,dt,tr,inps);tdRem.append(rem);
-    }else tdRem.textContent=isAllMode?(staffParts.join(', ')||'-'):(rowData.rem||'');
+    if(canEdit){const rem=mk('input',{type:'text',value:rowData.rem,placeholder:'Remark',style:'width:88px;padding:4px;font-size:12px'});inps.rem=rem;rem.oninput=()=>queueAutoSaveStaffDay(sfSelectedId,dt,tr,inps);tdRem.append(rem)}
+    else tdRem.textContent=isAllMode?(staffParts.join(', ')||'-'):(rowData.rem||'');
     tr.append(tdRem);
 
-    const tot=SF_FIELDS.reduce((a,k)=>a+rowData[k],0);
-    tr.append(mk('td',{className:'sf-day-tot',innerHTML:`<b>${tot}</b>`}));
+    const tot=SF_FIELDS.reduce((a,k)=>a+rowData[k],0);tr.append(mk('td',{className:'sf-day-tot',innerHTML:`<b>${tot}</b>`}));
 
     const tdMark=mk('td');
     if(isAdminViewActive()){
-      const btn=bt(markObj?'gy mark-btn':'r mark-btn',markObj?'Unmark':'Mark',()=>toggleMistakeMark(ym,rowKey,dt,staffLabel));
-      tdMark.append(btn);
+      if(!m)tdMark.append(bt('r mark-btn','Mark',()=>setMistakeStatus(ym,rowKey,dt,staffLabel,'mark')));
+      else{
+        if(mSt!=='resolved')tdMark.append(bt('g mark-btn','Resolve',()=>setMistakeStatus(ym,rowKey,dt,staffLabel,'resolve')));
+        tdMark.append(bt('gy mark-btn','Unmark',()=>setMistakeStatus(ym,rowKey,dt,staffLabel,'unmark')));
+      }
     }else{
-      tdMark.textContent=markObj?'Marked':'-';
+      if(mSt==='open')tdMark.append(bt('o mark-btn','Mark Fixed',()=>setMistakeStatus(ym,rowKey,dt,staffLabel,'staff_fixed')));
+      else tdMark.textContent=mSt==='fixed'?'Pending Mgr':(mSt==='resolved'?'Resolved':'-');
     }
     tr.append(tdMark);
 
-    if(markObj){markedCount+=1;warns.push(`${dt} (${staffLabel}: ${markObj.reason||'Flagged'})`)}
-    SF_FIELDS.forEach(k=>{sums[k]+=rowData[k]});sums.total+=tot;
-    tb.append(tr);
+    if(mSt==='open'){openCount+=1;warns.push(`${dt} (${staffLabel}: ${m.reason||'Flagged'})`)}
+    SF_FIELDS.forEach(k=>{sums[k]+=rowData[k]});sums.total+=tot;tb.append(tr);
   }
-  tf.innerHTML=`<tr style="background:#f1f5f9;font-weight:700"><td>Total</td><td>${sums.dbl}</td><td>${sums.twn}</td><td>${sums.trp}</td><td>${sums.eb}</td><td>${sums.dd}</td><td>${sums.hai}</td><td>All: ${allStaffDays}d</td><td>-</td><td>${sums.total}</td><td>${markedCount}</td></tr>`;
-  if(wb&&warns.length){wb.style.display='block';wb.textContent='⚠️ Marked Mistakes: '+warns.join(' | ')}
+  tf.innerHTML=`<tr style="background:#f1f5f9;font-weight:700"><td>Total</td><td>${sums.dbl}</td><td>${sums.twn}</td><td>${sums.trp}</td><td>${sums.eb}</td><td>${sums.dd}</td><td>${sums.hai}</td><td>All: ${allStaffDays}d</td><td>-</td><td>${sums.total}</td><td>Open:${openCount}</td></tr>`;
+  if(wb&&warns.length){wb.style.display='block';wb.textContent='⚠️ Open Mistakes: '+warns.join(' | ')}
 }
 function queueAutoSaveStaffDay(sid,dt,tr,inps){
   if(!session||isAdminViewActive()||!sid||sid===SF_ALL_ID)return;
@@ -932,7 +1082,7 @@ function sendSubPatch(subPath,obj,immediate=false){if(!session||isAdminViewActiv
 
 function writeAudit(action){if(!session||isAdminViewActive())return;const entry={by:session.staffName||actorKey(),action,at:new Date().toISOString()},path=`branch_rooms/${encodeURIComponent(session.branchKey)}/audit/${uid('al')}`;if(navigator.onLine)rtdbReq(path,'PUT',entry).catch(()=>{});else enqueueOp(path,'PUT',entry)}
 function toggleAuditLog(){if(isAdminViewActive()){openMgrSection('rooms');return}const show=!$('logBox').classList.contains('show');closeAllSections();if(show){$('logBox').classList.add('show');loadAuditLog()}}
-async function loadAuditLog(){if(!session||!navigator.onLine)return;try{const d=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/audit`);auditCache=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')).slice(0,30):[];const el=$('logView');el.innerHTML='';if(!auditCache.length){el.textContent='No audit logs.';return}auditCache.forEach(x=>{const r=mk('div',{className:'log-item'});r.append(mk('span',{innerHTML:`<b>${escHtml(x.by||'Staff')}</b> — ${escHtml(x.action||'')}`}),mk('span',{className:'log-meta',textContent:x.at?new Date(x.at).toLocaleTimeString():''}));el.append(r)})}catch(_){$('logView').textContent='Failed to load logs.'}}
+async function loadAuditLog(){if(!session||!navigator.onLine)return;try{const d=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/audit`);auditCache=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')).slice(0,30):[];const el=$('logView');el.innerHTML='';if(!auditCache.length){el.textContent='No audit logs.';return}auditCache.forEach(x=>{const r=mk('div',{className:'log-item',style:'flex-direction:row;justify-content:space-between'});r.append(mk('span',{innerHTML:`<b>${escHtml(x.by||'Staff')}</b> — ${escHtml(x.action||'')}`}),mk('span',{className:'log-meta',textContent:x.at?new Date(x.at).toLocaleTimeString():''}));el.append(r)})}catch(_){$('logView').textContent='Failed to load logs.'}}
 function validateFloors(){const msgs=[];qa('.fr').forEach(r=>{const name=q('.fn',r)?.value.trim()||'Floor',o=clampNonNeg(q('.fo',r)?.value),s=clampNonNeg(q('.fs',r)?.value),e=clampNonNeg(q('.fe',r)?.value),lo=clampNonNeg(q('.flo',r)?.value),dd=clampNonNeg(q('.fdd',r)?.value);const badLO=uL&&lo>o,badSD=uS&&((dd+(uE?e:0))>s);r.classList.toggle('warn-f',badLO||badSD);if(badLO)msgs.push(`${name}: LO>Out`);if(badSD)msgs.push(`${name}: DD+Eco>Stay`)});const wb=$('valWarn');if(wb){wb.style.display=msgs.length?'block':'none';wb.textContent=msgs.length?'Validation Warning: '+msgs.join(' | '):''}}
 
 function migrateState(d){
@@ -976,7 +1126,7 @@ async function switchAdminBranch(branchKey){
   lastUpdatedAt='';presenceMap={};renderPresence();
   let row=null;try{row=await rtdbReq(`branch_rooms/${encodeURIComponent(meta.key)}`);}catch(_){}
   if(row)applyRemoteRow(row,true);else{isApplyingRemote=true;loadState(defaultState());isApplyingRemote=false;$('resBox').classList.remove('show')}
-  window.startRealtimeListenerForSession?.();applyAdminViewUI();
+  window.startRealtimeListenerForSession?.();applyAdminViewUI();loadBranchNotice();
 }
 
 function setQuickRange(days){if(!isAdminViewActive())return;const to=getTodayStr(),d=new Date();d.setDate(d.getDate()-(days-1));$('repFrom').value=d.toLocaleDateString('en-CA');$('repTo').value=to;renderMonthlyReport()}
@@ -1015,20 +1165,21 @@ function enterApp(row){
   else if(localSnap?.state){isApplyingRemote=true;loadState(localSnap.state);isApplyingRemote=false;ensureResultBoxVisible()}
   else{isApplyingRemote=true;loadState(defaultState());isApplyingRemote=false}
   if(!isAdminView)flushQueue();
-  startPresenceLoop();window.startRealtimeListenerForSession?.();applyAdminViewUI();
-  if(isAdminView){loadAllVisaAlerts();openMgrSection('home')}
+  startPresenceLoop();window.startRealtimeListenerForSession?.();applyAdminViewUI();loadBranchNotice();
+  if(isAdminView)openMgrSection('home');
 }
 async function logoutBranch(){
   writeAudit('Logged out');sendPresence(true);stopPresenceLoop();window.stopRealtimeListenerForSession?.();
   if(!isAdminViewActive())clearBranchLocalCache(session?.branchKey||'');
   session=null;isAdminView=false;presenceMap={};lastUpdatedAt='';manualAdj={};staffNotes={};staffCache=[];floorCache=[];
   localStorage.removeItem(SESSION_K);try{await window.firebaseAuthApi?.signOut?.()}catch(_){}
-  $('box').classList.remove('is-mgr','is-staff');$('appBox').classList.remove('show');$('loginBox').style.display='block';hideAllSections();
+  $('box').classList.remove('is-mgr','is-staff');$('appBox').classList.remove('show');$('loginBox').style.display='block';hideAllSections();renderNoticeBanner(null);
 }
 
 function pruneRemovedKeys(subPath,activeIds,knownSet){if(!session||isAdminViewActive()||!activeIds)return;const active=new Set(activeIds),patch={};knownSet.forEach(id=>{if(!active.has(id))patch[id]=null});knownSet.clear();active.forEach(id=>knownSet.add(id));if(Object.keys(patch).length)sendSubPatch(subPath,patch,true)}
 function applyRemoteRow(row,force=false){
   if(!row)return;
+  if(row.notice!==undefined)renderNoticeBanner(row.notice);
   if(row.presence&&typeof row.presence==='object'){presenceMap=row.presence;renderPresence()}
   const d=migrateState(row.state||defaultState());
   d.f.forEach(x=>{if(x?.id&&x.done)dirtyFloors.delete(x.id)});
@@ -1178,6 +1329,7 @@ function bindRealtimeBranch(branchKey){
   unsubBranch=onValue(ref(db,`branch_rooms/${branchKey}`),snap=>{
     const row=snap.val();
     if(!row||!session||session.branchKey!==branchKey)return;
+    if(row.notice!==undefined)renderNoticeBanner(row.notice);
     if(row.presence&&typeof row.presence==='object'){presenceMap=row.presence;renderPresence()}
     const d=migrateState(row.state||defaultState());
     d.f.forEach(x=>{if(x?.id&&x.done)dirtyFloors.delete(x.id)});
