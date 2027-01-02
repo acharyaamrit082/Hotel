@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
-<title>Room Distribution (Smooth Pro v4.5 Manager Auth PWA)</title>
+<title>Room Distribution (Smooth Pro v4.6 Manager Auth PWA)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
-.box{max-width:780px;margin:auto;background:#fff;padding:12px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05);contain:layout style}
+.box{max-width:820px;margin:auto;background:#fff;padding:12px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05);contain:layout style}
 .row,.top,.ar{display:flex;gap:8px;margin-bottom:8px;align-items:center}
 .top,.ar{justify-content:space-between;flex-wrap:wrap}
 h2{color:#0040dd;margin:0;font-size:17px}
@@ -50,8 +50,6 @@ th{background:#0040dd;color:#fff}
 .tg{display:inline-block;background:#e5f1ff;color:#0040dd;padding:2px 6px;border-radius:4px;margin:1px;font-size:11px;font-weight:600}
 .st{background:#e8f8ed;color:#1e8e3e}
 .eo{background:#f5e6ff;color:#8944ab}
-.st-note{width:100%;margin-top:5px;padding:5px 7px;font-size:12px;border:1px solid #cbd5e1;border-radius:6px;background:#fff}
-.rm{background:#fff3cd;color:#856404;padding:8px;border-radius:6px;font-size:12px;font-weight:600;margin-top:6px;display:none}
 .warn-box{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:8px;border-radius:6px;font-size:12px;font-weight:600;margin-top:6px;display:none}
 .sub{font-size:13px;font-weight:700;color:#333;margin-bottom:6px;border-bottom:1px solid #e5e5ea;padding-bottom:4px}
 .val-tap{cursor:pointer;padding:5px 8px;border-radius:6px;border:1px dashed transparent;display:inline-block;min-height:34px;line-height:24px}
@@ -66,7 +64,7 @@ th{background:#0040dd;color:#fff}
 #resBox,#appBox,#histBox,#logBox,#staffFolderBox,#mgrDashBox,#profileBox,#complaintBox,#mgrComplaintBox,#oneClickModal,#verifyBox,#branchMgmtBox{display:none}
 #resBox.show,#appBox.show,#histBox.show,#logBox.show,#staffFolderBox.show,#mgrDashBox.show,#profileBox.show,#complaintBox.show,#mgrComplaintBox.show,#oneClickModal.show,#verifyBox.show,#branchMgmtBox.show{display:block}
 .st-msg{font-size:12px;font-weight:600;color:#1e8e3e;margin:4px 0}
-.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#e5f1ff;color:#0040dd;font-size:12px;font-weight:700}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#e5f1ff;color:#0040dd;font-size:11px;font-weight:700}
 .badge-green{background:#dcfce7;color:#166534}
 .badge-yellow{background:#fef9c3;color:#854d0e}
 .badge-red{background:#fee2e2;color:#991b1b}
@@ -91,6 +89,8 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .sf-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .sf-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:#e5e5ea;color:#1c1c1e;font-size:12px;font-weight:600;cursor:pointer;user-select:none}
 .sf-chip.active{background:#0040dd;color:#fff}
+.sf-chip.all-chip{border:1.5px solid #16a34a}
+.sf-chip.all-chip.active{background:#16a34a;color:#fff}
 .alert-item{padding:6px 8px;border-radius:6px;margin-bottom:5px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
 .alert-expired{background:#7f1d1d;color:#fff;font-weight:700}
 .alert-red{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;font-weight:600}
@@ -100,7 +100,6 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 .prof-photo{width:110px;height:78px;border-radius:8px;object-fit:cover;border:1px solid #cbd5e1;background:#e5e5ea}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
 .link-btn{background:none;border:0;color:#0040dd;font-weight:700;padding:0;min-height:auto;cursor:pointer;text-decoration:underline}
-.tl-item{border-left:3px solid #0040dd;padding:4px 0 6px 10px;margin-left:4px;font-size:12px}
 </style>
 </head>
 <body>
@@ -109,7 +108,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
   <div class="c" id="loginBox" style="border-left:4px solid #0040dd">
     <div class="top" style="margin-bottom:6px">
       <div class="sub" style="border:0;margin:0;padding:0">Branch Login (Firebase Auth)</div>
-      <span class="badge">Secured v4.5</span>
+      <span class="badge">Secured v4.6</span>
     </div>
     <div class="row" style="flex-wrap:wrap">
       <input id="emailInp" type="email" value="annex@gmail.com" placeholder="Branch / Manager Email" style="flex:1.4;min-width:170px">
@@ -172,7 +171,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div id="visaAlertPanel"></div>
     </div>
 
-    <!-- Staff Complaint Form (Anonymous) -->
+    <!-- Staff Complaint Form -->
     <div class="c" id="complaintBox" style="border-left:4px solid #ff9500">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0">Confidential Staff Complaint (Manager Only)</div>
@@ -207,7 +206,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div class="log-list" id="mgrComplaintView">No complaints loaded.</div>
     </div>
 
-    <!-- Rule 6: Manager Private Staff Profiles (14 Fields + Front/Back ID + Salary CRUD + Transfer) -->
+    <!-- Rule 6: Manager Private Staff Profiles -->
     <div class="c" id="profileBox" style="border-left:4px solid #5856d6">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0" id="profBoxTitle">Employee Private Profiles & Visa (Encrypted AES-GCM)</div>
@@ -217,7 +216,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         </div>
       </div>
       <div class="row" style="flex-wrap:wrap">
-        <input id="profPassphrase" type="password" placeholder="Encryption Passphrase (Residence/Passport/Bank/Notes)" style="min-width:220px;font-size:12px">
+        <input id="profPassphrase" type="password" placeholder="Encryption Passphrase" style="min-width:220px;font-size:12px">
         <input id="profSearch" placeholder="Search staff name..." oninput="renderProfileTable()" style="max-width:170px;font-size:12px">
       </div>
       <div class="grid-2" style="margin-bottom:8px">
@@ -261,7 +260,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div id="ocBody"></div>
     </div>
 
-    <!-- Rule 3: Staff Folder (1st to Last Day Auto-Save Grid) -->
+    <!-- Rule 3: Staff Folder (All Staff + Daily Coverage + 1st–Last Day Auto-Save Grid) -->
     <div class="c" id="staffFolderBox" style="border-left:4px solid #16a34a">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0">Staff Folder — Monthly Performance (1st–Last Day)</div>
@@ -279,7 +278,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
         <table>
           <thead>
             <tr>
-              <th>Date</th><th>Double</th><th>Tween</th><th>Triple</th><th>Extra Bed</th><th>DD</th><th>Haisuko</th><th>Remark</th><th>Total</th>
+              <th>Date</th><th>Double</th><th>Tween</th><th>Triple</th><th>Extra Bed</th><th>DD</th><th>Haisuko</th><th>All Staff Status</th><th>Remark</th><th>Total</th>
             </tr>
           </thead>
           <tbody id="sfMonthlyTb"></tbody>
@@ -321,7 +320,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       </div>
     </div>
 
-    <!-- Branch Management Section (Rule 7) -->
+    <!-- Branch Management Section -->
     <div class="c mgr-only" id="branchMgmtBox" style="border-left:4px solid #0284c7">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0">Branch Management</div>
@@ -451,7 +450,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 </div>
 
 <script>
-const BUILD_STAMP = '2027-01-02T19:30:00+09:00';
+const BUILD_STAMP = '2027-01-02T20:30:00+09:00';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
   authDomain: "hotel-room-fb040.firebaseapp.com",
@@ -482,6 +481,7 @@ const BRANCH_LIST = [
   { key: 'annex',        name: 'Annex' }
 ];
 const SESSION_K='rm_rtdb_auth_session_v1',CID_K='rm_rtdb_cid_v1',QUEUE_K='rm_rtdb_offline_queue_v1',SCHEMA_VERSION=8;
+const SF_ALL_ID='__ALL__';
 const staffNameKey=bk=>`rm_staff_name_${encodeURIComponent(bk||'default')}`;
 const localSnapKey=bk=>`rm_local_snap_${encodeURIComponent(bk||'default')}`;
 const $=id=>document.getElementById(id),mk=(t,p={})=>Object.assign(document.createElement(t),p),qa=(s,p=document)=>[...p.querySelectorAll(s)],q=(s,p=document)=>p.querySelector(s);
@@ -492,7 +492,7 @@ let tx='',rO=0,rS=0,rE=0,uE=1,uL=1,uS=1,actKey='',hasCalc=false,namesLocked=true
 let manualAdj={},staffNotes={},staffCache=[],floorCache=[],historyCache=[],auditCache=[],session=null,hbTimer=null,countTimer=null;
 let presenceMap={},lastUpdatedAt='',isApplyingRemote=false,hasPendingRemote=false,lastResultBackup=null,isSharing=false,shareGraceUntil=0;
 let knownFloorIds=new Set(),knownStaffIds=new Set();
-let sfOrder=[],sfSelectedId='',sfRecords={},realRecords={},profilesCache=[],allVisaAlerts=[],activeMgrSec='home';
+let sfOrder=[],sfSelectedId=SF_ALL_ID,sfRecords={},realRecords={},profilesCache=[],allVisaAlerts=[],activeMgrSec='home';
 window.__remoteLastResetDate='';
 const subPatchTimers=new Map(),subPatchBuf=new Map(),dirtyFloors=new Set(),dirtyHelps=new Set(),SF_SAVE_TIMERS=new Map();
 const SF_FIELDS=['dbl','twn','trp','eb','dd','hai'];
@@ -561,7 +561,7 @@ function showCalc(){if(isAdminViewActive())return;hasCalc=true;calc(null,null,tr
 // === AES-GCM Encryption (Rule 6) ===
 async function deriveAesKey(pass,salt){
   const enc=new TextEncoder();
-  const base=await crypto.subtle.importKey('raw',enc.encode(pass||'rm_default_key_v45'),'PBKDF2',false,['deriveKey']);
+  const base=await crypto.subtle.importKey('raw',enc.encode(pass||'rm_default_key_v46'),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 async function encSecret(plain,pass){
@@ -780,7 +780,7 @@ async function openOneClickProfile(id){
   $('oneClickModal').classList.add('show');
 }
 
-// === Rule 3: Staff Folder (1st–Last Day Auto-Save Grid) ===
+// === Rule 3: Staff Folder (All Staff + Daily Coverage + 1st–Last Day Auto-Save Grid) ===
 function getMonthBounds(ym){const [y,m]=String(ym||'').split('-').map(Number);if(!y||!m)return null;const days=new Date(y,m,0).getDate(),mm=String(m).padStart(2,'0');return{ym:`${y}-${mm}`,days}}
 function getAllowedMonths(){const now=new Date(),n=isAdminViewActive()?3:1,out=[];for(let i=0;i<n;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);out.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}return out}
 function toggleStaffFolder(){
@@ -801,44 +801,102 @@ function getOrderedStaffForFolder(){
   if(!sfOrder.length)return list;
   return [...list].sort((a,b)=>(sfOrder.indexOf(a.id)<0?999:sfOrder.indexOf(a.id))-(sfOrder.indexOf(b.id)<0?999:sfOrder.indexOf(b.id)));
 }
+function getDayStaffCoverage(dt){
+  const ordered=getOrderedStaffForFolder();
+  const active=ordered.filter(s=>!s.off);
+  const targets=active.length?active:ordered;
+  const totalCount=targets.length||1;
+  let workedCount=0;
+  const workedNames=[];
+  targets.forEach(s=>{
+    const r=(sfRecords[s.id]&&sfRecords[s.id][dt])||{};
+    const tot=SF_FIELDS.reduce((a,k)=>a+clampNonNeg(r[k]),0);
+    if(tot>0||(r.rem||'').trim()){workedCount+=1;workedNames.push(s.n||s.id)}
+  });
+  return{workedCount,totalCount,allDone:targets.length>0&&workedCount>=totalCount,workedNames};
+}
 function renderStaffFolderView(){
   const chips=$('sfChipList');if(!chips)return;chips.innerHTML='';
   const ordered=getOrderedStaffForFolder();
-  if(!sfSelectedId&&ordered.length)sfSelectedId=ordered[0].id;
-  ordered.forEach(s=>chips.append(mk('span',{className:'sf-chip'+(s.id===sfSelectedId?' active':''),textContent:s.n||s.id,onclick:()=>{sfSelectedId=s.id;renderStaffFolderView()}})));
+  if(!sfSelectedId)sfSelectedId=SF_ALL_ID;
+
+  chips.append(mk('span',{
+    className:'sf-chip all-chip'+(sfSelectedId===SF_ALL_ID?' active':''),
+    textContent:'All Staff',
+    onclick:()=>{sfSelectedId=SF_ALL_ID;renderStaffFolderView()}
+  }));
+  ordered.forEach(s=>chips.append(mk('span',{
+    className:'sf-chip'+(s.id===sfSelectedId?' active':''),
+    textContent:s.n||s.id,
+    onclick:()=>{sfSelectedId=s.id;renderStaffFolderView()}
+  })));
+
   const curYM=getTodayStr().slice(0,7),allowed=getAllowedMonths(),mInp=$('sfMonth');
   let ym=mInp?.value||curYM;
   if(!isAdminViewActive()&&ym!==curYM){ym=curYM;if(mInp)mInp.value=curYM}
   if(isAdminViewActive()&&!allowed.includes(ym)){ym=allowed[0];if(mInp)mInp.value=ym}
-  const canEdit=!isAdminViewActive()&&ym===curYM;
-  if($('sfAccessNote'))$('sfAccessNote').textContent=isAdminViewActive()?'Manager Read-Only (Last 3 months; Edit/Delete blocked).':`Staff Current Month (${ym}): Auto-saves on typing.`;
+
+  const isAllMode=sfSelectedId===SF_ALL_ID;
+  const canEdit=!isAdminViewActive()&&!isAllMode&&ym===curYM;
+  if($('sfAccessNote')){
+    $('sfAccessNote').textContent=isAllMode
+      ?'All Staff View: Combined totals & daily coverage (Read-Only).'
+      :(isAdminViewActive()?'Manager Read-Only (Last 3 months; Edit/Delete blocked).':`Staff Current Month (${ym}): Auto-saves on typing.`);
+  }
   const bounds=getMonthBounds(ym)||{ym,days:30},sRecs=sfRecords[sfSelectedId]||{};
   const tb=$('sfMonthlyTb'),tf=$('sfMonthlyTf');tb.innerHTML='';tf.innerHTML='';
   const sums={dbl:0,twn:0,trp:0,eb:0,dd:0,hai:0,total:0};
+  let allStaffDays=0;
+
   for(let d=1;d<=bounds.days;d++){
-    const dt=`${bounds.ym}-${String(d).padStart(2,'0')}`,r=sRecs[dt]||{},tr=mk('tr');
+    const dt=`${bounds.ym}-${String(d).padStart(2,'0')}`,cov=getDayStaffCoverage(dt);
+    if(cov.allDone)allStaffDays+=1;
+    const tr=mk('tr');
     if(dt===getTodayStr())tr.style.background='#f0fdf4';
     tr.append(mk('td',{textContent:dt}));
+
+    const rowData={dbl:0,twn:0,trp:0,eb:0,dd:0,hai:0,rem:''};
+    if(isAllMode){
+      ordered.forEach(s=>{const r=(sfRecords[s.id]&&sfRecords[s.id][dt])||{};SF_FIELDS.forEach(k=>{rowData[k]+=clampNonNeg(r[k])})});
+    }else{
+      const r=sRecs[dt]||{};SF_FIELDS.forEach(k=>{rowData[k]=clampNonNeg(r[k])});rowData.rem=r.rem||'';
+    }
+
     const inps={};
     SF_FIELDS.forEach(k=>{
-      const td=mk('td'),v=r[k]??'';
-      if(canEdit){const inp=mk('input',{type:'number',min:'0',value:v,style:'width:58px;padding:4px;font-size:12px'});inps[k]=inp;inp.oninput=()=>queueAutoSaveStaffDay(sfSelectedId,dt,tr,inps);td.append(inp)}
-      else td.textContent=String(clampNonNeg(v));
+      const td=mk('td');
+      if(canEdit){
+        const rawVal=(sRecs[dt]?.[k])??'';
+        const inp=mk('input',{type:'number',min:'0',value:rawVal,style:'width:56px;padding:4px;font-size:12px'});
+        inps[k]=inp;inp.oninput=()=>queueAutoSaveStaffDay(sfSelectedId,dt,tr,inps);td.append(inp);
+      }else td.textContent=String(rowData[k]);
       tr.append(td);
     });
+
+    const tdCov=mk('td');
+    tdCov.append(mk('span',{
+      className:cov.allDone?'badge badge-green':(cov.workedCount>0?'badge badge-yellow':'badge'),
+      title:cov.workedNames.join(', ')||'No entry',
+      textContent:cov.allDone?`✓ All (${cov.workedCount}/${cov.totalCount})`:`${cov.workedCount}/${cov.totalCount}`
+    }));
+    tr.append(tdCov);
+
     const tdRem=mk('td');
-    if(canEdit){const rem=mk('input',{type:'text',value:r.rem||'',placeholder:'Remark',style:'width:95px;padding:4px;font-size:12px'});inps.rem=rem;rem.oninput=()=>queueAutoSaveStaffDay(sfSelectedId,dt,tr,inps);tdRem.append(rem)}
-    else tdRem.textContent=r.rem||'';
+    if(canEdit){
+      const rem=mk('input',{type:'text',value:rowData.rem,placeholder:'Remark',style:'width:92px;padding:4px;font-size:12px'});
+      inps.rem=rem;rem.oninput=()=>queueAutoSaveStaffDay(sfSelectedId,dt,tr,inps);tdRem.append(rem);
+    }else tdRem.textContent=isAllMode?(cov.workedNames.length?cov.workedNames.join(', '):'-'):(rowData.rem||'');
     tr.append(tdRem);
-    const tot=SF_FIELDS.reduce((a,k)=>a+clampNonNeg(r[k]),0);
+
+    const tot=SF_FIELDS.reduce((a,k)=>a+rowData[k],0);
     tr.append(mk('td',{className:'sf-day-tot',innerHTML:`<b>${tot}</b>`}));
-    SF_FIELDS.forEach(k=>sums[k]+=clampNonNeg(r[k]));sums.total+=tot;
+    SF_FIELDS.forEach(k=>{sums[k]+=rowData[k]});sums.total+=tot;
     tb.append(tr);
   }
-  tf.innerHTML=`<tr style="background:#f1f5f9;font-weight:700"><td>Total</td><td>${sums.dbl}</td><td>${sums.twn}</td><td>${sums.trp}</td><td>${sums.eb}</td><td>${sums.dd}</td><td>${sums.hai}</td><td>-</td><td>${sums.total}</td></tr>`;
+  tf.innerHTML=`<tr style="background:#f1f5f9;font-weight:700"><td>Total</td><td>${sums.dbl}</td><td>${sums.twn}</td><td>${sums.trp}</td><td>${sums.eb}</td><td>${sums.dd}</td><td>${sums.hai}</td><td>All: ${allStaffDays}d</td><td>-</td><td>${sums.total}</td></tr>`;
 }
 function queueAutoSaveStaffDay(sid,dt,tr,inps){
-  if(!session||isAdminViewActive()||!sid)return;
+  if(!session||isAdminViewActive()||!sid||sid===SF_ALL_ID)return;
   const rec={dbl:clampNonNeg(inps.dbl?.value),twn:clampNonNeg(inps.twn?.value),trp:clampNonNeg(inps.trp?.value),eb:clampNonNeg(inps.eb?.value),dd:clampNonNeg(inps.dd?.value),hai:clampNonNeg(inps.hai?.value),rem:(inps.rem?.value||'').trim(),at:new Date().toISOString()};
   rec.total=SF_FIELDS.reduce((a,k)=>a+rec[k],0);
   const tc=tr.querySelector('.sf-day-tot');if(tc)tc.innerHTML=`<b>${rec.total}</b>`;
