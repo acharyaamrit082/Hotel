@@ -11,14 +11,14 @@
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
-.box{max-width:680px;margin:auto;background:#fff;padding:12px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05);contain:layout style}
+.box{max-width:740px;margin:auto;background:#fff;padding:12px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.05);contain:layout style}
 .row,.top,.ar{display:flex;gap:8px;margin-bottom:8px;align-items:center}
 .top,.ar{justify-content:space-between;flex-wrap:wrap}
 h2{color:#0040dd;margin:0;font-size:17px}
 .c{background:#f9f9fb;border:1px solid #e5e5ea;padding:10px;border-radius:8px;margin-bottom:10px;contain:content}
 input,select,textarea{padding:8px 7px;border:1px solid #ccc;border-radius:6px;font-size:14px;flex:1;min-width:34px;background:#fff}
 textarea{width:100%;min-height:70px;resize:vertical}
-input[readonly].locked-name{background:#eef2f7;color:#1c1c1e;border-color:#cbd5e1;font-weight:600;cursor:not-allowed}
+input[readonly].locked-name,input[readonly].locked-field{background:#eef2f7;color:#1c1c1e;border-color:#cbd5e1;font-weight:600;cursor:not-allowed}
 button{padding:9px 10px;border:0;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;color:#fff;min-height:36px}
 button:disabled{opacity:.45;cursor:not-allowed}
 .g,.sb,.ap,.ob{background:#34c759}
@@ -27,6 +27,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .o{background:#ff9500;flex:1;padding:11px}
 .p{background:#5856d6}
 .gy{background:#8e8e93}
+.dk{background:#1c1c1e}
 .lk-btn{background:#1c1c1e;padding:7px 11px;font-size:12px;border-radius:6px;min-height:36px}
 .lk-btn.unlocked{background:#d97706}
 .mode-box{display:inline-flex;align-items:center;gap:6px;background:#eef2f7;border:1px solid #cbd5e1;padding:4px 6px;border-radius:8px;flex-wrap:wrap}
@@ -63,10 +64,14 @@ th{background:#0040dd;color:#fff}
 .fr.draft-f,.hr.draft-f{background:#fff8e6;border-radius:6px;padding:3px;border:1px dashed #ff9500}
 .fr.warn-f{background:#fef2f2;border-radius:6px;padding:3px;border:1px solid #ff3b30}
 .upd-bar{font-size:11px;color:#1e8e3e;font-weight:600}
-#resBox,#appBox,#histBox,#logBox,#profileBox,#complaintBox,#mgrComplaintBox{display:none}
-#resBox.show,#appBox.show,#histBox.show,#logBox.show,#profileBox.show,#complaintBox.show,#mgrComplaintBox.show{display:block}
+#resBox,#appBox,#histBox,#logBox,#staffFolderBox,#mgrDashBox,#profileBox,#complaintBox,#mgrComplaintBox,#oneClickModal{display:none}
+#resBox.show,#appBox.show,#histBox.show,#logBox.show,#staffFolderBox.show,#mgrDashBox.show,#profileBox.show,#complaintBox.show,#mgrComplaintBox.show,#oneClickModal.show{display:block}
 .st-msg{font-size:12px;font-weight:600;color:#1e8e3e;margin:4px 0}
 .badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#e5f1ff;color:#0040dd;font-size:12px;font-weight:700}
+.badge-green{background:#dcfce7;color:#166534}
+.badge-yellow{background:#fef9c3;color:#854d0e}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-dark{background:#1c1c1e;color:#fff}
 .err{color:#ff3b30;font-size:12px;font-weight:600;margin-top:4px}
 .ok{color:#16a34a;font-size:12px;font-weight:600;margin-top:4px}
 .draft-tip{font-size:11px;color:#b45309;font-weight:600;margin-top:4px}
@@ -74,22 +79,40 @@ th{background:#0040dd;color:#fff}
 .show-del .del-btn{display:inline-block}
 pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px;font-size:12px;max-height:200px;overflow:auto;margin:6px 0 0}
 .rep-meta{font-size:12px;font-weight:600;color:#1c1c1e;margin:6px 0}
-.log-list{max-height:220px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px;font-size:12px}
-.log-item{padding:5px 4px;border-bottom:1px solid #f0f0f4;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.log-list{max-height:240px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px;font-size:12px}
+.log-item{padding:6px 4px;border-bottom:1px solid #f0f0f4;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .log-item:last-child{border-bottom:0}
 .log-meta{color:#666;font-size:11px;white-space:nowrap}
-.hdr-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.hdr-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .mgr-only,.staff-only{display:none}
 .is-mgr .mgr-only{display:inline-block}
 .is-staff .staff-only{display:inline-block}
+.is-staff .mgr-sec{display:none!important}
+.mgr-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.mgr-tabs button{padding:7px 11px;font-size:12px;background:#e5e5ea;color:#1c1c1e;border-radius:8px;min-height:34px}
+.mgr-tabs button.active{background:#0040dd;color:#fff}
+.sf-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.sf-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:#e5e5ea;color:#1c1c1e;font-size:12px;font-weight:600;cursor:grab;user-select:none}
+.sf-chip.active{background:#0040dd;color:#fff}
+.sf-chip.dragging{opacity:.5;border:2px dashed #0040dd}
+.alert-item{padding:6px 8px;border-radius:6px;margin-bottom:5px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+.alert-expired{background:#7f1d1d;color:#fff;font-weight:700}
+.alert-red{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;font-weight:600}
+.alert-yellow{background:#fef9c3;color:#854d0e;border:1px solid #fde047;font-weight:600}
+.cmp-warn{background:#fef2f2!important;color:#991b1b!important;font-weight:700}
+.prof-photo{width:76px;height:76px;border-radius:10px;object-fit:cover;border:1px solid #cbd5e1;background:#e5e5ea}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.link-btn{background:none;border:0;color:#0040dd;font-weight:700;padding:0;min-height:auto;cursor:pointer;text-decoration:underline}
+.tl-item{border-left:3px solid #0040dd;padding:4px 0 6px 10px;margin-left:4px;font-size:12px}
 </style>
 </head>
 <body>
 <div class="box" id="box">
+  <!-- Login Box -->
   <div class="c" id="loginBox" style="border-left:4px solid #0040dd">
     <div class="top" style="margin-bottom:6px">
       <div class="sub" style="border:0;margin:0;padding:0">Branch Login (Firebase Auth)</div>
-      <span class="badge">Secured</span>
+      <span class="badge">Secured v4.4</span>
     </div>
     <div class="row" style="flex-wrap:wrap">
       <input id="emailInp" type="email" value="annex@gmail.com" placeholder="Branch / Manager Email" style="flex:1.4;min-width:170px">
@@ -100,9 +123,10 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
     <div id="loginErr" class="err"></div>
   </div>
 
+  <!-- Main App -->
   <div id="appBox">
     <div class="top">
-      <div class="row" style="margin:0">
+      <div class="row" style="margin:0;flex-wrap:wrap">
         <h2>Room Distribution</h2>
         <span class="badge" id="branchBadge">-</span>
         <select id="adminBranchSel" onchange="switchAdminBranch(this.value)" style="display:none;max-width:155px;font-size:12px;padding:5px 7px"></select>
@@ -117,98 +141,199 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
           <button type="button" class="lt" id="lb" onclick="tL()">LO: ON</button>
         </div>
         <input type="date" id="dt" onchange="if(this.value&&!isAdminViewActive()){performAutoDateReset(this.value,{archivePrev:false})}" style="max-width:132px;font-size:12px;padding:6px">
-        <button type="button" class="p" style="padding:6px 10px;font-size:12px" onclick="toggleHistory()">History & PDF</button>
+        <button type="button" class="p" id="btnHist" style="padding:6px 10px;font-size:12px" onclick="toggleHistory()">History</button>
+        <button type="button" class="g" id="btnStaffFolder" style="padding:6px 10px;font-size:12px" onclick="toggleStaffFolder()">Staff Folder</button>
         <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="toggleAuditLog()">Logs</button>
-        <button type="button" class="p mgr-only" style="padding:6px 10px;font-size:12px" onclick="toggleProfiles()">Profiles & Visa</button>
-        <button type="button" class="o mgr-only" style="padding:6px 10px;font-size:12px" onclick="toggleMgrComplaints()">Complaints</button>
         <button type="button" class="o staff-only" style="padding:6px 10px;font-size:12px" onclick="toggleComplaintForm()">Complaint</button>
         <button type="button" class="gy" style="padding:6px 10px;font-size:12px" onclick="pullCloud(true)">Sync</button>
         <button type="button" class="r" style="padding:6px 10px;font-size:12px" onclick="logoutBranch()">Logout</button>
       </div>
     </div>
 
-    <!-- Staff Confidential Complaint Form -->
+    <!-- Rule 7 & 8: Manager Custom Dashboard + Visa Expiration Alert Banner -->
+    <div class="c mgr-only" id="mgrDashBox" style="border-left:4px solid #0040dd;display:none">
+      <div class="top" style="margin-bottom:6px">
+        <div class="sub" style="border:0;margin:0;padding:0">Manager Custom Dashboard</div>
+        <input id="mgrGlobalSearch" placeholder="Search staff / visa / record..." oninput="onMgrSearch()" style="max-width:220px;font-size:12px;padding:6px">
+      </div>
+      <!-- Rule 8: Visa Alert Panel -->
+      <div id="visaAlertPanel" style="margin-bottom:8px"></div>
+      <!-- Rule 7: Section Tabs -->
+      <div class="mgr-tabs" id="mgrTabs">
+        <button type="button" data-sec="rooms" onclick="setMgrSection('rooms')">Rooms</button>
+        <button type="button" data-sec="history" onclick="setMgrSection('history')">History</button>
+        <button type="button" data-sec="monthly" onclick="setMgrSection('monthly')">Monthly & PDF</button>
+        <button type="button" data-sec="performance" onclick="setMgrSection('performance')">Performance</button>
+        <button type="button" data-sec="profiles" onclick="setMgrSection('profiles')">Staff Details</button>
+        <button type="button" data-sec="salary" onclick="setMgrSection('salary')">Salary History</button>
+        <button type="button" data-sec="complaints" onclick="setMgrSection('complaints')">Complaints</button>
+      </div>
+    </div>
+
+    <!-- Rule 10: Staff Confidential Complaint Form (Anonymous) -->
     <div class="c" id="complaintBox" style="border-left:4px solid #ff9500">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0">Confidential Staff Complaint (Manager Only)</div>
         <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="toggleComplaintForm()">Close</button>
       </div>
       <div class="row" style="flex-wrap:wrap">
-        <select id="compCategory" style="max-width:180px;font-size:12px">
+        <select id="compTarget" style="min-width:140px;font-size:12px"></select>
+        <input id="compIncidentDate" type="date" style="max-width:140px;font-size:12px">
+        <select id="compCategory" style="max-width:170px;font-size:12px">
           <option value="Work / Schedule">Work / Schedule</option>
-          <option value="Harassment / Behavior">Harassment / Behavior</option>
+          <option value="Behavior / Harassment">Behavior / Harassment</option>
           <option value="Safety / Room Issue">Safety / Room Issue</option>
           <option value="Other">Other</option>
         </select>
-        <label style="font-size:12px;display:inline-flex;align-items:center;gap:5px">
-          <input type="checkbox" id="compAnon" style="width:18px;height:18px;flex:0 0 auto"> Send anonymously
-        </label>
       </div>
-      <textarea id="compText" placeholder="Write your confidential message for the manager..."></textarea>
+      <textarea id="compText" placeholder="Write detailed confidential complaint... (Your identity will NOT be stored)"></textarea>
       <div class="row" style="margin-top:6px;margin-bottom:0">
-        <button type="button" class="o" style="flex:0 0 auto;padding:8px 14px" onclick="submitComplaint()">Send Complaint</button>
+        <button type="button" class="o" style="flex:0 0 auto;padding:8px 14px" onclick="submitComplaint()">Submit Confidentially</button>
         <span id="compStatus" class="ok"></span>
       </div>
     </div>
 
-    <!-- Manager Complaints Viewer -->
+    <!-- Rule 10: Manager Complaints Viewer -->
     <div class="c" id="mgrComplaintBox" style="border-left:4px solid #ff3b30">
       <div class="top">
-        <div class="sub" style="border:0;margin:0;padding:0">Branch Complaints (Manager View)</div>
+        <div class="sub" style="border:0;margin:0;padding:0">Branch Complaints (Confidential — Manager Only)</div>
         <div class="row" style="margin:0">
           <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="loadMgrComplaints()">Refresh</button>
-          <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="toggleMgrComplaints()">Close</button>
+          <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="closeMgrSection()">Close</button>
         </div>
       </div>
       <div class="log-list" id="mgrComplaintView">No complaints loaded.</div>
     </div>
 
-    <!-- Manager Employee Profiles & Visa -->
+    <!-- Rule 6 & 9: Manager Private Staff Profiles & Visa & Salary -->
     <div class="c" id="profileBox" style="border-left:4px solid #5856d6">
       <div class="top">
-        <div class="sub" style="border:0;margin:0;padding:0">Employee Profiles & Visa (Manager Only)</div>
+        <div class="sub" style="border:0;margin:0;padding:0">Employee Private Profiles & Visa (Encrypted AES-GCM)</div>
         <div class="row" style="margin:0">
           <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="loadEmployeeProfiles()">Refresh</button>
-          <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="toggleProfiles()">Close</button>
+          <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="closeMgrSection()">Close</button>
         </div>
       </div>
       <div class="row" style="flex-wrap:wrap">
-        <input id="profName" placeholder="Staff Name" style="min-width:120px">
-        <input id="profVisa" placeholder="Visa Type (e.g. Student/Work)" style="min-width:130px">
-        <input id="profExpiry" type="date" style="max-width:140px">
-        <input id="profPhone" placeholder="Phone" style="max-width:130px">
-        <button type="button" class="p" style="flex:0 0 auto;padding:8px 12px" onclick="saveEmployeeProfile()">Save</button>
+        <input id="profPassphrase" type="password" placeholder="Encryption Passphrase (for Residence/Passport)" style="min-width:210px;font-size:12px">
+        <input id="profSearch" placeholder="Search staff name..." oninput="renderProfileTable()" style="max-width:170px;font-size:12px">
+      </div>
+      <div class="grid-2" style="margin-bottom:8px">
+        <input id="profName" placeholder="1. Full Name">
+        <input id="profVisa" placeholder="2. Visa Type">
+        <input id="profPhone" placeholder="3. Phone Number">
+        <input id="profAddress" placeholder="4. Address">
+        <input id="profResCard" placeholder="5. Residence Card No (Encrypted)">
+        <input id="profPassport" placeholder="6. Passport No (Encrypted)">
+        <input id="profTransport" type="number" placeholder="7. Transport Cost (¥)">
+        <input id="profExpiry" type="date" title="8. Visa Expiration Date">
+        <input id="profDob" type="date" title="9. Date of Birth">
+        <input id="profStartDate" type="date" title="Work Start Date">
+        <input id="profPhoto" type="file" accept="image/*" style="font-size:12px">
+      </div>
+      <textarea id="profNotes" placeholder="11. Personal Notes (Encrypted)" style="min-height:48px;margin-bottom:6px"></textarea>
+      <div class="row" style="flex-wrap:wrap">
+        <input id="profSalMonth" type="month" style="max-width:145px;font-size:12px">
+        <input id="profSalAmount" type="number" placeholder="Salary Amount (¥)" style="max-width:145px;font-size:12px">
+        <button type="button" class="p" style="flex:0 0 auto;padding:8px 12px" onclick="saveEmployeeProfile()">Save Profile / Add Salary</button>
+        <button type="button" class="gy" style="flex:0 0 auto;padding:8px 10px" onclick="clearProfileForm()">Clear</button>
       </div>
       <div id="profStatus" class="ok"></div>
       <div style="overflow:auto">
         <table>
-          <thead><tr><th>Name</th><th>Visa</th><th>Expiry</th><th>Phone</th></tr></thead>
+          <thead><tr><th>Staff (Click for Full View)</th><th>Visa / Status</th><th>Expiry</th><th>Phone</th><th>Latest Salary</th></tr></thead>
           <tbody id="profTb"></tbody>
         </table>
       </div>
     </div>
 
+    <!-- Rule 9: One-Click Complete Staff History & Profile Modal -->
+    <div class="c" id="oneClickModal" style="border:2px solid #0040dd;background:#f8fafc">
+      <div class="top">
+        <div class="sub" style="border:0;margin:0;padding:0;color:#0040dd" id="ocTitle">Complete Staff Profile</div>
+        <button type="button" class="r" style="padding:5px 10px;font-size:12px" onclick="$('oneClickModal').classList.remove('show')">Close</button>
+      </div>
+      <div id="ocBody"></div>
+    </div>
+
+    <!-- Rule 3, 4 & 5: Staff Folder (Monthly Performance Record + Manager Verification Warning) -->
+    <div class="c" id="staffFolderBox" style="border-left:4px solid #16a34a">
+      <div class="top">
+        <div class="sub" style="border:0;margin:0;padding:0">Staff Folder — Monthly Performance Record</div>
+        <div class="row" style="margin:0">
+          <input type="month" id="sfMonth" onchange="renderStaffFolderView()" style="max-width:140px;font-size:12px;padding:5px">
+          <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="toggleStaffFolder()">Close</button>
+        </div>
+      </div>
+      <div class="sf-list" id="sfChipList"></div>
+      <div class="draft-tip" id="sfTip">Drag & drop staff chips to reorder (Staff only). Select a staff to view/enter daily records.</div>
+      <div id="sfWarnBanner" class="warn-box"></div>
+
+      <!-- Daily Entry Form -->
+      <div class="row" style="flex-wrap:wrap;margin-top:8px">
+        <input type="date" id="sfDate" onchange="loadSelectedStaffDaily()" style="max-width:145px;font-size:12px">
+        <input type="number" id="sfDouble" placeholder="Double" min="0" style="max-width:78px;font-size:12px" oninput="updateSfTotalPreview()">
+        <input type="number" id="sfTween" placeholder="Tween" min="0" style="max-width:78px;font-size:12px" oninput="updateSfTotalPreview()">
+        <input type="number" id="sfTriple" placeholder="Triple" min="0" style="max-width:78px;font-size:12px" oninput="updateSfTotalPreview()">
+        <input type="number" id="sfDD" placeholder="DD" min="0" style="max-width:68px;font-size:12px" oninput="updateSfTotalPreview()">
+        <input type="number" id="sfHaisuko" placeholder="Haisuko" min="0" style="max-width:82px;font-size:12px" oninput="updateSfTotalPreview()">
+        <input id="sfRemark" placeholder="Remark" style="min-width:120px;font-size:12px">
+        <span class="badge badge-green" id="sfTotalPreview">Total: 0</span>
+        <button type="button" class="g staff-only" id="sfSaveBtn" style="padding:7px 12px;font-size:12px" onclick="saveStaffDailyRecord()">Save Record</button>
+      </div>
+
+      <!-- Rule 5: Manager Real Data Input (Separate from Staff Record) -->
+      <div class="c mgr-only" id="sfRealDataBox" style="display:none;background:#eef2ff;border:1px solid #c7d2fe;margin-top:8px">
+        <div class="sub" style="color:#3730a3">Manager Real Data (Verification — Does NOT modify Staff Original Data)</div>
+        <div class="row" style="flex-wrap:wrap;margin-bottom:0">
+          <input type="number" id="rfDouble" placeholder="Real Dbl" min="0" style="max-width:78px;font-size:12px">
+          <input type="number" id="rfTween" placeholder="Real Twn" min="0" style="max-width:78px;font-size:12px">
+          <input type="number" id="rfTriple" placeholder="Real Trp" min="0" style="max-width:78px;font-size:12px">
+          <input type="number" id="rfDD" placeholder="Real DD" min="0" style="max-width:74px;font-size:12px">
+          <input type="number" id="rfHaisuko" placeholder="Real Hai" min="0" style="max-width:80px;font-size:12px">
+          <button type="button" class="p" style="padding:7px 12px;font-size:12px" onclick="saveManagerRealRecord()">Save Real Data</button>
+        </div>
+      </div>
+
+      <div id="sfStatus" class="ok"></div>
+      <div style="overflow:auto;margin-top:6px">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Dbl</th><th>Twn</th><th>Trp</th><th>DD</th><th>Haisuko</th><th>Remark</th><th>Total</th>
+              <th class="mgr-only">Real / Compare</th>
+            </tr>
+          </thead>
+          <tbody id="sfMonthlyTb"></tbody>
+          <tfoot id="sfMonthlyTf"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Rule 2: History & Monthly Report (Staff sees Daily Archive ONLY; Manager sees Monthly & PDF) -->
     <div class="c" id="histBox">
       <div class="top">
-        <div class="sub" style="border:0;margin:0;padding:0">Shift History & 1-Page Staff Report</div>
+        <div class="sub" style="border:0;margin:0;padding:0" id="histTitle">Shift History</div>
         <button type="button" class="gy" style="padding:5px 10px;font-size:12px" onclick="toggleHistory()">Close</button>
       </div>
-      <div class="row" style="flex-wrap:wrap;margin-bottom:6px">
-        <input type="date" id="repFrom" onchange="renderMonthlyReport()" style="max-width:140px;font-size:12px;padding:6px">
-        <input type="date" id="repTo" onchange="renderMonthlyReport()" style="max-width:140px;font-size:12px;padding:6px">
-        <select id="repStaff" onchange="renderMonthlyReport()" style="min-width:130px;font-size:12px;padding:6px">
-          <option value="__ALL__">All Staff</option>
-        </select>
-        <button type="button" class="p" style="padding:6px 10px;font-size:12px" onclick="setQuickRange(7)">Weekly (7d)</button>
-        <button type="button" class="g" style="padding:6px 10px;font-size:12px" onclick="setQuickRange(30)">Monthly (30d)</button>
-        <button type="button" class="b" style="flex:0 0 auto;padding:7px 12px;font-size:12px" onclick="exportStaffPdf()">Export PDF</button>
-      </div>
-      <div class="rep-meta" id="repSummary">Select dates to view summary.</div>
-      <div style="overflow:auto">
-        <table>
-          <thead><tr><th>Staff</th><th>Days</th><th>Out</th><th>Stay</th><th>Eco</th><th>Total</th><th>Avg/Day</th></tr></thead>
-          <tbody id="repSummaryTb"></tbody>
-        </table>
+      <div class="mgr-sec" id="mgrMonthlySection">
+        <div class="row" style="flex-wrap:wrap;margin-bottom:6px">
+          <input type="date" id="repFrom" onchange="renderMonthlyReport()" style="max-width:140px;font-size:12px;padding:6px">
+          <input type="date" id="repTo" onchange="renderMonthlyReport()" style="max-width:140px;font-size:12px;padding:6px">
+          <select id="repStaff" onchange="renderMonthlyReport()" style="min-width:130px;font-size:12px;padding:6px">
+            <option value="__ALL__">All Staff</option>
+          </select>
+          <button type="button" class="p" style="padding:6px 10px;font-size:12px" onclick="setQuickRange(7)">Weekly (7d)</button>
+          <button type="button" class="g" style="padding:6px 10px;font-size:12px" onclick="setQuickRange(30)">Monthly (30d)</button>
+          <button type="button" class="b" style="flex:0 0 auto;padding:7px 12px;font-size:12px" onclick="exportStaffPdf()">Export PDF</button>
+        </div>
+        <div class="rep-meta" id="repSummary">Select dates to view summary.</div>
+        <div style="overflow:auto">
+          <table>
+            <thead><tr><th>Staff</th><th>Days</th><th>Out</th><th>Stay</th><th>Eco</th><th>Total</th><th>Avg/Day</th></tr></thead>
+            <tbody id="repSummaryTb"></tbody>
+          </table>
+        </div>
       </div>
       <div class="sub" style="margin-top:10px">Daily Archive View</div>
       <select id="histSel" onchange="renderSelectedHistory()" style="width:100%;margin-bottom:6px"></select>
@@ -226,81 +351,84 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div class="log-list" id="logView">No logs loaded.</div>
     </div>
 
-    <div class="c" id="flCard">
-      <div class="top" style="margin-bottom:4px">
-        <div class="row" style="margin:0">
-          <b style="font-size:13px">Floors (<span id="fc">1</span>)</b>
-          <span id="fbx" style="display:none"><input type="number" id="flCount" value="1" min="1" max="50" oninput="debounceCount('fl')" style="max-width:64px;padding:5px"></span>
-          <button type="button" class="ts" id="tbF" onclick="tF()">Edit</button>
+    <!-- Core Rooms Section -->
+    <div id="coreRoomsWrap">
+      <div class="c" id="flCard">
+        <div class="top" style="margin-bottom:4px">
+          <div class="row" style="margin:0">
+            <b style="font-size:13px">Floors (<span id="fc">1</span>)</b>
+            <span id="fbx" style="display:none"><input type="number" id="flCount" value="1" min="1" max="50" oninput="debounceCount('fl')" style="max-width:64px;padding:5px"></span>
+            <button type="button" class="ts" id="tbF" onclick="tF()">Edit</button>
+          </div>
+          <div id="updFloors" class="upd-bar">Floor (0/1) | Help (0/0)</div>
         </div>
-        <div id="updFloors" class="upd-bar">Floor (0/1) | Help (0/0)</div>
-      </div>
-      <div class="row lb">
-        <span style="flex:1.4">Floor</span><span>Out</span><span class="sc">Stay</span>
-        <span class="ec">Eco</span><span class="lc" style="color:#d97706">LO</span><span style="color:#ff3b30">DD</span>
-        <span class="chk-w" title="Tick to publish rooms">✓</span>
-      </div>
-      <div id="fls"></div>
-      <div id="valWarn" class="warn-box"></div>
-      <div class="draft-tip">⚠ Floor/Staff नाम LOCK छ। Out/Stay/Eco/LO/DD मा ✓ tick लगाएपछि मात्र अरूलाई publish हुन्छ।</div>
-    </div>
-
-    <div class="c">
-      <div class="top">
-        <div class="row" style="margin:0">
-          <b style="font-size:13px">Staff (<span id="sc">3</span>)</b>
-          <span id="sbx" style="display:none"><input type="number" id="st" value="3" min="1" max="50" oninput="debounceCount('st')" style="max-width:64px;padding:5px"></span>
-          <button type="button" class="ts" id="tb1" onclick="tS()">Edit</button>
+        <div class="row lb">
+          <span style="flex:1.4">Floor</span><span>Out</span><span class="sc">Stay</span>
+          <span class="ec">Eco</span><span class="lc" style="color:#d97706">LO</span><span style="color:#ff3b30">DD</span>
+          <span class="chk-w" title="Tick to publish rooms">✓</span>
         </div>
-        <span style="font-size:11px;color:#555">On/Off | Floor | Max<span class="sc"> | Stay</span></span>
+        <div id="fls"></div>
+        <div id="valWarn" class="warn-box"></div>
+        <div class="draft-tip">⚠ Floor/Staff नाम, ON/OFF, र Stay OK/No Stay LOCK छ। Out/Stay/Eco/LO/DD मा ✓ tick लगाएपछि मात्र अरूलाई publish हुन्छ।</div>
       </div>
-      <div id="sts"></div>
-    </div>
 
-    <div class="row">
-      <button type="button" class="b" id="bCalc" onclick="showCalc()" disabled>Calculate (F:0/1 H:0/0 ✓)</button>
-      <button type="button" class="o" id="bReset" onclick="rst()">Reset Rooms</button>
-    </div>
-
-    <div class="c" id="resBox">
-      <div class="top">
-        <div id="sum" style="font-weight:600;font-size:13px"></div>
-        <div class="row" style="margin:0">
-          <button type="button" class="ts" id="bAdj" onclick="tAdj()">+/-</button>
-          <button type="button" class="p" id="bRef" onclick="ref()">Refresh</button>
-          <button type="button" class="g" id="bs" onclick="shr()" disabled>LINE/WA Share</button>
+      <div class="c">
+        <div class="top">
+          <div class="row" style="margin:0">
+            <b style="font-size:13px">Staff (<span id="sc">3</span>)</b>
+            <span id="sbx" style="display:none"><input type="number" id="st" value="3" min="1" max="50" oninput="debounceCount('st')" style="max-width:64px;padding:5px"></span>
+            <button type="button" class="ts" id="tb1" onclick="tS()">Edit</button>
+          </div>
+          <span style="font-size:11px;color:#555">On/Off | Floor | Max<span class="sc"> | Stay</span></span>
         </div>
+        <div id="sts"></div>
       </div>
-      <div id="stMsg" class="st-msg"></div>
-      <div id="rm" class="rm"></div>
-      <table>
-        <thead>
-          <tr><th>Staff</th><th>Floor</th><th>Room Details</th><th>Total (O<span class="sc"> / S</span><span class="ec"> / E</span>)</th></tr>
-        </thead>
-        <tbody id="tb"></tbody>
-      </table>
-    </div>
 
-    <div class="c" id="hCard" style="border-left:4px solid #34c759">
-      <div class="top">
-        <div class="sub" style="border:0;margin:0;padding:0">Staff Help (Tick ✓ to publish)</div>
-        <div class="row" style="margin:0">
-          <button type="button" class="ts" id="bDelH" onclick="tDel('hCard','bDelH')">Edit</button>
-          <button type="button" class="g" id="bAddH" style="padding:6px 10px;font-size:12px" onclick="addH()">+ Add Help</button>
+      <div class="row">
+        <button type="button" class="b" id="bCalc" onclick="showCalc()" disabled>Calculate (F:0/1 H:0/0 ✓)</button>
+        <button type="button" class="o" id="bReset" onclick="rst()">Reset Rooms</button>
+      </div>
+
+      <div class="c" id="resBox">
+        <div class="top">
+          <div id="sum" style="font-weight:600;font-size:13px"></div>
+          <div class="row" style="margin:0">
+            <button type="button" class="ts" id="bAdj" onclick="tAdj()">+/-</button>
+            <button type="button" class="p" id="bRef" onclick="ref()">Refresh</button>
+            <button type="button" class="g" id="bs" onclick="shr()" disabled>LINE/WA Share</button>
+          </div>
         </div>
+        <div id="stMsg" class="st-msg"></div>
+        <div id="rm" class="rm"></div>
+        <table>
+          <thead>
+            <tr><th>Staff</th><th>Floor</th><th>Room Details</th><th>Total (O<span class="sc"> / S</span><span class="ec"> / E</span>)</th></tr>
+          </thead>
+          <tbody id="tb"></tbody>
+        </table>
       </div>
-      <div class="row lb" style="margin-top:4px">
-        <span style="flex:1.3">Staff</span><span style="flex:1.2">Floor</span><span style="max-width:60px">O/S</span><span style="flex:.8">Help</span>
-        <span class="chk-w" title="Tick to publish help">✓</span>
-        <span class="del-btn" style="width:38px"></span>
+
+      <div class="c" id="hCard" style="border-left:4px solid #34c759">
+        <div class="top">
+          <div class="sub" style="border:0;margin:0;padding:0">Staff Help (Tick ✓ to publish)</div>
+          <div class="row" style="margin:0">
+            <button type="button" class="ts" id="bDelH" onclick="tDel('hCard','bDelH')">Edit</button>
+            <button type="button" class="g" id="bAddH" style="padding:6px 10px;font-size:12px" onclick="addH()">+ Add Help</button>
+          </div>
+        </div>
+        <div class="row lb" style="margin-top:4px">
+          <span style="flex:1.3">Staff</span><span style="flex:1.2">Floor</span><span style="max-width:60px">O/S</span><span style="flex:.8">Help</span>
+          <span class="chk-w" title="Tick to publish help">✓</span>
+          <span class="del-btn" style="width:38px"></span>
+        </div>
+        <div id="hl"></div>
       </div>
-      <div id="hl"></div>
     </div>
   </div>
 </div>
 
 <script>
-const BUILD_STAMP = '2027-01-02T17:13:00+09:00';
+const BUILD_STAMP = '2027-01-02T17:50:00+09:00';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
   authDomain: "hotel-room-fb040.firebaseapp.com",
@@ -341,6 +469,8 @@ let tx='',rO=0,rS=0,rE=0,uE=1,uL=1,uS=1,actKey='',hasCalc=false,namesLocked=true
 let manualAdj={},staffNotes={},staffCache=[],floorCache=[],historyCache=[],auditCache=[],session=null,hbTimer=null,countTimer=null;
 let presenceMap={},lastUpdatedAt='',lastLocalPatchAt=0,isApplyingRemote=false,hasPendingRemote=false,lastResultBackup=null,isSharing=false,shareGraceUntil=0;
 let knownFloorIds=new Set(),knownStaffIds=new Set();
+// New feature state caches
+let sfOrder=[],sfSelectedId='',sfRecords={},realRecords={},profilesCache=[],allVisaAlerts=[],activeMgrSec='rooms',draggingSid='';
 window.__remoteLastResetDate='';
 const subPatchTimers=new Map(),subPatchBuf=new Map(),dirtyFloors=new Set(),dirtyHelps=new Set();
 const clientId=(()=>{try{let id=localStorage.getItem(CID_K);if(!id){id='c_'+Math.random().toString(36).slice(2,9);localStorage.setItem(CID_K,id)}return id}catch(_){return 'c_'+Math.random().toString(36).slice(2,9)}})();
@@ -356,7 +486,6 @@ function resolveBranchFromEmail(email){
   const prefix=(k.split('@')[0]||'annex').replace(/[^a-z0-9_-]/gi,'_')||'annex';
   return { branchKey: prefix, branchName: prefix.charAt(0).toUpperCase()+prefix.slice(1) };
 }
-
 function sortStaffList(list){return [...(list||[])].sort((a,b)=>(Number(a?.order??9999)-Number(b?.order??9999))||String(a?.id||'').localeCompare(String(b?.id||''))||String(a?.n||'').localeCompare(String(b?.n||'')))}
 function sortFloorList(list){return [...(list||[])].sort((a,b)=>(Number(a?.order??9999)-Number(b?.order??9999))||String(a?.id||'').localeCompare(String(b?.id||''))||String(a?.n||'').localeCompare(String(b?.n||'')))}
 function resolveFloorIndex(refVal,floors){if(refVal===undefined||refVal===null||refVal==='')return -1;const s=String(refVal);if(s==='-1')return -1;const byId=floors.findIndex(f=>f.id===s);if(byId>=0)return byId;const n=Number(s);if(Number.isInteger(n)&&n>=0&&n<floors.length)return n;return -1}
@@ -402,27 +531,61 @@ function tAdj(){$('resBox')?.classList.toggle('show-all-adj')}
 function tDel(cardId,btnId){const c=$(cardId);if(!c)return;c.classList.toggle('show-del');$(btnId).textContent=c.classList.contains('show-del')?'Done':'Edit'}
 function showCalc(){if(isAdminViewActive())return;hasCalc=true;calc(null,null,true)}
 
-// === Complaints & Employee Profiles (branch_private) ===
-function toggleComplaintForm(){const b=$('complaintBox');b.classList.toggle('show');if($('compStatus'))$('compStatus').textContent=''}
+// === AES-GCM Client-Side Encryption Helpers (Rule 6) ===
+async function deriveAesKey(pass,salt){
+  const enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(pass||'rm_default_key_v44'),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encSecret(plain,pass){
+  if(!plain)return '';
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const key=await deriveAesKey(pass,salt);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(plain));
+  const buf=new Uint8Array(16+12+ct.byteLength);buf.set(salt,0);buf.set(iv,16);buf.set(new Uint8Array(ct),28);
+  return 'ENC:'+btoa(String.fromCharCode(...buf));
+}
+async function decSecret(cipher,pass){
+  if(!cipher||!cipher.startsWith('ENC:'))return cipher||'';
+  try{
+    const raw=Uint8Array.from(atob(cipher.slice(4)),c=>c.charCodeAt(0));
+    const key=await deriveAesKey(pass,raw.slice(0,16));
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(16,28)},key,raw.slice(28));
+    return new TextDecoder().decode(pt);
+  }catch(_){return '[Locked — Check Passphrase]'}
+}
+
+// === Rule 10: Confidential Staff Complaint System ===
+function populateComplaintTargets(){
+  const sel=$('compTarget');if(!sel)return;
+  sel.innerHTML='<option value="">-- Select Staff (About whom) --</option>';
+  sortStaffList(staffCache).forEach(s=>{if(s?.n)sel.add(new Option(s.n,s.n))});
+}
+function toggleComplaintForm(){
+  if(isAdminViewActive())return;
+  const b=$('complaintBox');b.classList.toggle('show');
+  if(b.classList.contains('show')){populateComplaintTargets();if(!$('compIncidentDate').value)$('compIncidentDate').value=getTodayStr();if($('compStatus'))$('compStatus').textContent=''}
+}
 async function submitComplaint(){
   if(!session||isAdminViewActive())return;
-  const text=($('compText')?.value||'').trim();
+  const target=($('compTarget')?.value||'').trim()||'Unspecified';
+  const incidentDate=$('compIncidentDate')?.value||getTodayStr();
   const category=$('compCategory')?.value||'Other';
-  const anon=!!$('compAnon')?.checked;
-  if(!text){$('compStatus').className='err';$('compStatus').textContent='Please write a message first.';return}
+  const text=($('compText')?.value||'').trim();
+  if(!text){$('compStatus').className='err';$('compStatus').textContent='Please write your complaint details.';return}
   const id='cmp_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
-  const payload={category,text,from:anon?'Anonymous':(session.staffName||session.email||'Staff'),email:anon?'':(session.email||''),at:new Date().toISOString()};
+  // Strictly anonymous: sender identity/email is NEVER stored
+  const payload={targetStaff:target,incidentDate,category,text,submitted_by:'Anonymous',status:'Open',at:new Date().toISOString()};
   try{
     await rtdbReq(`branch_private/${encodeURIComponent(session.branchKey)}/complaints/${id}`,'PUT',payload);
     $('compText').value='';
     $('compStatus').className='ok';
-    $('compStatus').textContent='Sent confidentially to Manager.';
+    $('compStatus').textContent='Submitted confidentially to Manager.';
   }catch(e){
     $('compStatus').className='err';
     $('compStatus').textContent='Send failed: '+(e?.message||'Permission denied');
   }
 }
-function toggleMgrComplaints(){const b=$('mgrComplaintBox');b.classList.toggle('show');if(b.classList.contains('show'))loadMgrComplaints()}
 async function loadMgrComplaints(){
   if(!session||!isAdminViewActive())return;
   const el=$('mgrComplaintView');el.textContent='Loading...';
@@ -434,44 +597,254 @@ async function loadMgrComplaints(){
     items.forEach(x=>{
       const row=mk('div',{className:'log-item'});
       const left=mk('div');
-      left.append(mk('b',{textContent:`[${x.category||'Other'}] `}),mk('span',{textContent:x.text||''}));
-      const meta=mk('div',{className:'log-meta',textContent:`${x.from||'Anonymous'} • ${x.at?new Date(x.at).toLocaleString():''}`});
-      row.append(left,meta);el.append(row);
+      left.append(mk('b',{textContent:`[About: ${x.targetStaff||'Unspecified'}] [${x.category||'Other'}] `}),mk('div',{textContent:x.text||''}));
+      const right=mk('div',{className:'log-meta'});
+      right.append(mk('div',{textContent:`Incident: ${x.incidentDate||'-'}`}));
+      right.append(mk('div',{textContent:`Sent: ${x.at?new Date(x.at).toLocaleString():'-'}`}));
+      row.append(left,right);el.append(row);
     });
   }catch(_){el.textContent='Failed to load complaints (Check Firebase Rules).'}
 }
-function toggleProfiles(){const b=$('profileBox');b.classList.toggle('show');if(b.classList.contains('show'))loadEmployeeProfiles()}
+
+// === Rule 6 & 8: Private Staff Profiles, Visa Alert & Timeline (Rule 9) ===
+function getVisaStatus(expiry){
+  if(!expiry)return {level:'none',label:'No Date',days:null,cls:'badge'};
+  const diff=Math.ceil((Date.parse(expiry+'T00:00:00')-Date.parse(getTodayStr()+'T00:00:00'))/86400000);
+  if(diff<0)return {level:'expired',label:`EXPIRED (${Math.abs(diff)}d ago)`,days:diff,cls:'badge badge-dark'};
+  if(diff<=30)return {level:'red',label:`Red Warning (${diff}d left)`,days:diff,cls:'badge badge-red'};
+  if(diff<=60)return {level:'yellow',label:`Yellow Warning (${diff}d left)`,days:diff,cls:'badge badge-yellow'};
+  return {level:'green',label:`Normal (${diff}d left)`,days:diff,cls:'badge badge-green'};
+}
+async function appendTimeline(branchKey,profileId,eventType,detail){
+  if(!isAdminViewActive()||!profileId)return;
+  const tid='tl_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
+  await rtdbReq(`branch_private/${encodeURIComponent(branchKey)}/timelines/${encodeURIComponent(profileId)}/${tid}`,'PUT',{type:eventType,detail,at:new Date().toISOString()}).catch(()=>{});
+}
+async function loadAllVisaAlerts(){
+  if(!isAdminViewActive())return;
+  const panel=$('visaAlertPanel');if(!panel)return;
+  allVisaAlerts=[];
+  await Promise.all(BRANCH_LIST.map(async b=>{
+    try{
+      const d=await rtdbReq(`branch_private/${encodeURIComponent(b.key)}/profiles`);
+      if(!d)return;
+      Object.entries(d).forEach(([id,p])=>{
+        const st=getVisaStatus(p?.expiry);
+        if(st.level==='expired'||st.level==='red'||st.level==='yellow'){
+          allVisaAlerts.push({branchKey:b.key,branchName:b.name,id,name:p.name||id,expiry:p.expiry,status:st});
+        }
+      });
+    }catch(_){}
+  }));
+  allVisaAlerts.sort((a,b)=>(a.status.days??9999)-(b.status.days??9999));
+  panel.innerHTML='';
+  if(!allVisaAlerts.length){panel.innerHTML='<div class="ok">All visas are Normal (&gt;2 months remaining).</div>';return}
+  allVisaAlerts.forEach(a=>{
+    const cls=a.status.level==='expired'?'alert-expired':(a.status.level==='red'?'alert-red':'alert-yellow');
+    const div=mk('div',{className:'alert-item '+cls,onclick:async()=>{if(session.branchKey!==a.branchKey)await switchAdminBranch(a.branchKey);setMgrSection('profiles');await loadEmployeeProfiles();openOneClickProfile(a.id)}});
+    div.append(mk('span',{textContent:`${a.status.level==='expired'?'🚨 EXPIRED':a.status.level==='red'?'🔴 RED':'🟡 YELLOW'}: ${a.name} (${a.branchName})`}),mk('span',{textContent:`Expiry: ${a.expiry} — ${a.status.label}`}));
+    panel.append(div);
+  });
+}
+function clearProfileForm(){['profName','profVisa','profPhone','profAddress','profResCard','profPassport','profTransport','profExpiry','profDob','profStartDate','profNotes','profSalMonth','profSalAmount'].forEach(id=>{if($(id))$(id).value=''});if($('profPhoto'))$('profPhoto').value=''}
 async function loadEmployeeProfiles(){
   if(!session||!isAdminViewActive())return;
-  const tb=$('profTb');tb.innerHTML='<tr><td colspan="4">Loading...</td></tr>';
+  const tb=$('profTb');if(tb)tb.innerHTML='<tr><td colspan="5">Loading...</td></tr>';
   try{
     const d=await rtdbReq(`branch_private/${encodeURIComponent(session.branchKey)}/profiles`);
-    const items=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(a.name||'').localeCompare(b.name||'')):[];
-    tb.innerHTML='';
-    if(!items.length){tb.innerHTML='<tr><td colspan="4">No profiles saved yet.</td></tr>';return}
-    items.forEach(x=>{
-      const tr=mk('tr');
-      tr.append(mk('td',{textContent:x.name||''}),mk('td',{textContent:x.visa||''}),mk('td',{textContent:x.expiry||''}),mk('td',{textContent:x.phone||''}));
-      tb.append(tr);
-    });
-  }catch(_){tb.innerHTML='<tr><td colspan="4">Failed to load profiles (Check Firebase Rules).</td></tr>'}
+    profilesCache=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(a.name||'').localeCompare(b.name||'')):[];
+    renderProfileTable();
+  }catch(_){if(tb)tb.innerHTML='<tr><td colspan="5">Failed to load profiles (Check Firebase Rules).</td></tr>'}
+}
+function renderProfileTable(){
+  const tb=$('profTb');if(!tb)return;tb.innerHTML='';
+  const qText=($('profSearch')?.value||$('mgrGlobalSearch')?.value||'').trim().toLowerCase();
+  const list=profilesCache.filter(x=>!qText||(x.name||'').toLowerCase().includes(qText)||(x.visa||'').toLowerCase().includes(qText));
+  if(!list.length){tb.innerHTML='<tr><td colspan="5">No matching profiles.</td></tr>';return}
+  list.forEach(x=>{
+    const vs=getVisaStatus(x.expiry),salArr=Array.isArray(x.salaryHistory)?x.salaryHistory:[],latestSal=salArr.length?`${salArr[salArr.length-1].month}: ¥${salArr[salArr.length-1].amount}`:'-';
+    const tr=mk('tr');
+    const tdName=mk('td'),btn=mk('button',{type:'button',className:'link-btn',textContent:x.name||x.id,onclick:()=>openOneClickProfile(x.id)});tdName.append(btn);
+    const tdVisa=mk('td');tdVisa.append(mk('span',{textContent:(x.visa||'-')+' '}),mk('span',{className:vs.cls,textContent:vs.label}));
+    tr.append(tdName,tdVisa,mk('td',{textContent:x.expiry||'-'}),mk('td',{textContent:x.phone||'-'}),mk('td',{textContent:latestSal}));
+    tb.append(tr);
+  });
+}
+async function readPhotoDataUrl(){
+  const f=$('profPhoto')?.files?.[0];if(!f)return '';
+  return new Promise(res=>{const r=new FileReader();r.onload=()=>res(String(r.result||''));r.onerror=()=>res('');r.readAsDataURL(f)});
 }
 async function saveEmployeeProfile(){
   if(!session||!isAdminViewActive())return;
   const name=($('profName')?.value||'').trim();
-  const visa=($('profVisa')?.value||'').trim();
-  const expiry=($('profExpiry')?.value||'').trim();
-  const phone=($('profPhone')?.value||'').trim();
-  if(!name){$('profStatus').className='err';$('profStatus').textContent='Enter staff name.';return}
+  if(!name){$('profStatus').className='err';$('profStatus').textContent='Enter full name.';return}
   const id='pf_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'_');
+  const existing=profilesCache.find(p=>p.id===id)||{};
+  const pass=($('profPassphrase')?.value||'').trim();
+  const resPlain=$('profResCard')?.value.trim()||'',passPlain=$('profPassport')?.value.trim()||'',notePlain=$('profNotes')?.value.trim()||'';
+  const photo=await readPhotoDataUrl()||existing.photo||'';
+  const salaryHistory=Array.isArray(existing.salaryHistory)?[...existing.salaryHistory]:[];
+  const sMonth=$('profSalMonth')?.value||'',sAmt=$('profSalAmount')?.value||'';
+  if(sMonth&&sAmt){salaryHistory.push({month:sMonth,amount:Number(sAmt),at:new Date().toISOString()})}
+  const payload={
+    name,visa:$('profVisa')?.value.trim()||existing.visa||'',phone:$('profPhone')?.value.trim()||existing.phone||'',
+    address:$('profAddress')?.value.trim()||existing.address||'',transport:$('profTransport')?.value.trim()||existing.transport||'',
+    expiry:$('profExpiry')?.value||existing.expiry||'',dob:$('profDob')?.value||existing.dob||'',startDate:$('profStartDate')?.value||existing.startDate||'',
+    resCardEnc:resPlain?await encSecret(resPlain,pass):(existing.resCardEnc||''),
+    passportEnc:passPlain?await encSecret(passPlain,pass):(existing.passportEnc||''),
+    notesEnc:notePlain?await encSecret(notePlain,pass):(existing.notesEnc||''),
+    photo,salaryHistory,updated_at:new Date().toISOString()
+  };
   try{
-    await rtdbReq(`branch_private/${encodeURIComponent(session.branchKey)}/profiles/${encodeURIComponent(id)}`,'PUT',{name,visa,expiry,phone,updated_at:new Date().toISOString()});
-    $('profName').value='';$('profVisa').value='';$('profExpiry').value='';$('profPhone').value='';
-    $('profStatus').className='ok';$('profStatus').textContent='Saved.';
-    loadEmployeeProfiles();
-  }catch(e){
-    $('profStatus').className='err';$('profStatus').textContent='Save failed: '+(e?.message||'Permission denied');
+    await rtdbReq(`branch_private/${encodeURIComponent(session.branchKey)}/profiles/${encodeURIComponent(id)}`,'PUT',payload);
+    if(sMonth&&sAmt)await appendTimeline(session.branchKey,id,'Salary Update',`${sMonth}: ¥${sAmt}`);
+    if(existing.expiry!==payload.expiry)await appendTimeline(session.branchKey,id,'Visa Updated',`Expiry: ${payload.expiry||'-'}`);
+    await appendTimeline(session.branchKey,id,'Profile Updated',`Details updated for ${name}`);
+    $('profStatus').className='ok';$('profStatus').textContent='Saved securely (encrypted).';
+    clearProfileForm();await loadEmployeeProfiles();loadAllVisaAlerts();
+  }catch(e){$('profStatus').className='err';$('profStatus').textContent='Save failed: '+(e?.message||'Permission denied')}
+}
+// === Rule 9: One-Click Complete Staff History & Profile ===
+async function openOneClickProfile(profileId){
+  if(!isAdminViewActive())return;
+  const p=profilesCache.find(x=>x.id===profileId);if(!p)return;
+  const pass=($('profPassphrase')?.value||'').trim();
+  const resDec=await decSecret(p.resCardEnc,pass),passDec=await decSecret(p.passportEnc,pass),noteDec=await decSecret(p.notesEnc,pass);
+  const vs=getVisaStatus(p.expiry);
+  let timeline=[];try{const tl=await rtdbReq(`branch_private/${encodeURIComponent(session.branchKey)}/timelines/${encodeURIComponent(profileId)}`);if(tl)timeline=Object.values(tl).sort((a,b)=>(b.at||'').localeCompare(a.at||''))}catch(_){}
+  const staffMatch=sortStaffList(staffCache).find(s=>(s.n||'').trim().toLowerCase()===(p.name||'').trim().toLowerCase());
+  const recs=staffMatch?(sfRecords[staffMatch.id]||{}):{};
+  const recRows=Object.entries(recs).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,r])=>`<tr><td>${escHtml(d)}</td><td>${r.dbl||0}</td><td>${r.twn||0}</td><td>${r.trp||0}</td><td>${r.dd||0}</td><td>${r.hai||0}</td><td>${escHtml(r.rem||'')}</td><td><b>${r.total||0}</b></td></tr>`).join('');
+  const salRows=(p.salaryHistory||[]).map(s=>`<li><b>${escHtml(s.month)}</b>: ¥${escHtml(s.amount)}</li>`).join('')||'<li>No salary entries</li>';
+  const tlRows=timeline.map(t=>`<div class="tl-item"><b>${escHtml(t.type)}</b>: ${escHtml(t.detail)} <span class="log-meta">${t.at?new Date(t.at).toLocaleString():''}</span></div>`).join('')||'<div class="log-meta">No timeline events yet.</div>';
+  $('ocTitle').textContent=`Complete Profile: ${p.name} (${session.branchName})`;
+  $('ocBody').innerHTML=`<div class="row" style="align-items:flex-start;flex-wrap:wrap">${p.photo?`<img class="prof-photo" src="${p.photo}" alt="photo">`:'<div class="prof-photo" style="display:flex;align-items:center;justify-content:center;font-size:11px">No Photo</div>'}<div style="flex:1;min-width:200px;font-size:12px"><div><b>Visa:</b> ${escHtml(p.visa||'-')} <span class="${vs.cls}">${escHtml(vs.label)}</span></div><div><b>Expiry:</b> ${escHtml(p.expiry||'-')} | <b>DOB:</b> ${escHtml(p.dob||'-')}</div><div><b>Phone:</b> ${escHtml(p.phone||'-')} | <b>Start:</b> ${escHtml(p.startDate||'-')}</div><div><b>Address:</b> ${escHtml(p.address||'-')} | <b>Transport:</b> ¥${escHtml(p.transport||'0')}</div><div><b>Residence Card:</b> ${escHtml(resDec||'-')}</div><div><b>Passport:</b> ${escHtml(passDec||'-')}</div><div><b>Notes:</b> ${escHtml(noteDec||'-')}</div></div></div><div class="sub" style="margin-top:8px">Salary History</div><ul style="margin:4px 0;padding-left:18px;font-size:12px">${salRows}</ul><div class="sub" style="margin-top:8px">Work / Performance History</div><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Dbl</th><th>Twn</th><th>Trp</th><th>DD</th><th>Hai</th><th>Remark</th><th>Total</th></tr></thead><tbody>${recRows||'<tr><td colspan="8">No performance records.</td></tr>'}</tbody></table></div><div class="sub" style="margin-top:8px">Complete Timeline</div><div>${tlRows}</div>`;
+  $('oneClickModal').classList.add('show');
+}
+
+// === Rule 7: Manager Custom Dashboard Sections ===
+function setMgrSection(sec){
+  if(!isAdminViewActive())return;
+  activeMgrSec=sec;
+  qa('#mgrTabs button').forEach(b=>b.classList.toggle('active',b.dataset.sec===sec));
+  $('coreRoomsWrap').style.display=(sec==='rooms')?'block':'none';
+  $('histBox').classList.toggle('show',sec==='history'||sec==='monthly');
+  $('mgrMonthlySection').style.display=(sec==='monthly')?'block':'none';
+  $('staffFolderBox').classList.toggle('show',sec==='performance');
+  $('profileBox').classList.toggle('show',sec==='profiles'||sec==='salary');
+  $('mgrComplaintBox').classList.toggle('show',sec==='complaints');
+  if(sec==='history'||sec==='monthly')loadHistory();
+  if(sec==='performance'){loadStaffFolderData()}
+  if(sec==='profiles'||sec==='salary'){loadEmployeeProfiles()}
+  if(sec==='complaints'){loadMgrComplaints()}
+}
+function closeMgrSection(){if(isAdminViewActive())setMgrSection('rooms')}
+function onMgrSearch(){if(activeMgrSec==='profiles'||activeMgrSec==='salary')renderProfileTable()}
+
+// === Rule 3, 4 & 5: Staff Monthly Performance Record + Manager Verification ===
+function toggleStaffFolder(){
+  const b=$('staffFolderBox');b.classList.toggle('show');
+  if(b.classList.contains('show')){if(!$('sfMonth').value)$('sfMonth').value=getTodayStr().slice(0,7);if(!$('sfDate').value)$('sfDate').value=getTodayStr();loadStaffFolderData()}
+}
+async function loadStaffFolderData(){
+  if(!session)return;
+  try{const ord=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/staff_order`);sfOrder=Array.isArray(ord)?ord:[]}catch(_){sfOrder=[]}
+  try{sfRecords=(await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/staff_records`))||{}}catch(_){sfRecords={}}
+  if(isAdminViewActive()){try{realRecords=(await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/real_records`))||{}}catch(_){realRecords={}}}
+  else{realRecords={}}
+  renderStaffFolderView();
+}
+function getOrderedStaffForFolder(){
+  const list=sortStaffList(staffCache);
+  if(!sfOrder.length)return list;
+  return [...list].sort((a,b)=>{const ia=sfOrder.indexOf(a.id),ib=sfOrder.indexOf(b.id);return (ia<0?999:ia)-(ib<0?999:ib)});
+}
+function renderStaffFolderView(){
+  const chips=$('sfChipList');if(!chips)return;chips.innerHTML='';
+  const ordered=getOrderedStaffForFolder();
+  if(!sfSelectedId&&ordered.length)sfSelectedId=ordered[0].id;
+  ordered.forEach(s=>{
+    const chip=mk('span',{className:'sf-chip'+(s.id===sfSelectedId?' active':''),draggable:!isAdminViewActive(),textContent:s.n||s.id,onclick:()=>{sfSelectedId=s.id;renderStaffFolderView()}});
+    if(!isAdminViewActive()){
+      chip.ondragstart=()=>{draggingSid=s.id;chip.classList.add('dragging')};
+      chip.ondragend=()=>{chip.classList.remove('dragging');draggingSid=''};
+      chip.ondragover=e=>e.preventDefault();
+      chip.ondrop=async e=>{e.preventDefault();if(!draggingSid||draggingSid===s.id)return;const ids=ordered.map(x=>x.id);const fi=ids.indexOf(draggingSid),ti=ids.indexOf(s.id);ids.splice(fi,1);ids.splice(ti,0,draggingSid);sfOrder=ids;await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/staff_order`,'PUT',ids).catch(()=>{});renderStaffFolderView()};
+    }
+    chips.append(chip);
+  });
+  const mgr=isAdminViewActive();
+  ['sfDouble','sfTween','sfTriple','sfDD','sfHaisuko','sfRemark'].forEach(id=>{const el=$(id);if(el){el.readOnly=mgr;el.classList.toggle('locked-field',mgr)}});
+  if($('sfSaveBtn'))$('sfSaveBtn').style.display=mgr?'none':'inline-block';
+  if($('sfRealDataBox'))$('sfRealDataBox').style.display=mgr?'block':'none';
+  loadSelectedStaffDaily();
+  renderStaffMonthlyTable();
+}
+function updateSfTotalPreview(){
+  const tot=['sfDouble','sfTween','sfTriple','sfDD','sfHaisuko'].reduce((s,id)=>s+clampNonNeg($(id)?.value),0);
+  if($('sfTotalPreview'))$('sfTotalPreview').textContent=`Total: ${tot}`;
+}
+function loadSelectedStaffDaily(){
+  const dt=$('sfDate')?.value||getTodayStr();
+  const r=(sfRecords[sfSelectedId]&&sfRecords[sfSelectedId][dt])||{};
+  $('sfDouble').value=r.dbl??'';$('sfTween').value=r.twn??'';$('sfTriple').value=r.trp??'';$('sfDD').value=r.dd??'';$('sfHaisuko').value=r.hai??'';$('sfRemark').value=r.rem??'';
+  updateSfTotalPreview();
+  if(isAdminViewActive()){
+    const rr=(realRecords[sfSelectedId]&&realRecords[sfSelectedId][dt])||{};
+    $('rfDouble').value=rr.dbl??'';$('rfTween').value=rr.twn??'';$('rfTriple').value=rr.trp??'';$('rfDD').value=rr.dd??'';$('rfHaisuko').value=rr.hai??'';
   }
+}
+async function saveStaffDailyRecord(){
+  // Rule 4: Manager CANNOT edit/delete Staff records
+  if(!session||isAdminViewActive()||!sfSelectedId)return;
+  const dt=$('sfDate')?.value||getTodayStr();
+  const rec={dbl:clampNonNeg($('sfDouble').value),twn:clampNonNeg($('sfTween').value),trp:clampNonNeg($('sfTriple').value),dd:clampNonNeg($('sfDD').value),hai:clampNonNeg($('sfHaisuko').value),rem:($('sfRemark').value||'').trim(),at:new Date().toISOString()};
+  rec.total=rec.dbl+rec.twn+rec.trp+rec.dd+rec.hai;
+  sfRecords[sfSelectedId]=sfRecords[sfSelectedId]||{};sfRecords[sfSelectedId][dt]=rec;
+  try{
+    await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/staff_records/${encodeURIComponent(sfSelectedId)}/${dt}`,'PUT',rec);
+    $('sfStatus').className='ok';$('sfStatus').textContent=`Saved ${dt} (Total: ${rec.total}).`;
+    renderStaffMonthlyTable();
+  }catch(e){$('sfStatus').className='err';$('sfStatus').textContent='Save failed: '+(e?.message||'Error')}
+}
+async function saveManagerRealRecord(){
+  // Rule 5: Manager saves Real Data separately without touching Staff original data
+  if(!session||!isAdminViewActive()||!sfSelectedId)return;
+  const dt=$('sfDate')?.value||getTodayStr();
+  const rec={dbl:clampNonNeg($('rfDouble').value),twn:clampNonNeg($('rfTween').value),trp:clampNonNeg($('rfTriple').value),dd:clampNonNeg($('rfDD').value),hai:clampNonNeg($('rfHaisuko').value),at:new Date().toISOString()};
+  rec.total=rec.dbl+rec.twn+rec.trp+rec.dd+rec.hai;
+  realRecords[sfSelectedId]=realRecords[sfSelectedId]||{};realRecords[sfSelectedId][dt]=rec;
+  try{
+    await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/real_records/${encodeURIComponent(sfSelectedId)}/${dt}`,'PUT',rec);
+    $('sfStatus').className='ok';$('sfStatus').textContent=`Real Data saved for ${dt} (Total: ${rec.total}).`;
+    renderStaffMonthlyTable();
+  }catch(e){$('sfStatus').className='err';$('sfStatus').textContent='Save failed: '+(e?.message||'Error')}
+}
+function renderStaffMonthlyTable(){
+  const tb=$('sfMonthlyTb'),tf=$('sfMonthlyTf'),wb=$('sfWarnBanner');if(!tb||!tf)return;
+  tb.innerHTML='';tf.innerHTML='';if(wb){wb.style.display='none';wb.textContent=''}
+  const ym=$('sfMonth')?.value||getTodayStr().slice(0,7),sRecs=sfRecords[sfSelectedId]||{},rRecs=realRecords[sfSelectedId]||{};
+  const dates=Object.keys(sRecs).filter(d=>d.startsWith(ym)).sort();
+  let sumD=0,sumTw=0,sumTr=0,sumDD=0,sumH=0,sumT=0;const warns=[];
+  const stName=(staffCache.find(s=>s.id===sfSelectedId)||{}).n||sfSelectedId;
+  dates.forEach(d=>{
+    const r=sRecs[d]||{};sumD+=r.dbl||0;sumTw+=r.twn||0;sumTr+=r.trp||0;sumDD+=r.dd||0;sumH+=r.hai||0;sumT+=r.total||0;
+    const tr=mk('tr');
+    const rr=rRecs[d],hasReal=isAdminViewActive()&&rr!==undefined,diff=hasReal?((r.total||0)-(rr.total||0)):0;
+    tr.append(mk('td',{textContent:d}),mk('td',{textContent:r.dbl||0}),mk('td',{textContent:r.twn||0}),mk('td',{textContent:r.trp||0}),mk('td',{textContent:r.dd||0}),mk('td',{textContent:r.hai||0}),mk('td',{textContent:r.rem||''}),mk('td',{innerHTML:`<b>${r.total||0}</b>`}));
+    if(isAdminViewActive()){
+      const tdC=mk('td');
+      if(hasReal){
+        if(diff>0){tdC.className='cmp-warn';tdC.textContent=`⚠️ Real: ${rr.total||0} (+${diff})`;warns.push(`${stName} (${d}): Staff ${r.total||0} > Real ${rr.total||0} (+${diff})`)}
+        else tdC.textContent=`OK (Real: ${rr.total||0})`;
+      }else tdC.textContent='-';
+      tr.append(tdC);
+    }
+    tb.append(tr);
+  });
+  if(!dates.length)tb.innerHTML=`<tr><td colspan="${isAdminViewActive()?9:8}">No records for ${ym}.</td></tr>`;
+  tf.innerHTML=`<tr style="background:#f1f5f9;font-weight:700"><td>Monthly Total</td><td>${sumD}</td><td>${sumTw}</td><td>${sumTr}</td><td>${sumDD}</td><td>${sumH}</td><td>-</td><td>${sumT}</td>${isAdminViewActive()?'<td>-</td>':''}</tr>`;
+  if(wb&&warns.length){wb.style.display='block';wb.textContent='⚠️ Verification Warning: '+warns.join(' | ')}
 }
 
 async function performAutoDateReset(newDate,{archivePrev=true}={}){
@@ -489,11 +862,8 @@ async function performAutoDateReset(newDate,{archivePrev=true}={}){
     const snap=snapshotState(),cleanState={...snap,date:newDate,lastResetDate:newDate,hasCalc:false,adj:{},notes:{},result:null,f:fMap,h:{}};
     saveLocalSnapshot(cleanState);
     const now=new Date().toISOString(),path=`branch_rooms/${encodeURIComponent(session.branchKey)}`,body={state:cleanState,updated_at:now,updated_by:actorKey()};
-    if(navigator.onLine){
-      await rtdbReq(path,'PATCH',body);
-      lastUpdatedAt=now;window.__remoteLastResetDate=newDate;markAutoResetDate(newDate);
-      if($('syncStatus'))$('syncStatus').textContent=`Auto-Reset (${newDate})`;
-    }else{enqueueOp(path,'PATCH',body);if($('syncStatus'))$('syncStatus').textContent='Auto-Reset Queued'}
+    if(navigator.onLine){await rtdbReq(path,'PATCH',body);lastUpdatedAt=now;window.__remoteLastResetDate=newDate;markAutoResetDate(newDate);if($('syncStatus'))$('syncStatus').textContent=`Auto-Reset (${newDate})`}
+    else{enqueueOp(path,'PATCH',body);if($('syncStatus'))$('syncStatus').textContent='Auto-Reset Queued'}
     writeAudit(`Auto-reset rooms for new date ${newDate}`);
   }finally{autoResetInFlight=false}
 }
@@ -506,8 +876,16 @@ const namesBackupKey=()=>session?`rm_names_bak_${session.branchKey}`:'';
 function saveNamesBackup(){if(!session||isAdminViewActive())return;try{localStorage.setItem(namesBackupKey(),JSON.stringify({f:sortFloorList(floorCache),s:sortStaffList(staffCache)}))}catch(_){}}
 function loadNamesBackup(){if(!session)return null;try{return JSON.parse(localStorage.getItem(namesBackupKey())||'null')}catch(_){return null}}
 function hasActiveTyping(){const el=document.activeElement;return !!(el&&$('appBox').contains(el)&&(el.tagName==='INPUT'||el.tagName==='SELECT'||el.tagName==='TEXTAREA')&&!el.readOnly)}
-function applyNamesLockUI(){const btn=$('bLockNames');if(btn){btn.textContent=namesLocked?'Names: LOCKED':'Names: UNLOCKED';btn.classList.toggle('unlocked',!namesLocked)}qa('.fn, .sn').forEach(inp=>{inp.readOnly=namesLocked||isAdminViewActive();inp.classList.toggle('locked-name',namesLocked||isAdminViewActive())})}
-function toggleNamesLock(){if(isAdminViewActive())return;if(namesLocked){if(!confirm('Floor र Staff को नाम UNLOCK गरेर edit गर्ने हो?'))return;namesLocked=false;applyNamesLockUI();sendSubPatch('state',{namesLocked:false},true);writeAudit('Unlocked names')}else{namesLocked=true;applyNamesLockUI();saveNamesBackup();writeAudit('Locked names');syncFullStateToCloud()}}
+
+// Rule 1: Name Lock System ALSO locks Staff ON/OFF (.ob) and Stay OK/No Stay (.sb)
+function applyNamesLockUI(){
+  const btn=$('bLockNames');
+  if(btn){btn.textContent=namesLocked?'Names: LOCKED':'Names: UNLOCKED';btn.classList.toggle('unlocked',!namesLocked)}
+  const locked=namesLocked||isAdminViewActive();
+  qa('.fn, .sn').forEach(inp=>{inp.readOnly=locked;inp.classList.toggle('locked-name',locked)});
+  qa('.ob, .sb').forEach(b=>{b.disabled=locked});
+}
+function toggleNamesLock(){if(isAdminViewActive())return;if(namesLocked){if(!confirm('Floor/Staff को नाम, ON/OFF, र Stay OK/No Stay UNLOCK गरेर edit गर्ने हो?'))return;namesLocked=false;applyNamesLockUI();sendSubPatch('state',{namesLocked:false},true);writeAudit('Unlocked names & status')}else{namesLocked=true;applyNamesLockUI();saveNamesBackup();writeAudit('Locked names & status');syncFullStateToCloud()}}
 function applyModeFlags(){$('box').classList.toggle('no-e',!uE);$('eb').classList.toggle('off',!uE);$('eb').textContent=uE?'Eco: ON':'Eco: OFF';$('box').classList.toggle('no-l',!uL);$('lb').classList.toggle('off',!uL);$('lb').textContent=uL?'LO: ON':'LO: OFF';$('box').classList.toggle('no-s',!uS);$('sbToggle').classList.toggle('off',!uS);$('sbToggle').textContent=uS?'Stay: ON':'Stay: OFF';validateFloors()}
 
 async function flushSubPatch(subPath){clearTimeout(subPatchTimers.get(subPath));subPatchTimers.delete(subPath);const data=subPatchBuf.get(subPath);subPatchBuf.delete(subPath);if(data===undefined||!session||isAdminViewActive())return;const now=new Date().toISOString(),p1=`branch_rooms/${encodeURIComponent(session.branchKey)}/${subPath}`,p2=`branch_rooms/${encodeURIComponent(session.branchKey)}`,meta={updated_at:now,updated_by:actorKey()},isDelete=data===null,method=isDelete?'DELETE':'PATCH',body=isDelete?null:data;if(!navigator.onLine){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Offline (Saved Local)';return}try{await rtdbReq(p1,method,body);lastUpdatedAt=now;await rtdbReq(p2,'PATCH',meta).catch(()=>{});$('syncStatus').textContent='Live '+new Date().toLocaleTimeString()}catch(_){enqueueOp(p1,method,body);enqueueOp(p2,'PATCH',meta);$('syncStatus').textContent='Queued (Retry)'}}
@@ -527,16 +905,7 @@ function migrateState(d){
   const hMap=toMapById(d.h,'hl',(x,id)=>({id,sId:x.sId||'',fId:x.fId||'',s:String(x.s??'0'),f:String(x.f??'0'),c:String(x.c??'1'),tp:x.tp==='s'?'s':'o',done:!!x.done}));
   return{v:Math.max(Number(d.v)||1,SCHEMA_VERSION),namesLocked:d.namesLocked!==false,ue:!(d.ue===false||d.ue===0),ul:!(d.ul===false||d.ul===0),us:!(d.us===false||d.us===0),hasCalc:!!d.hasCalc,date:d.date||base.date,lastResetDate:d.lastResetDate||'',fl:Math.min(50,Math.max(1,Number(d.fl)||fList.length||1)),t:Math.min(50,Math.max(1,Number(d.t)||sList.length||3)),f:fList,fMap,s:sList,sMap,h:hMap,adj:d.adj&&typeof d.adj==='object'?d.adj:{},notes:d.notes&&typeof d.notes==='object'?d.notes:{},result:d.result||null};
 }
-
-function sendPresence(remove=false){
-  if(!session||isAdminViewActive())return;
-  const uidKey=window.firebaseAuthApi?.getUid?.()||clientId;
-  const path=`branch_rooms/${encodeURIComponent(session.branchKey)}/presence/${encodeURIComponent(uidKey)}`;
-  if(remove){buildRtdbUrl(path).then(u=>fetch(u,{method:'DELETE',keepalive:true})).catch(()=>{});return}
-  const now=Date.now(),payload={name:session.staffName||'Staff',uid:uidKey,clientId,at:now,lastSeen:new Date(now).toLocaleTimeString()};
-  presenceMap[uidKey]=payload;renderPresence();
-  if(navigator.onLine)rtdbReq(path,'PUT',payload).catch(()=>{});
-}
+function sendPresence(remove=false){if(!session||isAdminViewActive())return;const uidKey=window.firebaseAuthApi?.getUid?.()||clientId,path=`branch_rooms/${encodeURIComponent(session.branchKey)}/presence/${encodeURIComponent(uidKey)}`;if(remove){buildRtdbUrl(path).then(u=>fetch(u,{method:'DELETE',keepalive:true})).catch(()=>{});return}const now=Date.now(),payload={name:session.staffName||'Staff',uid:uidKey,clientId,at:now,lastSeen:new Date(now).toLocaleTimeString()};presenceMap[uidKey]=payload;renderPresence();if(navigator.onLine)rtdbReq(path,'PUT',payload).catch(()=>{})}
 function renderPresence(){const el=$('onlineUsers');if(!el)return;const now=Date.now(),myUid=window.firebaseAuthApi?.getUid?.()||clientId,byKey=new Map();Object.values(presenceMap||{}).forEach(p=>{if(!p||!p.name||(now-(Number(p.at)||0))>=60000)return;const k=`${(p.name||'').trim().toLowerCase()}|${p.uid||p.clientId||''}`;if(!byKey.has(k)||(Number(p.at)||0)>(Number(byKey.get(k).at)||0))byKey.set(k,p)});const active=[...byKey.values()].sort((a,b)=>a.name.localeCompare(b.name));el.textContent=active.length?`Online (${active.length}): ${active.map(p=>!isAdminViewActive()&&(p.uid||p.clientId)===myUid?`${p.name} (you)`:p.name).join(', ')}`:'Online: -'}
 function startPresenceLoop(){stopPresenceLoop();sendPresence(false);hbTimer=setInterval(()=>{if(!document.hidden&&session){if(!isAdminViewActive()){sendPresence(false);const today=getTodayStr();if($('dt')?.value&&$('dt').value<today)performAutoDateReset(today)}renderPresence()}},20000)}
 function stopPresenceLoop(){clearInterval(hbTimer);hbTimer=null}
@@ -553,20 +922,19 @@ function setAdminControlsDisabled(disabled){
     else{const isName=el.classList.contains('fn')||el.classList.contains('sn');el.readOnly=isName?namesLocked:false;el.classList.toggle('locked-name',isName?namesLocked:false)}
   });
 }
-function renderAdminBranchSwitcher(){
-  const sel=$('adminBranchSel');if(!sel)return;
-  if(!isAdminViewActive()){sel.style.display='none';return}
-  const cur=session?.branchKey||'annex';
-  sel.innerHTML='';
-  BRANCH_LIST.forEach(b=>sel.add(new Option(b.name,b.key,b.key===cur,b.key===cur)));
-  sel.value=cur;sel.style.display='inline-block';
-}
+function renderAdminBranchSwitcher(){const sel=$('adminBranchSel');if(!sel)return;if(!isAdminViewActive()){sel.style.display='none';return}const cur=session?.branchKey||'annex';sel.innerHTML='';BRANCH_LIST.forEach(b=>sel.add(new Option(b.name,b.key,b.key===cur,b.key===cur)));sel.value=cur;sel.style.display='inline-block'}
 function applyAdminViewUI(){
   const adminActive=isAdminViewActive();
   $('box').classList.toggle('is-mgr',adminActive);
   $('box').classList.toggle('is-staff',!adminActive);
+  if($('mgrDashBox'))$('mgrDashBox').style.display=adminActive?'block':'none';
+  if($('btnHist'))$('btnHist').textContent=adminActive?'History & PDF':'History';
+  if($('histTitle'))$('histTitle').textContent=adminActive?'Shift History & 1-Page Staff Report':'Shift History (Daily Archive Only)';
   renderAdminBranchSwitcher();
-  if(!adminActive){setAdminControlsDisabled(false);applyNamesLockUI();renderUpdatedFloors();return}
+  if(!adminActive){
+    if($('coreRoomsWrap'))$('coreRoomsWrap').style.display='block';
+    setAdminControlsDisabled(false);applyNamesLockUI();renderUpdatedFloors();return;
+  }
   if(session?.branchName&&$('branchBadge'))$('branchBadge').textContent=`Manager: ${session.branchName}`;
   setAdminControlsDisabled(true);
   if($('syncStatus'))$('syncStatus').textContent='Manager View (Read-Only)';
@@ -575,46 +943,36 @@ async function switchAdminBranch(branchKey){
   if(!session||!isAdminViewActive()||!branchKey)return;
   const meta=BRANCH_LIST.find(b=>b.key===branchKey)||{key:branchKey,name:branchKey};
   session={...session,branchKey:meta.key,branchName:meta.name,staffName:'Manager',isAdmin:true,step5SyncedAt:STEP5_STAMP};
-  isAdminView=true;
-  try{localStorage.setItem(SESSION_K,JSON.stringify(session))}catch(_){}
+  isAdminView=true;try{localStorage.setItem(SESSION_K,JSON.stringify(session))}catch(_){}
   if($('branchBadge'))$('branchBadge').textContent=`Manager: ${meta.name}`;
-  if($('syncStatus'))$('syncStatus').textContent='Loading branch...';
   lastUpdatedAt='';presenceMap={};renderPresence();
-  let row=null;
-  try{row=await rtdbReq(`branch_rooms/${encodeURIComponent(meta.key)}`);}catch(_){if($('syncStatus'))$('syncStatus').textContent='Read failed (Check Rules)'}
-  if(row){applyRemoteRow(row,true)}
-  else{isApplyingRemote=true;loadState(defaultState());isApplyingRemote=false;$('resBox')?.classList.remove('show')}
-  if($('histBox')?.classList.contains('show'))loadHistory();
-  if($('logBox')?.classList.contains('show'))loadAuditLog();
-  if($('profileBox')?.classList.contains('show'))loadEmployeeProfiles();
-  if($('mgrComplaintBox')?.classList.contains('show'))loadMgrComplaints();
+  let row=null;try{row=await rtdbReq(`branch_rooms/${encodeURIComponent(meta.key)}`);}catch(_){}
+  if(row)applyRemoteRow(row,true);else{isApplyingRemote=true;loadState(defaultState());isApplyingRemote=false;$('resBox')?.classList.remove('show')}
   window.startRealtimeListenerForSession?.();
   applyAdminViewUI();
+  setMgrSection(activeMgrSec);
 }
 
-function setQuickRange(days){const to=getTodayStr(),d=new Date();d.setDate(d.getDate()-(days-1));if($('repFrom'))$('repFrom').value=d.toLocaleDateString('en-CA');if($('repTo'))$('repTo').value=to;renderMonthlyReport()}
-function toggleHistory(){const b=$('histBox');b.classList.toggle('show');if(b.classList.contains('show')){if(!$('repFrom')?.value||!$('repTo')?.value)setQuickRange(30);loadHistory()}}
+// === Rule 2: History & PDF (Manager Only for Monthly & PDF) ===
+function setQuickRange(days){if(!isAdminViewActive())return;const to=getTodayStr(),d=new Date();d.setDate(d.getDate()-(days-1));if($('repFrom'))$('repFrom').value=d.toLocaleDateString('en-CA');if($('repTo'))$('repTo').value=to;renderMonthlyReport()}
+function toggleHistory(){const b=$('histBox');b.classList.toggle('show');if(b.classList.contains('show')){if(isAdminViewActive()&&(!$('repFrom')?.value||!$('repTo')?.value))setQuickRange(30);loadHistory()}}
 function parseStaffFromTx(txText,targetStaff='__ALL__'){if(!txText)return[];const blocks=txText.split(/\n(?=👤 \*)/),rows=[];for(const blk of blocks){const m=blk.match(/👤 \*(.+?)\* \((.+?)\).*?— \*(\d+)\*[\s\S]*?(O:\s*\d+(?:\s*\|\s*S:\s*\d+)?(?:\s*\|\s*E:\s*\d+)?)/);if(!m)continue;const name=m[1].trim();if(targetStaff!=='__ALL__'&&name.toLowerCase()!==targetStaff.toLowerCase())continue;rows.push({name,floor:m[2].trim(),o:Number((m[4].match(/O:\s*(\d+)/)||[])[1]||0),s:Number((m[4].match(/S:\s*(\d+)/)||[])[1]||0),e:Number((m[4].match(/E:\s*(\d+)/)||[])[1]||0),total:Number(m[3])||0,counts:m[4].trim()})}return rows}
 function getDeduplicatedHistory(){const byDate=new Map();for(const h of historyCache){const d=(h.date||'').slice(0,10);if(!d)continue;const prev=byDate.get(d);if(!prev||(h.at||'')>(prev.at||''))byDate.set(d,{...h,date:d})}return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date))}
-function populateReportStaffOptions(){const sel=$('repStaff');if(!sel)return;const cur=sel.value||'__ALL__',names=new Set();qa('.sn').forEach(i=>{const v=i.value.trim();if(v)names.add(v)});getDeduplicatedHistory().forEach(h=>{if(Array.isArray(h.staffRows))h.staffRows.forEach(r=>{if(r?.name)names.add(r.name)});else parseStaffFromTx(h.tx||'','__ALL__').forEach(r=>names.add(r.name))});sel.innerHTML='<option value="__ALL__">All Staff</option>';[...names].sort((a,b)=>a.localeCompare(b)).forEach(n=>sel.add(new Option(n,n)));if([...sel.options].some(o=>o.value===cur))sel.value=cur}
-function getFilteredMonthlyEntries(){const fromD=$('repFrom')?.value||'',toD=$('repTo')?.value||'';return getDeduplicatedHistory().filter(h=>(!fromD||h.date>=fromD)&&(!toD||h.date<=toD))}
-function renderMonthlyReport(){populateReportStaffOptions();const staffPick=$('repStaff')?.value||'__ALL__',entries=getFilteredMonthlyEntries(),agg=new Map();for(const h of entries){const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');for(const r of rows){if(staffPick!=='__ALL__'&&r.name.toLowerCase()!==staffPick.toLowerCase())continue;const cur=agg.get(r.name)||{name:r.name,days:0,o:0,s:0,e:0,total:0};cur.days+=1;cur.o+=Number(r.o)||0;cur.s+=Number(r.s)||0;cur.e+=Number(r.e)||0;cur.total+=Number(r.total)||0;agg.set(r.name,cur)}}const list=[...agg.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));const grand=list.reduce((sum,x)=>sum+x.total,0),fromD=$('repFrom')?.value||'Start',toD=$('repTo')?.value||'End';if($('repSummary'))$('repSummary').textContent=`${fromD} → ${toD} | Shifts: ${entries.length} | Total Rooms: ${grand}`;const tb=$('repSummaryTb');if(!tb)return;tb.innerHTML='';if(!list.length){tb.innerHTML='<tr><td colspan="7">No records in selected range.</td></tr>';return}list.forEach(x=>{const avg=x.days?(x.total/x.days).toFixed(1):'0.0';const tr=mk('tr');tr.append(mk('td',{textContent:x.name}),mk('td',{textContent:String(x.days)}),mk('td',{textContent:String(x.o)}),mk('td',{textContent:String(x.s)}),mk('td',{textContent:String(x.e)}),mk('td',{innerHTML:`<b>${Number(x.total)||0}</b>`}),mk('td',{textContent:avg}));tb.append(tr)})}
-async function loadHistory(){if(!session||!navigator.onLine)return;try{const d=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/history`);const entries=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];historyCache=entries.slice(0,45);const sel=$('histSel');sel.innerHTML='';if(!historyCache.length){sel.add(new Option('No saved shifts',''));$('histView').textContent='No archive selected.';renderMonthlyReport();return}historyCache.forEach((h,i)=>sel.add(new Option(`${h.date||'-'} | ${h.by||'Staff'} | ${(h.sum||'').slice(0,38)}`,String(i))));renderSelectedHistory();renderMonthlyReport()}catch(_){$('histView').textContent='History load failed.'}}
+function populateReportStaffOptions(){if(!isAdminViewActive())return;const sel=$('repStaff');if(!sel)return;const cur=sel.value||'__ALL__',names=new Set();qa('.sn').forEach(i=>{const v=i.value.trim();if(v)names.add(v)});getDeduplicatedHistory().forEach(h=>{if(Array.isArray(h.staffRows))h.staffRows.forEach(r=>{if(r?.name)names.add(r.name)});else parseStaffFromTx(h.tx||'','__ALL__').forEach(r=>names.add(r.name))});sel.innerHTML='<option value="__ALL__">All Staff</option>';[...names].sort((a,b)=>a.localeCompare(b)).forEach(n=>sel.add(new Option(n,n)));if([...sel.options].some(o=>o.value===cur))sel.value=cur}
+function getFilteredMonthlyEntries(){if(!isAdminViewActive())return[];const fromD=$('repFrom')?.value||'',toD=$('repTo')?.value||'';return getDeduplicatedHistory().filter(h=>(!fromD||h.date>=fromD)&&(!toD||h.date<=toD))}
+function renderMonthlyReport(){if(!isAdminViewActive())return;populateReportStaffOptions();const staffPick=$('repStaff')?.value||'__ALL__',entries=getFilteredMonthlyEntries(),agg=new Map();for(const h of entries){const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');for(const r of rows){if(staffPick!=='__ALL__'&&r.name.toLowerCase()!==staffPick.toLowerCase())continue;const cur=agg.get(r.name)||{name:r.name,days:0,o:0,s:0,e:0,total:0};cur.days+=1;cur.o+=Number(r.o)||0;cur.s+=Number(r.s)||0;cur.e+=Number(r.e)||0;cur.total+=Number(r.total)||0;agg.set(r.name,cur)}}const list=[...agg.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));const grand=list.reduce((sum,x)=>sum+x.total,0),fromD=$('repFrom')?.value||'Start',toD=$('repTo')?.value||'End';if($('repSummary'))$('repSummary').textContent=`${fromD} → ${toD} | Shifts: ${entries.length} | Total Rooms: ${grand}`;const tb=$('repSummaryTb');if(!tb)return;tb.innerHTML='';if(!list.length){tb.innerHTML='<tr><td colspan="7">No records in selected range.</td></tr>';return}list.forEach(x=>{const avg=x.days?(x.total/x.days).toFixed(1):'0.0';const tr=mk('tr');tr.append(mk('td',{textContent:x.name}),mk('td',{textContent:String(x.days)}),mk('td',{textContent:String(x.o)}),mk('td',{textContent:String(x.s)}),mk('td',{textContent:String(x.e)}),mk('td',{innerHTML:`<b>${Number(x.total)||0}</b>`}),mk('td',{textContent:avg}));tb.append(tr)})}
+async function loadHistory(){if(!session||!navigator.onLine)return;try{const d=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/history`);const entries=d?Object.entries(d).map(([k,v])=>({id:k,...v})).sort((a,b)=>(b.at||'').localeCompare(a.at||'')):[];historyCache=entries.slice(0,45);const sel=$('histSel');sel.innerHTML='';if(!historyCache.length){sel.add(new Option('No saved shifts',''));$('histView').textContent='No archive selected.';if(isAdminViewActive())renderMonthlyReport();return}historyCache.forEach((h,i)=>sel.add(new Option(`${h.date||'-'} | ${h.by||'Staff'} | ${(h.sum||'').slice(0,38)}`,String(i))));renderSelectedHistory();if(isAdminViewActive())renderMonthlyReport()}catch(_){$('histView').textContent='History load failed.'}}
 function renderSelectedHistory(){const item=historyCache[Number($('histSel').value)];$('histView').textContent=item?(item.tx||item.sum||''):'No archive selected.'}
-function saveShiftArchive(computedResult){if(!session||isAdminViewActive())return;const dateStr=$('dt')?.value||getTodayStr(),archiveId=`sh_${dateStr.replace(/[^0-9-]/g,'')}`;const staffRows=Array.isArray(computedResult.staffRows)?computedResult.staffRows:parseStaffFromTx(computedResult.tx||'','__ALL__');const entry={date:dateStr,sum:computedResult.sum,tx:computedResult.tx,staffRows,by:computedResult.by,at:computedResult.at};const existingIdx=historyCache.findIndex(h=>h.date===dateStr);if(existingIdx>=0)historyCache[existingIdx]={id:archiveId,...entry};else historyCache.unshift({id:archiveId,...entry});if($('histBox')?.classList.contains('show'))renderMonthlyReport();const path=`branch_rooms/${encodeURIComponent(session.branchKey)}/history/${archiveId}`;if(!navigator.onLine){enqueueOp(path,'PUT',entry);return}rtdbReq(path,'PUT',entry).catch(()=>enqueueOp(path,'PUT',entry))}
-
-function exportStaffPdf(){if(!session)return;const staffPick=$('repStaff')?.value||'__ALL__',fromD=$('repFrom')?.value||'Start',toD=$('repTo')?.value||'End',entries=getFilteredMonthlyEntries(),agg=new Map();let grandTotal=0,grandO=0,grandS=0,grandE=0;for(const h of entries){const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');for(const r of rows){if(staffPick!=='__ALL__'&&r.name.toLowerCase()!==staffPick.toLowerCase())continue;const tot=Number(r.total)||0,o=Number(r.o)||0,s=Number(r.s)||0,e=Number(r.e)||0;grandTotal+=tot;grandO+=o;grandS+=s;grandE+=e;const cur=agg.get(r.name)||{name:r.name,days:0,o:0,s:0,e:0,total:0};cur.days+=1;cur.o+=o;cur.s+=s;cur.e+=e;cur.total+=tot;agg.set(r.name,cur)}}const list=[...agg.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));const sumRows=list.map(x=>{const avg=x.days?(x.total/x.days).toFixed(1):'0.0';return `<tr><td>${escHtml(x.name)}</td><td>${x.days}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td><b>${x.total}</b></td><td>${avg}</td></tr>`}).join('');const html=`<!doctype html><html><head><meta charset="utf-8"><title>1-Page Staff Report</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;color:#111;font-size:11px}.hdr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0040dd;padding-bottom:6px;margin-bottom:8px}h2{margin:0;font-size:15px;color:#0040dd}.meta{font-size:11px;color:#333;margin-bottom:8px}table{width:100%;border-collapse:collapse;table-layout:fixed;page-break-inside:avoid}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}th{background:#0040dd;color:#fff;font-size:10.5px}tfoot td{background:#f1f5f9;font-weight:700}tr{break-inside:avoid}</style></head><body><div class="hdr"><h2>${escHtml(session.branchName)} — Staff Report</h2><span>${escHtml(fromD)} → ${escHtml(toD)}</span></div><div class="meta"><b>Staff:</b> ${escHtml(staffPick==='__ALL__'?'All':staffPick)} | <b>Shifts:</b> ${entries.length} | <b>Total Rooms:</b> ${grandTotal}</div><table><thead><tr><th style="width:30%">Staff</th><th style="width:10%">Days</th><th style="width:11%">Out</th><th style="width:11%">Stay</th><th style="width:11%">Eco</th><th style="width:14%">Total</th><th style="width:13%">Avg/Day</th></tr></thead><tbody>${sumRows||'<tr><td colspan="7">No data</td></tr>'}</tbody><tfoot><tr><td>Total</td><td>${entries.length}</td><td>${grandO}</td><td>${grandS}</td><td>${grandE}</td><td>${grandTotal}</td><td>-</td></tr></tfoot></table></body></html>`;const blob=new Blob([html],{type:'text/html'}),url=URL.createObjectURL(blob),win=window.open(url,'_blank');if(!win){alert('Popup block भयो; browser मा popup allow गर्नुहोस्।');URL.revokeObjectURL(url);return}let printed=false;const triggerPrint=()=>{if(printed)return;printed=true;try{win.focus();win.print()}catch(_){}setTimeout(()=>URL.revokeObjectURL(url),4000)};win.onload=triggerPrint;setTimeout(triggerPrint,900)}
+function saveShiftArchive(computedResult){if(!session||isAdminViewActive())return;const dateStr=$('dt')?.value||getTodayStr(),archiveId=`sh_${dateStr.replace(/[^0-9-]/g,'')}`;const staffRows=Array.isArray(computedResult.staffRows)?computedResult.staffRows:parseStaffFromTx(computedResult.tx||'','__ALL__');const entry={date:dateStr,sum:computedResult.sum,tx:computedResult.tx,staffRows,by:computedResult.by,at:computedResult.at};const existingIdx=historyCache.findIndex(h=>h.date===dateStr);if(existingIdx>=0)historyCache[existingIdx]={id:archiveId,...entry};else historyCache.unshift({id:archiveId,...entry});const path=`branch_rooms/${encodeURIComponent(session.branchKey)}/history/${archiveId}`;if(!navigator.onLine){enqueueOp(path,'PUT',entry);return}rtdbReq(path,'PUT',entry).catch(()=>enqueueOp(path,'PUT',entry))}
+function exportStaffPdf(){if(!session||!isAdminViewActive())return;const staffPick=$('repStaff')?.value||'__ALL__',fromD=$('repFrom')?.value||'Start',toD=$('repTo')?.value||'End',entries=getFilteredMonthlyEntries(),agg=new Map();let grandTotal=0,grandO=0,grandS=0,grandE=0;for(const h of entries){const rows=Array.isArray(h.staffRows)&&h.staffRows.length?h.staffRows:parseStaffFromTx(h.tx||'','__ALL__');for(const r of rows){if(staffPick!=='__ALL__'&&r.name.toLowerCase()!==staffPick.toLowerCase())continue;const tot=Number(r.total)||0,o=Number(r.o)||0,s=Number(r.s)||0,e=Number(r.e)||0;grandTotal+=tot;grandO+=o;grandS+=s;grandE+=e;const cur=agg.get(r.name)||{name:r.name,days:0,o:0,s:0,e:0,total:0};cur.days+=1;cur.o+=o;cur.s+=s;cur.e+=e;cur.total+=tot;agg.set(r.name,cur)}}const list=[...agg.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));const sumRows=list.map(x=>{const avg=x.days?(x.total/x.days).toFixed(1):'0.0';return `<tr><td>${escHtml(x.name)}</td><td>${x.days}</td><td>${x.o}</td><td>${x.s}</td><td>${x.e}</td><td><b>${x.total}</b></td><td>${avg}</td></tr>`}).join('');const html=`<!doctype html><html><head><meta charset="utf-8"><title>1-Page Staff Report</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;color:#111;font-size:11px}.hdr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0040dd;padding-bottom:6px;margin-bottom:8px}h2{margin:0;font-size:15px;color:#0040dd}.meta{font-size:11px;color:#333;margin-bottom:8px}table{width:100%;border-collapse:collapse;table-layout:fixed;page-break-inside:avoid}th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}th{background:#0040dd;color:#fff;font-size:10.5px}tfoot td{background:#f1f5f9;font-weight:700}tr{break-inside:avoid}</style></head><body><div class="hdr"><h2>${escHtml(session.branchName)} — Staff Report</h2><span>${escHtml(fromD)} → ${escHtml(toD)}</span></div><div class="meta"><b>Staff:</b> ${escHtml(staffPick==='__ALL__'?'All':staffPick)} | <b>Shifts:</b> ${entries.length} | <b>Total Rooms:</b> ${grandTotal}</div><table><thead><tr><th style="width:30%">Staff</th><th style="width:10%">Days</th><th style="width:11%">Out</th><th style="width:11%">Stay</th><th style="width:11%">Eco</th><th style="width:14%">Total</th><th style="width:13%">Avg/Day</th></tr></thead><tbody>${sumRows||'<tr><td colspan="7">No data</td></tr>'}</tbody><tfoot><tr><td>Total</td><td>${entries.length}</td><td>${grandO}</td><td>${grandS}</td><td>${grandE}</td><td>${grandTotal}</td><td>-</td></tr></tfoot></table></body></html>`;const blob=new Blob([html],{type:'text/html'}),url=URL.createObjectURL(blob),win=window.open(url,'_blank');if(!win){alert('Popup block भयो; browser मा popup allow गर्नुहोस्।');URL.revokeObjectURL(url);return}let printed=false;const triggerPrint=()=>{if(printed)return;printed=true;try{win.focus();win.print()}catch(_){}setTimeout(()=>URL.revokeObjectURL(url),4000)};win.onload=triggerPrint;setTimeout(triggerPrint,900)}
 
 async function loginBranch(){
   const email=$('emailInp').value.trim().toLowerCase(),pass=$('passInp').value,staffName=($('staffTagInp').value.trim()||'Staff');
-  $('loginErr').textContent='';
-  if(!email){$('loginErr').textContent='Enter branch email.';return}
-  if(!pass){$('loginErr').textContent='Enter password.';return}
+  $('loginErr').textContent='';if(!email){$('loginErr').textContent='Enter branch email.';return}if(!pass){$('loginErr').textContent='Enter password.';return}
   $('loginBtn').disabled=true;
   try{
     const cred=await window.firebaseAuthApi.signIn(email,pass);
-    isAdminView=isAdminEmail(email);
-    const br=resolveBranchFromEmail(email);
+    isAdminView=isAdminEmail(email);const br=resolveBranchFromEmail(email);
     if(!isAdminView)saveStaffName(br.branchKey,staffName);
     session={branchKey:br.branchKey,branchName:br.branchName,email,uid:cred.user.uid,staffName:isAdminView?'Manager':staffName,isAdmin:isAdminView,step5SyncedAt:STEP5_STAMP};
     localStorage.setItem(SESSION_K,JSON.stringify(session));$('passInp').value='';
@@ -622,10 +980,8 @@ async function loginBranch(){
     enterApp(row);writeAudit('Logged in (Auth)');
   }catch(e){$('loginErr').textContent='Login failed: '+(e?.message||e)}finally{$('loginBtn').disabled=false}
 }
-
 function enterApp(row){
-  if(!session)return;
-  isAdminView=!!session.isAdmin||isAdminEmail(session.email);
+  if(!session)return;isAdminView=!!session.isAdmin||isAdminEmail(session.email);
   $('loginBox').style.display='none';$('appBox').classList.add('show');
   $('branchBadge').textContent=isAdminView?`Manager: ${session.branchName}`:`Branch: ${session.branchName}`;
   armBackGuard();
@@ -637,12 +993,11 @@ function enterApp(row){
   if(!isAdminView&&remoteTs&&localSnap?.at&&localSnap.at>remoteTs)syncFullStateToCloud().catch(()=>{});
   if(!isAdminView)flushQueue();
   startPresenceLoop();window.startRealtimeListenerForSession?.();applyAdminViewUI();
+  if(isAdminView){loadAllVisaAlerts();setMgrSection('rooms')}
 }
-
 async function logoutBranch(){
   writeAudit('Logged out');sendPresence(true);stopPresenceLoop();window.stopRealtimeListenerForSession?.();
-  subPatchTimers.forEach(t=>clearTimeout(t));subPatchTimers.clear();subPatchBuf.clear();dirtyFloors.clear();dirtyHelps.clear();
-  knownFloorIds.clear();knownStaffIds.clear();
+  subPatchTimers.forEach(t=>clearTimeout(t));subPatchTimers.clear();subPatchBuf.clear();dirtyFloors.clear();dirtyHelps.clear();knownFloorIds.clear();knownStaffIds.clear();
   if(!isAdminViewActive())clearBranchLocalCache(session?.branchKey||'');
   session=null;isAdminView=false;presenceMap={};renderPresence();lastUpdatedAt='';lastLocalPatchAt=0;hasPendingRemote=false;lastResultBackup=null;
   manualAdj={};staffNotes={};staffCache=[];floorCache=[];historyCache=[];auditCache=[];window.__remoteLastResetDate='';
@@ -651,7 +1006,7 @@ async function logoutBranch(){
   if($('adminBranchSel'))$('adminBranchSel').style.display='none';
   $('box').classList.remove('is-mgr','is-staff');
   $('appBox').classList.remove('show');$('loginBox').style.display='block';
-  ['complaintBox','mgrComplaintBox','profileBox','histBox','logBox','resBox'].forEach(id=>$(id)?.classList.remove('show'));
+  ['complaintBox','mgrComplaintBox','profileBox','staffFolderBox','oneClickModal','histBox','logBox','resBox'].forEach(id=>$(id)?.classList.remove('show'));
 }
 
 function pruneRemovedKeys(subPath,activeIds,knownSet){if(!session||isAdminViewActive()||!activeIds)return;const active=new Set(activeIds),patch={};knownSet.forEach(id=>{if(!active.has(id))patch[id]=null});knownSet.clear();active.forEach(id=>knownSet.add(id));if(Object.keys(patch).length)sendSubPatch(subPath,patch,true)}
@@ -667,10 +1022,11 @@ function applyRemoteRow(row,force=false){
   hasPendingRemote=false;lastUpdatedAt=row.updated_at||String(Date.now());
   const nextFloors=sortFloorList(d.f).map((x,i)=>({...x,order:i})),nextStaff=sortStaffList(d.s).map((x,i)=>({...x,order:i}));
   let mergedFloors=nextFloors,mergedStaff=nextStaff;
+  // Rule 1: Also keep off (ON/OFF) and ns (Stay OK/No Stay) unified when locked
   if(!isAdminViewActive()&&namesLocked&&floorCache.length&&staffCache.length){
     const curFloorById=new Map(floorCache.map(f=>[f.id,f])),curStaffById=new Map(staffCache.map(s=>[s.id,s]));
     mergedFloors=nextFloors.map(nf=>{const cur=curFloorById.get(nf.id);return cur?{...nf,n:cur.n,order:cur.order}:nf});
-    mergedStaff=nextStaff.map(ns=>{const cur=curStaffById.get(ns.id);return cur?{...ns,n:cur.n,fId:cur.fId||ns.fId,f:cur.f,order:cur.order}:ns});
+    mergedStaff=nextStaff.map(ns=>{const cur=curStaffById.get(ns.id);return cur?{...ns,n:cur.n,fId:cur.fId||ns.fId,f:cur.f,order:cur.order,off:ns.off,ns:ns.ns}:ns});
   }
   floorCache=mergedFloors;staffCache=mergedStaff;knownFloorIds=new Set(floorCache.map(f=>f.id));knownStaffIds=new Set(staffCache.map(s=>s.id));
   const mergedState={...(row.state||defaultState()),f:mergedFloors,s:mergedStaff};
@@ -690,8 +1046,7 @@ function renderFloors(c,skipSync=false){
   const wrap=$('fls');wrap.innerHTML='';
   for(let i=0;i<c;i++){
     const item=floorCache[i]||{id:uid('fl'),order:i,n:`Floor ${i+1}`,o:'',s:'',e:'',dd:'',lo:'',done:false};
-    floorCache[i]=item;
-    const fid=item.id||uid('fl');item.id=fid;
+    floorCache[i]=item;const fid=item.id||uid('fl');item.id=fid;
     const r=mk('div',{className:'row fr'+(item.done?' done-f':' draft-f')});r.dataset.fid=fid;
     const readFl=()=>({id:fid,order:i,n:fnInp.value,o:fo.value,s:fs.value,e:fe.value,dd:fdd.value,lo:flo.value,done:!!chk.checked});
     const markDirty=()=>{if(isAdminViewActive())return;dirtyFloors.add(fid);chk.checked=false;floorCache[i]=readFl();renderUpdatedFloors()};
@@ -714,10 +1069,12 @@ function renderStaff(c,skipSync=false){
     const r=mk('div',{className:'row sr'+(off?' off-r':'')});r.dataset.sid=sid;r.dataset.ns=ns?'1':'0';r.dataset.off=off?'1':'0';
     const readStaff=()=>{const idx=Number(s.value),fId=(idx>=0&&fl[idx])?fl[idx].id:'';return{id:sid,order:i,n:snInp.value,fId,f:s.value,mx:mxInput.value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'}};
     const syncRow=()=>{if(isAdminViewActive())return;const p=readStaff();staffCache[i]=p;saveNamesBackup();sendSubPatch(`state/s/${encodeURIComponent(sid)}`,p);sendSubPatch('state',{t:c})};
-    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{if(isAdminViewActive())return;const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];syncRow();sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,null,true);writeAudit(`${snInp.value}: ${x?'OFF':'ON'}`)});
+    // Rule 1 guard on ON/OFF
+    const ob=bt('ob'+(off?' off':''),off?'OFF':'ON',()=>{if(namesLocked||isAdminViewActive())return;const x=r.dataset.off!=='1';r.dataset.off=x?'1':'0';r.classList.toggle('off-r',x);ob.classList.toggle('off',x);ob.textContent=x?'OFF':'ON';delete manualAdj[sid];syncRow();sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,null,true);writeAudit(`${snInp.value}: ${x?'OFF':'ON'}`)});
     const s=mk('select',{className:'sf',onchange:()=>{if(isAdminViewActive())return;const idx=Number(s.value);s.dataset.fId=(idx>=0&&fl[idx])?fl[idx].id:'';syncRow()}});
     fS(s,fl,item.fId||(item.f!==undefined?item.f:(i<fl.length?i:'-1')));
-    const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{if(isAdminViewActive())return;const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}syncRow();writeAudit(`${snInp.value}: ${x?'No Stay':'Stay OK'}`)});
+    // Rule 1 guard on Stay OK / No Stay
+    const b=bt('sb sc'+(ns?' no':''),ns?'No Stay':'Stay OK',()=>{if(namesLocked||isAdminViewActive())return;const x=r.dataset.ns!=='1';r.dataset.ns=x?'1':'0';b.classList.toggle('no',x);b.textContent=x?'No Stay':'Stay OK';if(manualAdj[sid]){delete manualAdj[sid].cs;delete manualAdj[sid].ce;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}syncRow();writeAudit(`${snInp.value}: ${x?'No Stay':'Stay OK'}`)});
     const mxInput=ni('mx',item.mx??'','',()=>{if(isAdminViewActive())return;delete manualAdj[sid];syncRow();sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,null)});mxInput.placeholder='Max';
     const snInp=mk('input',{className:'sn'+(namesLocked?' locked-name':''),readOnly:namesLocked||isAdminViewActive(),value:item.n||'Staff '+(i+1),style:'flex:1.2',oninput:()=>{if(namesLocked||isAdminViewActive())return;sA();syncRow()}});
     r.append(ob,snInp,s,mxInput,b);d.append(r);
@@ -766,85 +1123,3 @@ function loadState(raw){
 function dateOffset(d){const s=d||'';let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h}
 function fairTargets(total,n,offset=0){const base=Math.floor(total/n),rem=total%n,shift=n?(offset%n):0;return Array.from({length:n},(_,i)=>base+((i-shift+n)%n<rem?1:0))}
 function travelPenalty(s,fl,useE){const usedFloors=s.map.reduce((n,m)=>n+((m.o+(uS?m.s:0)+(useE?m.e:0))>0?1:0),0);const distSum=s.map.reduce((sum,m,fi)=>{const cnt=m.o+(uS?m.s:0)+(useE?m.e:0);return cnt?sum+cnt*(s.fi>=0?Math.abs(s.fi-fi):2):sum},0);return Math.max(0,usedFloors-1)*100+distSum*3+((!uS||s.noS)?0:Math.abs(s.tO-s.tS))}
-const pts=s=>s.tO+(uS?s.tS:0)+s.tE*.5;
-function balanceBucket(st,total,prop,minProp,capFn,lockCheck,fl){const elig=st.filter(s=>!lockCheck(s)),off=dateOffset($('dt')?.value);st.forEach(s=>{const m=s[minProp]||0;s[prop]=lockCheck(s)?Math.max(m,Math.min(total,s[prop]||0)):Math.max(m,Math.min(capFn(s),s[prop]||0))});if(elig.length){const t=fairTargets(total,elig.length,off);elig.forEach((s,i)=>{s[prop]=Math.max(s[minProp]||0,Math.min(t[i],capFn(s)))})}let diff=total-st.reduce((a,b)=>a+(b[prop]||0),0),guard=10000;while(diff!==0&&guard-- >0){if(diff>0){const c=st.filter(s=>!lockCheck(s)&&(s[prop]||0)<capFn(s));if(!c.length)break;c.sort((a,b)=>((a[prop]||0)-(b[prop]||0))||(travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE))||(pts(a)-pts(b))||(off%2?b.oi-a.oi:a.oi-b.oi));c[0][prop]++;diff--}else{const c=st.filter(s=>!lockCheck(s)&&(s[prop]||0)>(s[minProp]||0));if(!c.length)break;c.sort((a,b)=>((b[prop]||0)-(a[prop]||0))||(travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE))||(pts(b)-pts(a))||(off%2?b.oi-a.oi:a.oi-b.oi));c[0][prop]--;diff++}}}
-function takeFromFloor(fl,s,fi,need,useE){const f=fl[fi];if(!f)return;const to=Math.min(need.o,f.o);f.o-=to;s.map[fi].o+=to;s.cO+=to;need.o-=to;if(uS){const ts=Math.min(need.s,f.s);f.s-=ts;s.map[fi].s+=ts;s.cS+=ts;need.s-=ts}if(useE){const te=Math.min(need.e,f.e);f.e-=te;s.map[fi].e+=te;s.cE+=te;need.e-=te}}
-function dstAll(fl,st,useE){const needs=st.map(s=>({o:Math.max(0,s.tO-s.cO),s:uS?Math.max(0,s.tS-s.cS):0,e:useE?Math.max(0,s.tE-s.cE):0}));st.forEach((s,i)=>{const nd=needs[i];if(s.fi>=0&&fl[s.fi]&&(nd.o+nd.s+nd.e)>0)takeFromFloor(fl,s,s.fi,nd,useE)});const usedFloors=s=>s.map.reduce((acc,m)=>acc+((m.o+(uS?m.s:0)+(useE?m.e:0))>0?1:0),0);let ok=true;while(ok){ok=false;const cands=st.map((s,i)=>({s,nd:needs[i],rem:needs[i].o+needs[i].s+needs[i].e})).filter(x=>x.rem>0).sort((a,b)=>(usedFloors(a.s)-usedFloors(b.s))||((a.s.fi>=0?0:1)-(b.s.fi>=0?0:1))||(b.rem-a.rem));for(const {s,nd} of cands){let bestFi=-1,best=null;for(let fi=0;fi<fl.length;fi++){const f=fl[fi],co=Math.min(nd.o,f.o),cs=uS?Math.min(nd.s,f.s):0,ce=useE?Math.min(nd.e,f.e):0;if(co+cs+ce<=0)continue;const sc=[co===nd.o&&(!uS||cs===nd.s)&&(!useE||ce===nd.e)?1:0,(s.map[fi].o+(uS?s.map[fi].s:0)+(useE?s.map[fi].e:0))>0?1:0,s.fi===fi?1:0,co+cs+ce,-(s.fi>=0?Math.abs(s.fi-fi):99)];if(!best||sc.some((v,k)=>v!==best[k]?v>best[k]:false)){best=sc;bestFi=fi}}if(bestFi>=0){takeFromFloor(fl,s,bestFi,nd,useE);ok=true;break}}}}
-function adj(r,tp,cur,d){if(isAdminViewActive())return;const sid=r.dataset.sid,ck='cur'+tp.toUpperCase(),rem=tp==='o'?rO:(tp==='s'?rS:rE);manualAdj[sid]=manualAdj[sid]||{};const sName=q('.sn',r)?.value||sid;if(d<0){if(cur>0){manualAdj[sid]['c'+tp]=cur-1;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true);writeAudit(`Adj ${sName} ${tp.toUpperCase()} -1`);calc(r,tp,true)}}else if(!((tp==='s'||tp==='e')&&(!uS||r.dataset.ns==='1'))){if(rem>0){manualAdj[sid]['c'+tp]=cur+1;sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}else{const dn=qa('.sr').filter(x=>x!==r&&x.dataset.off!=='1'&&(+x.dataset[ck]||0)>0).sort((a,b)=>(+b.dataset[ck]||0)-(+a.dataset[ck]||0))[0];if(!dn)return;const dsid=dn.dataset.sid;manualAdj[dsid]=manualAdj[dsid]||{};manualAdj[dsid]['c'+tp]=Math.max(0,(+dn.dataset[ck]||0)-1);manualAdj[sid]['c'+tp]=cur+1;sendSubPatch(`state/adj/${encodeURIComponent(dsid)}`,manualAdj[dsid],true);sendSubPatch(`state/adj/${encodeURIComponent(sid)}`,manualAdj[sid],true)}writeAudit(`Adj ${sName} ${tp.toUpperCase()} +1`);calc(null,null,true)}}
-function snapshotState(){const fl=gRF(),st=qa('.sr').map((r,idx)=>{const sel=q('.sf',r),fIdx=Number(sel?.value);return{id:r.dataset.sid,order:idx,n:q('.sn',r).value,fId:(fIdx>=0&&fl[fIdx])?fl[fIdx].id:'',f:sel?.value||'-1',mx:q('.mx',r).value,ns:r.dataset.ns==='1',off:r.dataset.off==='1'}});return{v:SCHEMA_VERSION,namesLocked,ue:uE,ul:uL,us:uS,hasCalc:!!hasCalc,date:$('dt').value,lastResetDate:window.__remoteLastResetDate||'',fl:$('flCount').value,t:$('st').value,adj:manualAdj,notes:staffNotes,f:qa('.fr').map((r,idx)=>({id:r.dataset.fid,order:idx,n:q('.fn',r).value,o:q('.fo',r).value,s:q('.fs',r).value,e:q('.fe',r).value,dd:q('.fdd',r).value,lo:q('.flo',r).value,done:!!q('.fchk',r)?.checked})),s:st,h:qa('.hr').map(r=>{const sIdx=Number(q('.hs',r).value)||0,fIdx=Number(q('.hf',r).value)||0;return{id:r.dataset.hid,sId:st[sIdx]?.id||'',fId:fl[fIdx]?.id||'',s:String(sIdx),f:String(fIdx),c:q('.hc',r).value,tp:q('.htp',r)?.value||'o',done:!!q('.hchk',r)?.checked}})}}
-function calc(fr,ptp,pushCalcFlag=false){const rFl=gRF(),aSr=qa('.sr');if(!rFl.length||!aSr.length||!hasCalc)return;const hl=qa('.hr').map(r=>({si:+q('.hs',r).value,fi:+q('.hf',r).value,c:clampNonNeg(q('.hc',r).value),tp:(q('.htp',r)?.value==='s'?'s':'o')}));const fl=rFl.map(f=>({name:f.name,o:Math.max(0,f.rO-f.lo),s:uS?Math.max(0,f.rS-f.dd-(uE?f.e:0)):0,e:uE?f.e:0}));const st=aSr.filter(r=>r.dataset.off!=='1').map(r=>{const oi=aSr.indexOf(r),sid=r.dataset.sid,fi=+q('.sf',r).value,noS=!uS||r.dataset.ns==='1',mx=q('.mx',r).value.trim(),cap=mx===''?9999:clampNonNeg(mx),ma=manualAdj[sid]||{};return{r,oi,sid,name:q('.sn',r).value.trim()||'Staff '+(oi+1),fi,noS,cap,hC:mx!=='',maO:ma.co,maS:ma.cs,maE:ma.ce,cO1:ma.co!==undefined?+ma.co:cap,cS1:ma.cs!==undefined?+ma.cs:cap,cE1:ma.ce!==undefined?+ma.ce:cap,fn:fl[fi]?.name||'None',tO:0,tS:0,tE:0,cO:0,cS:0,cE:0,mH:hl.filter(h=>h.si===oi&&h.c>0&&fl[h.fi]),map:fl.map(()=>({o:0,s:0,e:0,h:0}))}});let tHO=0,tHS=0;st.forEach(s=>s.mH.forEach(h=>{if(h.tp==='s'){if(!uS||s.noS)return;const tk=Math.min(h.c,fl[h.fi].s);if(tk>0){fl[h.fi].s-=tk;s.map[h.fi].s+=tk;s.map[h.fi].h+=tk;s.cS+=tk;tHS+=tk}}else{const tk=Math.min(h.c,fl[h.fi].o);if(tk>0){fl[h.fi].o-=tk;s.map[h.fi].o+=tk;s.map[h.fi].h+=tk;s.cO+=tk;tHO+=tk}}}));const pO=fl.reduce((a,b)=>a+b.o,0),pS=uS?fl.reduce((a,b)=>a+b.s,0):0,tE=uE?fl.reduce((a,b)=>a+b.e,0):0,gO=pO+tHO,tS=uS?(pS+tHS):0;st.forEach(s=>{s.tO=s.maO!==undefined?Math.max(s.cO,Math.min(gO,s.cO1)):s.cO;s.tS=(!uS||s.noS)?s.cS:(s.maS!==undefined?Math.max(s.cS,Math.min(tS,s.cS1)):s.cS);s.tE=(uE&&uS&&!s.noS&&s.maE!==undefined)?Math.max(s.cE,Math.min(tE,s.cE1)):s.cE});balanceBucket(st,gO,'tO','cO',s=>Math.min(s.cO1,s.cap-(s.tS+s.tE)),s=>s.maO!==undefined,fl);if(uS)balanceBucket(st,tS,'tS','cS',s=>s.noS?0:Math.min(s.cS1,s.cap-(s.tO+s.tE)),s=>s.noS||s.maS!==undefined,fl);else st.forEach(s=>s.tS=0);if(uE)balanceBucket(st,tE,'tE','cE',s=>s.noS?0:Math.min(s.cE1,s.cap-(s.tO+s.tS)),s=>s.noS||s.maE!==undefined,fl);else st.forEach(s=>s.tE=0);let tGuard=800;while(tGuard-- >0){const canGive=st.filter(s=>(s.tO>s.cO&&s.maO===undefined)||(uS&&!s.noS&&s.tS>s.cS&&s.maS===undefined)||(uE&&!s.noS&&s.tE>s.cE&&s.maE===undefined));const canTake=st.filter(s=>(s.tO+s.tS+(uE?s.tE:0))<s.cap&&(s.maO===undefined||(uS&&!s.noS&&s.maS===undefined)||(uE&&!s.noS&&s.maE===undefined)));if(!canGive.length||!canTake.length)break;canGive.sort((a,b)=>(b.tO+b.tS+(uE?b.tE:0))-(a.tO+a.tS+(uE?a.tE:0))||travelPenalty(b,fl,uE)-travelPenalty(a,fl,uE));canTake.sort((a,b)=>(a.tO+a.tS+(uE?a.tE:0))-(b.tO+b.tS+(uE?b.tE:0))||travelPenalty(a,fl,uE)-travelPenalty(b,fl,uE));const hi=canGive[0],lo=canTake[0];if((hi.tO+hi.tS+(uE?hi.tE:0))-(lo.tO+lo.tS+(uE?lo.tE:0))<=1)break;if(uE&&!lo.noS&&lo.maE===undefined&&hi.maE===undefined&&hi.tE>hi.cE){hi.tE--;lo.tE++}else if(uS&&!lo.noS&&lo.maS===undefined&&hi.maS===undefined&&hi.tS>hi.cS){hi.tS--;lo.tS++}else if(lo.maO===undefined&&hi.maO===undefined&&hi.tO>hi.cO){hi.tO--;lo.tO++}else break}dstAll(fl,st,uE);rO=fl.reduce((a,b)=>a+b.o,0);rS=uS?fl.reduce((a,b)=>a+b.s,0):0;rE=uE?fl.reduce((a,b)=>a+b.e,0):0;const rb=$('rm');rb.innerHTML='';if(rO||rS||rE){rb.style.display='block';const rt=[`Out:${rO}`];if(uS)rt.push(`Stay:${rS}`);if(uE)rt.push(`Eco:${rE}`);rb.append(`Remaining [${rt.join(', ')}] Assign to? `);st.forEach(s=>{if(s.r===fr||((ptp==='s'||ptp==='e')&&s.noS))return;const b=bt('aj ap','+ '+s.name,()=>{if(isAdminViewActive())return;const k=ptp||(rO?'o':(rS?'s':'e')),cv=k==='o'?s.cO:(k==='s'?s.cS:s.cE);manualAdj[s.sid]=manualAdj[s.sid]||{};manualAdj[s.sid]['c'+k]=cv+1;sendSubPatch(`state/adj/${encodeURIComponent(s.sid)}`,manualAdj[s.sid],true);calc(null,null,true)});b.style.margin='2px';rb.append(b)})}else rb.style.display='none';const tDD=uS?rFl.reduce((a,b)=>a+b.dd,0):0,tLO=rFl.reduce((a,b)=>a+b.lo,0),sum=`Out: ${gO}${tLO?` (-${tLO} LO)`:''}${uS?` | Stay: ${tS}${tDD?` (-${tDD} DD)`:''}`:''}${uE?` | Eco: ${tE}`:''} | Total: ${gO+(uS?tS:0)+tE}`;$('sum').textContent=sum;$('tb').innerHTML='';const ln=[`🏨 *${session?.branchName||'Branch'} — Room Distribution*`,`📅 ${$('dt').value}`,`📊 ${sum}`,'━━━━━━━━━━━━━━━',''],staffRows=[];st.forEach(s=>{const tr=mk('tr'),td3=mk('td'),pt=[];s.map.forEach((m,j)=>{if(m.o||(uS&&m.s)||(uE&&m.e)){const d=mk('div');d.append(mk('b',{textContent:fl[j].name+': '}));const p=[];if(m.o){d.append(mk('span',{className:'tg',textContent:'Out:'+m.o}));p.push(`Out ${m.o}`)}if(uS&&m.s){d.append(mk('span',{className:'tg st',textContent:'Stay:'+m.s}));p.push(`Stay ${m.s}`)}if(uE&&m.e){d.append(mk('span',{className:'tg eo',textContent:'Eco:'+m.e}));p.push(`Eco ${m.e}`)}td3.append(d);pt.push(`   • ${fl[j].name}: ${p.join(', ')}`)}});if(!td3.children.length)td3.textContent='0';const noteInp=mk('input',{className:'st-note',type:'text',readOnly:isAdminViewActive(),placeholder:'Note (e.g. 301 VIP, extra bed)...',value:staffNotes[s.sid]||'',oninput:()=>{if(isAdminViewActive())return;staffNotes[s.sid]=noteInp.value;saveLocalSnapshot(snapshotState());sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,noteInp.value)},onblur:()=>{if(isAdminViewActive())return;const val=noteInp.value.trim();staffNotes[s.sid]=val;sendSubPatch(`state/notes/${encodeURIComponent(s.sid)}`,val,true)}});td3.append(noteInp);const tot=s.cO+(uS?s.cS:0)+(uE?s.cE:0),nt=(uS&&s.noS?' [No Stay]':'')+(s.hC?` [Max:${s.cap}]`:'');s.r.dataset.curO=s.cO;s.r.dataset.curS=s.cS;s.r.dataset.curE=s.cE;const td4=mk('td');td4.append(mk('div',{style:'font-weight:700;margin-bottom:3px',textContent:`Total: ${tot}`}));const tps=[['O','o',s.cO]];if(uS)tps.push(['S','s',s.cS]);if(uE)tps.push(['E','e',s.cE]);tps.forEach(([l,tp,v])=>{const k=s.oi+'_'+tp,rw=mk('div',{className:'ar'+(actKey===k?' open':'')});const sp=mk('span',{className:'val-tap',onclick:e=>{e.stopPropagation();if(isAdminViewActive())return;actKey=(actKey===k?'':k);qa('.ar').forEach(x=>x.classList.remove('open'));if(actKey===k)rw.classList.add('open')}});sp.append(`${l}: `,mk('b',{textContent:String(v)}));const bg=mk('span',{className:'adj-grp'});[-1,1].forEach(d=>bg.append(bt('aj '+(d<0?'am':'ap'),d<0?'-':'+',e=>{e.stopPropagation();if(isAdminViewActive())return;actKey=k;adj(s.r,tp,v,d)})));rw.append(sp,bg);td4.append(rw)});const td1=mk('td');td1.append(mk('b',{style:'font-size:15px',textContent:s.name}));if(nt)td1.append(mk('small',{style:'color:#ff3b30',textContent:nt}));tr.append(td1,mk('td',{textContent:s.fn}),td3,td4);$('tb').append(tr);const counts=[`O: ${s.cO}`];if(uS)counts.push(`S: ${s.cS}`);if(uE)counts.push(`E: ${s.cE}`);const noteTxt=(staffNotes[s.sid]||'').trim();ln.push(`👤 *${s.name}* (${s.fn})${nt} — *${tot}*`,`   ${counts.join(' | ')}`,...(pt.length?pt:['   • 0']),...(noteTxt?[`   📝 Note: ${noteTxt}`]:[]),'');staffRows.push({name:s.name,floor:s.fn,o:s.cO,s:uS?s.cS:0,e:uE?s.cE:0,total:tot,counts:counts.join(' | ')})});tx=ln.join('\n').trim();backupResultBox();$('resBox').classList.add('show');syncShareState();const computedResult={sum,tx,staffRows,at:new Date().toISOString(),by:session?.staffName||actorKey()};if(!isAdminViewActive())saveLocalSnapshot({...snapshotState(),result:computedResult});if(pushCalcFlag&&!isAdminViewActive()){$('stMsg').textContent=`Calculated by ${computedResult.by}`;sendSubPatch('state',{hasCalc:true,result:computedResult},true);saveShiftArchive(computedResult);writeAudit(`Calculated: ${sum}`)}}
-
-document.addEventListener('click',()=>{if(actKey){actKey='';qa('.ar').forEach(x=>x.classList.remove('open'))}});
-document.addEventListener('focusout',()=>setTimeout(flushPendingOps,200));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session){if(!isAdminViewActive()){const today=getTodayStr();if($('dt')?.value&&$('dt').value<today)performAutoDateReset(today);sendPresence(false);flushQueue()}renderPresence();ensureResultBoxVisible()}});
-window.addEventListener('online',()=>{if(!isAdminViewActive())flushQueue()});
-const shr=async()=>{ensureResultBoxVisible();if(!tx){syncShareState();return}backupResultBox();isSharing=true;shareGraceUntil=Date.now()+4000;try{if(navigator.share)await navigator.share({title:'Room Distribution',text:tx});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(tx);$('bs').textContent='Copied';setTimeout(()=>{$('bs').textContent='LINE/WA Share'},1500)}}catch(_){}finally{isSharing=false;shareGraceUntil=Date.now()+2000;ensureResultBoxVisible()}};
-const ref=()=>{if(isAdminViewActive())return;actKey='';manualAdj={};sendSubPatch('state/adj',null,true);writeAudit('Refreshed calculation');calc(null,null,true)};
-const rst=async()=>{if(isAdminViewActive())return;if(!confirm('सबै Floor/Help को कोठा संख्या, tick, र result reset गर्ने हो? (Floor र Staff को नाम सुरक्षित रहनेछ)'))return;actKey='';hasCalc=false;tx='';lastResultBackup=null;manualAdj={};staffNotes={};dirtyFloors.clear();dirtyHelps.clear();$('resBox').classList.remove('show');$('stMsg').textContent='';qa('.fo,.fs,.fe,.flo,.fdd').forEach(i=>i.value='');qa('.fchk,.hchk').forEach(c=>c.checked=false);renderUpdatedFloors();$('hl').innerHTML='';qa('.mx').forEach(i=>i.value='');syncShareState();saveLocalSnapshot(snapshotState());sendSubPatch('state/h',null,true);sendSubPatch('state/adj',null,true);sendSubPatch('state/notes',null,true);writeAudit('Reset Rooms');try{await syncFullStateToCloud()}catch(_){$('syncStatus').textContent='Offline (Saved Local)'}};
-window.addEventListener('beforeunload',()=>{if(session&&!isAdminViewActive())saveLocalSnapshot(snapshotState());stopPresenceLoop();sendPresence(true);window.stopRealtimeListenerForSession?.()});
-window.onload=()=>{
-  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
-  try{
-    const saved=JSON.parse(localStorage.getItem(SESSION_K)||'null');
-    if(saved?.branchKey&&saved?.email){
-      const adminFlag=!!saved.isAdmin||isAdminEmail(saved.email);
-      saved.staffName=adminFlag?'Manager':(saved.staffName||getSavedStaffName(saved.branchKey)||'Staff');
-      $('emailInp').value=saved.email;$('staffTagInp').value=saved.staffName;
-      if(!adminFlag){const localSnap=loadLocalSnapshot(saved.branchKey);if(localSnap?.state){session=saved;isAdminView=false;$('loginBox').style.display='none';$('appBox').classList.add('show');$('branchBadge').textContent=`Branch: ${session.branchName}`;armBackGuard();isApplyingRemote=true;loadState(localSnap.state);isApplyingRemote=false;ensureResultBoxVisible()}}
-    }
-  }catch(_){}
-};
-</script>
-<script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getAuth, signInWithEmailAndPassword, signOut as fbSignOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-
-const app = initializeApp(FIREBASE_CONFIG);
-const auth = getAuth(app);
-const db = getDatabase(app);
-let unsubBranch = null;
-
-window.firebaseAuthApi = {
-  signIn: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
-  signOut: () => fbSignOut(auth),
-  getUid: () => auth.currentUser?.uid || '',
-  getToken: async () => auth.currentUser ? await auth.currentUser.getIdToken() : ''
-};
-
-function bindRealtimeBranch(branchKey){
-  if(unsubBranch){unsubBranch();unsubBranch=null}
-  if(!branchKey||!auth.currentUser)return;
-  const branchRef=ref(db,`branch_rooms/${branchKey}`);
-  unsubBranch=onValue(branchRef,snap=>{
-    const row=snap.val();
-    if(!row||!session||session.branchKey!==branchKey)return;
-    if(row.presence&&typeof row.presence==='object'){presenceMap=row.presence;renderPresence()}
-    const d=migrateState(row.state||defaultState());
-    d.f.forEach(x=>{if(x?.id&&x.done)dirtyFloors.delete(x.id)});
-    Object.values(d.h||{}).forEach(x=>{if(x?.id&&x.done)dirtyHelps.delete(x.id)});
-    if(!isAdminViewActive()&&row.updated_by&&row.updated_by===actorKey())return;
-    if(!row.updated_at||row.updated_at===lastUpdatedAt)return;
-    const remoteHasTick=d.f.some(x=>x&&x.done)||Object.values(d.h||{}).some(x=>x&&x.done);
-    if(!isAdminViewActive()&&(isSharing||Date.now()<shareGraceUntil||hasActiveTyping())&&!remoteHasTick){hasPendingRemote=true;return}
-    applyRemoteRow(row,false);
-  });
-}
-
-onAuthStateChanged(auth, async user => {
-  if(!user){window.stopRealtimeListenerForSession?.();return}
-  const email=(user.email||'').toLowerCase(),adminFlag=isAdminEmail(email),br=resolveBranchFromEmail(email);
-  const saved=JSON.parse(localStorage.getItem(SESSION_K)||'null')||{};
-  const chosenKey=(adminFlag&&BRANCH_LIST.some(b=>b.key===saved.branchKey))?saved.branchKey:br.branchKey;
-  const chosenName=adminFlag?(BRANCH_LIST.find(b=>b.key===chosenKey)?.name||br.branchName):br.branchName;
-  session={branchKey:chosenKey,branchName:chosenName,email,uid:user.uid,staffName:adminFlag?'Manager':(saved.staffName||getSavedStaffName(chosenKey)||'Staff'),isAdmin:adminFlag,step5SyncedAt:BUILD_STAMP};
-  isAdminView=adminFlag;localStorage.setItem(SESSION_K,JSON.stringify(session));
-  let row=null;try{row=await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}`);}catch(_){}
-  enterApp(row);
-});
-
-window.startRealtimeListenerForSession=()=>{if(session?.branchKey&&auth.currentUser)bindRealtimeBranch(session.branchKey)};
-window.stopRealtimeListenerForSession=()=>{if(unsubBranch){unsubBranch();unsubBranch=null}};
-</script>
-</body>
-</html>
