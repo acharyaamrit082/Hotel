@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="./manifest.json">
-<title>Room Distribution (Smooth Pro v4.7 Manager Auth PWA)</title>
+<title>Room Distribution (Smooth Pro v4.8 Manager Auth PWA)</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;touch-action:manipulation}
 body{background:#f2f2f7;padding:8px;margin:0;color:#1c1c1e;overflow-x:hidden;overscroll-behavior-y:contain}
@@ -108,7 +108,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
   <div class="c" id="loginBox" style="border-left:4px solid #0040dd">
     <div class="top" style="margin-bottom:6px">
       <div class="sub" style="border:0;margin:0;padding:0">Branch Login (Firebase Auth)</div>
-      <span class="badge">Secured v4.7</span>
+      <span class="badge">Secured v4.8</span>
     </div>
     <div class="row" style="flex-wrap:wrap">
       <input id="emailInp" type="email" value="annex@gmail.com" placeholder="Branch / Manager Email" style="flex:1.4;min-width:170px">
@@ -146,7 +146,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       </div>
     </div>
 
-    <!-- Rule 7: Manager Dashboard Navigation (Staff History, Salary History, Visa Information, Branch Management removed) -->
+    <!-- Manager Dashboard Navigation -->
     <div class="c mgr-only" id="mgrDashBox" style="border-left:4px solid #0040dd">
       <div class="top" style="margin-bottom:6px">
         <div class="sub" style="border:0;margin:0;padding:0">Manager Dashboard</div>
@@ -202,7 +202,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div class="log-list" id="mgrComplaintView">No complaints loaded.</div>
     </div>
 
-    <!-- Rule 6: Manager Private Staff Profiles -->
+    <!-- Manager Private Staff Profiles -->
     <div class="c" id="profileBox" style="border-left:4px solid #5856d6">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0" id="profBoxTitle">Employee Private Profiles & Visa (Encrypted AES-GCM)</div>
@@ -256,7 +256,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       <div id="ocBody"></div>
     </div>
 
-    <!-- Rule 3: Staff Folder (All Staff + Daily Coverage + 1st–Last Day Auto-Save Grid) -->
+    <!-- Staff Folder -->
     <div class="c" id="staffFolderBox" style="border-left:4px solid #16a34a">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0">Staff Folder — Monthly Performance (1st–Last Day)</div>
@@ -283,7 +283,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
       </div>
     </div>
 
-    <!-- Rule 5: Branch-Wise Monthly Data Verification & Warning System -->
+    <!-- Branch-Wise Monthly Data Verification & Warning System -->
     <div class="c mgr-only" id="verifyBox" style="border-left:4px solid #dc2626">
       <div class="top">
         <div class="sub" style="border:0;margin:0;padding:0">Branch Monthly Data Verification (1st–Last Day)</div>
@@ -293,22 +293,22 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
           <button type="button" class="dk" style="padding:5px 10px;font-size:12px" onclick="openMgrSection('home')">Home</button>
         </div>
       </div>
-      <div class="row" style="flex-wrap:wrap;background:#eef2ff;padding:8px;border-radius:6px">
-        <input type="date" id="verDate" onchange="loadRealDataForDate()" style="max-width:140px;font-size:12px">
-        <input type="number" id="verDbl" placeholder="Real Dbl" min="0" style="max-width:74px;font-size:12px">
-        <input type="number" id="verTwn" placeholder="Real Twn" min="0" style="max-width:74px;font-size:12px">
-        <input type="number" id="verTrp" placeholder="Real Trp" min="0" style="max-width:74px;font-size:12px">
-        <input type="number" id="verEb" placeholder="Real EB" min="0" style="max-width:74px;font-size:12px">
-        <input type="number" id="verDD" placeholder="Real DD" min="0" style="max-width:70px;font-size:12px">
-        <input type="number" id="verHai" placeholder="Real Hai" min="0" style="max-width:76px;font-size:12px">
-        <button type="button" class="p" style="padding:7px 12px;font-size:12px" onclick="saveBranchRealData()">Save Real Data</button>
+      <div class="row" style="flex-wrap:wrap;background:#eef2ff;padding:8px;border-radius:6px;gap:6px">
+        <input type="date" id="verDate" onchange="loadRealDataForDate()" style="flex:1 1 135px;min-width:130px;font-size:12px">
+        <input type="number" id="verDbl" placeholder="Dbl" title="Real Double" min="0" inputmode="numeric" style="flex:1 1 68px;min-width:64px;font-size:12px">
+        <input type="number" id="verTwn" placeholder="Twn" title="Real Tween" min="0" inputmode="numeric" style="flex:1 1 68px;min-width:64px;font-size:12px">
+        <input type="number" id="verTrp" placeholder="Trp" title="Real Triple" min="0" inputmode="numeric" style="flex:1 1 68px;min-width:64px;font-size:12px">
+        <input type="number" id="verEb" placeholder="EB" title="Real Extra Bed" min="0" inputmode="numeric" style="flex:1 1 68px;min-width:64px;font-size:12px">
+        <input type="number" id="verDD" placeholder="DD" title="Real DD" min="0" inputmode="numeric" style="flex:1 1 68px;min-width:64px;font-size:12px">
+        <input type="number" id="verHai" placeholder="Hai" title="Real Haisuko" min="0" inputmode="numeric" style="flex:1 1 68px;min-width:64px;font-size:12px">
+        <button type="button" class="p" style="flex:1 1 120px;padding:7px 12px;font-size:12px" onclick="saveBranchRealData()">Save Real Data</button>
       </div>
       <div id="verWarnBanner" class="warn-box"></div>
       <div id="verStatus" class="ok"></div>
       <div style="overflow:auto;margin-top:6px">
         <table>
           <thead>
-            <tr><th>Date</th><th>Staff Combined</th><th>Real Data</th><th>Category Diff & Status</th><th>Staff Breakdown</th></tr>
+            <tr><th>Date</th><th>Staff Combined (D/T/Tr/EB/DD/H)</th><th>Real Data (D/T/Tr/EB/DD/H)</th><th>Category Diff & Status</th><th>Staff Breakdown</th></tr>
           </thead>
           <tbody id="verTb"></tbody>
           <tfoot id="verTf"></tfoot>
@@ -437,7 +437,7 @@ pre.hist-pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;border-r
 </div>
 
 <script>
-const BUILD_STAMP = '2027-01-02T20:55:00+09:00';
+const BUILD_STAMP = '2027-01-02T21:02:00+09:00';
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyC-186mGmkgSESb9WvxOMgHvJNhPXaYOpc",
   authDomain: "hotel-room-fb040.firebaseapp.com",
@@ -546,10 +546,10 @@ function tAdj(){$('resBox')?.classList.toggle('show-all-adj')}
 function tDel(cardId,btnId){const c=$(cardId);if(!c)return;c.classList.toggle('show-del');$(btnId).textContent=c.classList.contains('show-del')?'Done':'Edit'}
 function showCalc(){if(isAdminViewActive())return;hasCalc=true;calc(null,null,true)}
 
-// === AES-GCM Encryption (Rule 6) ===
+// === AES-GCM Encryption ===
 async function deriveAesKey(pass,salt){
   const enc=new TextEncoder();
-  const base=await crypto.subtle.importKey('raw',enc.encode(pass||'rm_default_key_v47'),'PBKDF2',false,['deriveKey']);
+  const base=await crypto.subtle.importKey('raw',enc.encode(pass||'rm_default_key_v48'),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 async function encSecret(plain,pass){
@@ -570,7 +570,7 @@ async function decSecret(cipher,pass){
   }catch(_){return '[Locked — Check Passphrase]'}
 }
 
-// === Rule 7: Single Section Display System ===
+// === Single Section Display System ===
 const ALL_SECTIONS=['coreRoomsWrap','histBox','staffFolderBox','profileBox','verifyBox','complaintBox','mgrComplaintBox','logBox','oneClickModal'];
 function hideAllSections(){ALL_SECTIONS.forEach(id=>{const el=$(id);if(!el)return;el.classList.remove('show');if(id==='coreRoomsWrap')el.style.display='none'})}
 function closeAllSections(){hideAllSections();if(!isAdminViewActive())$('coreRoomsWrap').style.display='block'}
@@ -614,7 +614,7 @@ async function loadMgrComplaints(){
   }catch(_){el.textContent='Failed to load complaints.'}
 }
 
-// === Rule 6: Profiles, Visa Alerts, Salary CRUD, Front/Back Photos, Transfer ===
+// === Profiles, Visa Alerts, Salary CRUD, Front/Back Photos, Transfer ===
 function getVisaStatus(expiry){
   if(!expiry)return {level:'none',label:'No Date',days:null,cls:'badge'};
   const diff=Math.ceil((Date.parse(expiry+'T00:00:00')-Date.parse(getTodayStr()+'T00:00:00'))/86400000);
@@ -757,7 +757,7 @@ async function openOneClickProfile(id){
   $('oneClickModal').classList.add('show');
 }
 
-// === Rule 3: Staff Folder (All Staff + Daily Coverage + 1st–Last Day Auto-Save Grid) ===
+// === Staff Folder ===
 function getMonthBounds(ym){const [y,m]=String(ym||'').split('-').map(Number);if(!y||!m)return null;const days=new Date(y,m,0).getDate(),mm=String(m).padStart(2,'0');return{ym:`${y}-${mm}`,days}}
 function getAllowedMonths(){const now=new Date(),n=isAdminViewActive()?3:1,out=[];for(let i=0;i<n;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);out.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}return out}
 function toggleStaffFolder(){
@@ -772,6 +772,7 @@ async function loadStaffFolderData(){
   if(isAdminViewActive()){try{realRecords=(await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/real_records`))||{}}catch(_){realRecords={}}}
   else realRecords={};
   renderStaffFolderView();
+  if(isAdminViewActive()&&activeMgrSec==='verify')renderBranchVerification();
 }
 function getOrderedStaffForFolder(){
   const list=sortStaffList(staffCache);
@@ -887,7 +888,7 @@ function queueAutoSaveStaffDay(sid,dt,tr,inps){
   },450));
 }
 
-// === Rule 5: Branch Monthly Verification & Category Warning ===
+// === Branch Monthly Verification & Category Breakdown ===
 function loadRealDataForDate(){
   const dt=$('verDate')?.value||getTodayStr(),r=(realRecords['__BRANCH__']&&realRecords['__BRANCH__'][dt])||{};
   $('verDbl').value=r.dbl??'';$('verTwn').value=r.twn??'';$('verTrp').value=r.trp??'';$('verEb').value=r.eb??'';$('verDD').value=r.dd??'';$('verHai').value=r.hai??'';
@@ -899,37 +900,56 @@ async function saveBranchRealData(){
   rec.total=SF_FIELDS.reduce((a,k)=>a+rec[k],0);
   realRecords['__BRANCH__']=realRecords['__BRANCH__']||{};realRecords['__BRANCH__'][dt]=rec;
   await rtdbReq(`branch_rooms/${encodeURIComponent(session.branchKey)}/real_records/__BRANCH__/${dt}`,'PUT',rec);
-  $('verStatus').className='ok';$('verStatus').textContent=`Real Data saved for ${dt} (Staff original records untouched).`;
+  $('verStatus').className='ok';$('verStatus').textContent=`Real Data saved for ${dt} (Total: ${rec.total}).`;
   renderBranchVerification();
+}
+function fmtCatLine(obj){
+  if(!obj)return '-';
+  const dbl=clampNonNeg(obj.dbl),twn=clampNonNeg(obj.twn),trp=clampNonNeg(obj.trp),eb=clampNonNeg(obj.eb),dd=clampNonNeg(obj.dd),hai=clampNonNeg(obj.hai);
+  const tot=dbl+twn+trp+eb+dd+hai;
+  return `<b>${tot}</b><div style="font-size:10px;line-height:1.35;color:#334155">D:${dbl} T:${twn} Tr:${trp}<br>EB:${eb} DD:${dd} H:${hai}</div>`;
 }
 function renderBranchVerification(){
   if(!isAdminViewActive())return;
   const ym=$('verMonth')?.value||getTodayStr().slice(0,7),bounds=getMonthBounds(ym)||{ym,days:30};
   const staffList=getOrderedStaffForFolder(),tb=$('verTb'),tf=$('verTf'),wb=$('verWarnBanner');
   tb.innerHTML='';tf.innerHTML='';wb.style.display='none';wb.textContent='';
-  const warns=[],grand={st:0,real:0};
+  const warns=[],grand={st:0,real:0,dbl:0,twn:0,trp:0,eb:0,dd:0,hai:0};
   for(let d=1;d<=bounds.days;d++){
     const dt=`${bounds.ym}-${String(d).padStart(2,'0')}`;
     const stSum={dbl:0,twn:0,trp:0,eb:0,dd:0,hai:0,total:0},breakdown=[];
-    staffList.forEach(s=>{const r=(sfRecords[s.id]&&sfRecords[s.id][dt])||{};const t=SF_FIELDS.reduce((a,k)=>a+clampNonNeg(r[k]),0);if(t>0)breakdown.push(`${s.n}:${t}`);SF_FIELDS.forEach(k=>stSum[k]+=clampNonNeg(r[k]));stSum.total+=t});
+    staffList.forEach(s=>{
+      const r=(sfRecords[s.id]&&sfRecords[s.id][dt])||{};
+      const dbl=clampNonNeg(r.dbl),twn=clampNonNeg(r.twn),trp=clampNonNeg(r.trp),eb=clampNonNeg(r.eb),dd=clampNonNeg(r.dd),hai=clampNonNeg(r.hai);
+      const t=dbl+twn+trp+eb+dd+hai;
+      if(t>0)breakdown.push(`${s.n}:${t} (D:${dbl},T:${twn},Tr:${trp},EB:${eb},DD:${dd},H:${hai})`);
+      stSum.dbl+=dbl;stSum.twn+=twn;stSum.trp+=trp;stSum.eb+=eb;stSum.dd+=dd;stSum.hai+=hai;stSum.total+=t;
+    });
+    SF_FIELDS.forEach(k=>{grand[k]+=stSum[k]});
     const realObj=(realRecords['__BRANCH__']&&realRecords['__BRANCH__'][dt])||null;
     const realTot=realObj?SF_FIELDS.reduce((a,k)=>a+clampNonNeg(realObj[k]),0):null;
     grand.st+=stSum.total;if(realTot!==null)grand.real+=realTot;
     let statusHtml='<span class="badge">No Real Data</span>';
     if(realObj){
-      const diffs=[];SF_FIELDS.forEach(k=>{const diff=stSum[k]-clampNonNeg(realObj[k]);if(diff>0)diffs.push(`${VERIFY_LABELS[k]} +${diff}`)});
-      if(diffs.length){statusHtml=`<span class="cmp-warn">⚠️ ${diffs.join(', ')}</span>`;warns.push(`${dt} (${diffs.join(', ')}) — ${breakdown.join(', ')||'Staff'}`)}
+      const diffs=[];SF_FIELDS.forEach(k=>{const diff=stSum[k]-clampNonNeg(realObj[k]);if(diff!==0)diffs.push(`${VERIFY_LABELS[k]} ${diff>0?'+':''}${diff}`)});
+      if(diffs.length){statusHtml=`<span class="cmp-warn">⚠️ ${diffs.join(', ')}</span>`;warns.push(`${dt} (${diffs.join(', ')})`)}
       else statusHtml='<span class="cmp-ok">✓ OK</span>';
     }
     const tr=mk('tr');
-    tr.append(mk('td',{textContent:dt}),mk('td',{textContent:String(stSum.total)}),mk('td',{textContent:realTot===null?'-':String(realTot)}),mk('td',{innerHTML:statusHtml}),mk('td',{textContent:breakdown.join(', ')||'-'}));
+    tr.append(
+      mk('td',{textContent:dt}),
+      mk('td',{innerHTML:fmtCatLine(stSum)}),
+      mk('td',{innerHTML:realObj?fmtCatLine(realObj):'-'}),
+      mk('td',{innerHTML:statusHtml}),
+      mk('td',{style:'font-size:11px',textContent:breakdown.join(' | ')||'-'})
+    );
     tb.append(tr);
   }
-  tf.innerHTML=`<tr style="background:#f1f5f9;font-weight:700"><td>Grand Total</td><td>${grand.st}</td><td>${grand.real}</td><td colspan="2">${warns.length?`⚠️ ${warns.length} warning day(s)`:'✓ Verified'}</td></tr>`;
-  if(warns.length){wb.style.display='block';wb.textContent='⚠️ Warnings: '+warns.join(' | ')}
+  tf.innerHTML=`<tr style="background:#f1f5f9;font-weight:700"><td>Grand Total</td><td style="font-size:10px"><b>${grand.st}</b><br>D:${grand.dbl} T:${grand.twn} Tr:${grand.trp} EB:${grand.eb} DD:${grand.dd} H:${grand.hai}</td><td>${grand.real}</td><td colspan="2">${warns.length?`⚠️ ${warns.length} diff day(s)`:'✓ Verified'}</td></tr>`;
+  if(warns.length){wb.style.display='block';wb.textContent='⚠️ Diffs: '+warns.join(' | ')}
 }
 
-// === Rule 1: Complete Name & Data Lock System ===
+// === Name & Data Lock System ===
 function applyNamesLockUI(){
   const btn=$('bLockNames'),locked=namesLocked||isAdminViewActive();
   if(btn){btn.textContent=namesLocked?'Names & Data: LOCKED':'Names & Data: UNLOCKED';btn.classList.toggle('unlocked',!namesLocked);btn.disabled=isAdminViewActive()}
